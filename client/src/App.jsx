@@ -1,20 +1,40 @@
-import Col from 'react-bootstrap/Col';
+import React, { useState } from 'react';
 import Container from 'react-bootstrap/Container';
-import Row from 'react-bootstrap/Row';
-import { TodoListCard } from './components/TodoListCard';
-import { Greeting } from './components/Greeting';
+import { ToddlerApp } from './components/ToddlerApp';
+import { AdminGate } from './components/AdminGate';
+import { SignupAdmin } from './components/SignupAdmin';
 
 function App() {
-    return (
-        <Container>
-            <Row>
-                <Col md={{ offset: 3, span: 6 }}>
-                    <Greeting />
-                    <TodoListCard />
-                </Col>
-            </Row>
-        </Container>
-    );
+  const [page, setPage] = useState('home');
+  const [authorized, setAuthorized] = useState(false);
+
+  const returnHome = () => {
+    setPage('home');
+  };
+
+  const unlock = () => {
+    setAuthorized(true);
+    setPage('signups');
+  };
+
+  return (
+    <Container fluid className="p-0">
+      {/* 1. Show the Toddler App main page when state is 'home' */}
+      {page === 'home' && (
+        <ToddlerApp onAdminRequest={() => setPage('admin')} />
+      )}
+      
+      {/* 2. Show the Admin Gate when state is 'admin' */}
+      {page === 'admin' && (
+        <AdminGate onAuthorized={unlock} onCancel={returnHome} />
+      )}
+      
+      {/* 3. Show the Signup Admin page when state is 'signups' AND authorized */}
+      {page === 'signups' && authorized && (
+        <SignupAdmin onBack={returnHome} />
+      )}
+    </Container>
+  );
 }
 
 export default App;

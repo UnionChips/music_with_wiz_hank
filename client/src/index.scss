@@ -1,7 +1,166 @@
 @import 'bootstrap/scss/bootstrap';
+/* Apply the cartoon font globally */
+body, button, h1, h2, h3, .display-4 {
+  font-family: 'Fredoka', sans-serif !important;
+}
+
+/* Optional: Make titles pop with a soft text-shadow toddlers love */
+h1, h2 {
+  text-shadow: 2px 2px 0px rgba(0,0,0,0.05);
+}
 
 body {
-    background-color: #f4f4f4;
-    margin-top: 50px;
-    font-family: 'Lato';
+    background-color: #eef1ff;
+    margin: 0;
+    font-family: 'Lato', sans-serif;
+}
+
+.toddler-app {
+    min-height: 100vh;
+    padding: 32px 16px 48px;
+    background: radial-gradient(circle at top left, #fff7d6 0%, #eef1ff 45%, #d7e9ff 100%);
+}
+
+.app-header {
+    color: #3b3d74;
+}
+
+.logo-letter {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 24px;
+    background: #ffffff;
+    box-shadow: 0 20px 40px rgba(52, 70, 171, 0.12);
+    font-size: 5rem;
+    font-weight: 900;
+    color: #4a4f9f;
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #363a85;
+}
+
+.section-copy {
+    font-size: 1.05rem;
+    color: #5a5f93;
+    margin-bottom: 24px;
+}
+
+.music-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.music-card {
+    border: none;
+    border-radius: 28px;
+    min-height: 180px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #1f214a;
+}
+
+.music-card .song-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.music-card .song-caption {
+    font-size: 0.96rem;
+    color: rgba(31, 33, 74, 0.8);
+    margin-top: 10px;
+}
+
+.tile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.letter-tile {
+    min-height: 220px;
+    border-radius: 28px;
+    font-size: 6rem;
+    font-weight: 900;
+    color: #2a2d62;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    box-shadow: 0 24px 40px rgba(34, 50, 129, 0.12);
+}
+
+/* fireworks */
+.firework {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.95;
+    transform: scale(0.2);
+    transition: transform 0.5s ease, opacity 0.7s ease;
+    pointer-events: none;
+}
+.firework-pop {
+    transform: scale(1.6) rotate(10deg);
+    opacity: 0;
+}
+
+.note-btn {
+    width: 160px;
+    height: 120px;
+    border-radius: 20px;
+    font-size: 2.4rem;
+    font-weight: 800;
+}
+.freq-display {
+    color: #2a2d62;
+    font-size: 1.05rem;
+    min-height: 28px;
+}
+
+.letter-tile:hover,
+.letter-tile:focus {
+    transform: translateY(-3px);
+}
+
+@media (min-width: 768px) {
+    .music-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .tile-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.admin-gate,
+.signup-admin {
+    min-height: 80vh;
+    padding: 32px 16px;
+}
+
+.admin-gate {
+    max-width: 560px;
+    margin: 48px auto;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 28px;
+}
+
+.admin-gate .section-title,
+.signup-admin .section-title {
+    margin-bottom: 12px;
+}
+
+.signup-admin {
+    background: none;
 }

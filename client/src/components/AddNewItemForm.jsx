@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import PropTypes from 'prop-types';
 import Button from 'react-bootstrap/Button';
 import Form from 'react-bootstrap/Form';
 import InputGroup from 'react-bootstrap/InputGroup';
 
 export function AddItemForm({ onNewItem }) {
-    const [newItem, setNewItem] = useState('');
+    const [name, setName] = useState('');
+    const [address, setAddress] = useState('');
+    const [phone, setPhone] = useState('');
+    const [email, setEmail] = useState('');
     const [submitting, setSubmitting] = useState(false);
 
     const submitNewItem = (e) => {
@@ -14,42 +16,75 @@ export function AddItemForm({ onNewItem }) {
 
         const options = {
             method: 'POST',
-            body: JSON.stringify({ name: newItem }),
+            body: JSON.stringify({ name, address, phone, email }),
             headers: { 'Content-Type': 'application/json' },
         };
 
-        fetch('/api/items', options)
+        fetch('/api/signups', options)
             .then((r) => r.json())
             .then((item) => {
                 onNewItem(item);
                 setSubmitting(false);
-                setNewItem('');
+                setName('');
+                setAddress('');
+                setPhone('');
+                setEmail('');
             });
     };
 
     return (
         <Form onSubmit={submitNewItem}>
-            <InputGroup className="mb-3">
+            <Form.Group className="mb-3" controlId="signupName">
+                <Form.Label>Name</Form.Label>
                 <Form.Control
-                    value={newItem}
-                    onChange={(e) => setNewItem(e.target.value)}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
                     type="text"
-                    placeholder="New Item"
-                    aria-label="New item"
+                    placeholder="Full name"
+                    required
                 />
+            </Form.Group>
+            <Form.Group className="mb-3" controlId="signupAddress">
+                <Form.Label>Address</Form.Label>
+                <Form.Control
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    type="text"
+                    placeholder="Address"
+                    required
+                />
+            </Form.Group>
+            <Form.Group className="mb-3" controlId="signupPhone">
+                <Form.Label>Phone</Form.Label>
+                <Form.Control
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    type="tel"
+                    placeholder="Phone number"
+                    required
+                />
+            </Form.Group>
+            <Form.Group className="mb-3" controlId="signupEmail">
+                <Form.Label>Email</Form.Label>
+                <Form.Control
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    type="email"
+                    placeholder="Email address"
+                    required
+                />
+            </Form.Group>
+            <InputGroup className="mb-3">
                 <Button
                     type="submit"
                     variant="success"
-                    disabled={!newItem.length}
+                    disabled={!name || !address || !phone || !email || submitting}
                     className={submitting ? 'disabled' : ''}
                 >
-                    {submitting ? 'Adding...' : 'Add Item'}
+                    {submitting ? 'Signing up...' : 'Sign up'}
                 </Button>
             </InputGroup>
         </Form>
     );
 }
 
-AddItemForm.propTypes = {
-    onNewItem: PropTypes.func,
-};
