@@ -37,14 +37,44 @@ async function init() {
         charset: 'utf8mb4',
     });
 
+    const ensureColumn = (column) => {
+        return new Promise((columnAcc, columnRej) => {
+            pool.query(
+                `SHOW COLUMNS FROM todo_items LIKE ?`,
+                [column.name],
+                (columnErr, rows) => {
+                    if (columnErr) return columnRej(columnErr);
+                    if (rows.length > 0) return columnAcc();
+
+                    pool.query(
+                        `ALTER TABLE todo_items ADD COLUMN ${column.name} ${column.type}`,
+                        (alterErr) => {
+                            if (alterErr) return columnRej(alterErr);
+                            columnAcc();
+                        },
+                    );
+                },
+            );
+        });
+    };
+
     return new Promise((acc, rej) => {
         pool.query(
-            'CREATE TABLE IF NOT EXISTS todo_items (id varchar(36), name varchar(255), completed boolean) DEFAULT CHARSET utf8mb4',
-            (err) => {
+            'CREATE TABLE IF NOT EXISTS todo_items (id varchar(36), name varchar(255), address varchar(255), phone varchar(50), email varchar(255)) DEFAULT CHARSET utf8mb4',
+            async (err) => {
                 if (err) return rej(err);
 
-                console.log(`Connected to mysql db at host ${HOST}`);
-                acc();
+                try {
+                    await ensureColumn({ name: 'address', type: 'varchar(255)' });
+                    await ensureColumn({ name: 'phone', type: 'varchar(50)' });
+                    await ensureColumn({ name: 'email', type: 'varchar(255)' });
+                    await ensureColumn({ name: 'username', type: 'varchar(100)' });
+                    await ensureColumn({ name: 'image', type: 'mediumtext' });
+                    console.log(`Connected to mysql db at host ${HOST}`);
+                    acc();
+                } catch (migrateErr) {
+                    rej(migrateErr);
+                }
             },
         );
     });
@@ -63,13 +93,7 @@ async function getItems() {
     return new Promise((acc, rej) => {
         pool.query('SELECT * FROM todo_items', (err, rows) => {
             if (err) return rej(err);
-            acc(
-                rows.map((item) =>
-                    Object.assign({}, item, {
-                        completed: item.completed === 1,
-                    }),
-                ),
-            );
+            acc(rows);
         });
     });
 }
@@ -78,13 +102,7 @@ async function getItem(id) {
     return new Promise((acc, rej) => {
         pool.query('SELECT * FROM todo_items WHERE id=?', [id], (err, rows) => {
             if (err) return rej(err);
-            acc(
-                rows.map((item) =>
-                    Object.assign({}, item, {
-                        completed: item.completed === 1,
-                    }),
-                )[0],
-            );
+            acc(rows[0]);
         });
     });
 }
@@ -92,8 +110,16 @@ async function getItem(id) {
 async function storeItem(item) {
     return new Promise((acc, rej) => {
         pool.query(
-            'INSERT INTO todo_items (id, name, completed) VALUES (?, ?, ?)',
-            [item.id, item.name, item.completed ? 1 : 0],
+            'INSERT INTO todo_items (id, name, address, phone, email, username, image) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [
+                item.id,
+                item.name,
+                item.address,
+                item.phone,
+                item.email,
+                item.username,
+                item.image,
+            ],
             (err) => {
                 if (err) return rej(err);
                 acc();
@@ -105,8 +131,16 @@ async function storeItem(item) {
 async function updateItem(id, item) {
     return new Promise((acc, rej) => {
         pool.query(
-            'UPDATE todo_items SET name=?, completed=? WHERE id=?',
-            [item.name, item.completed ? 1 : 0, id],
+            'UPDATE todo_items SET name=?, address=?, phone=?, email=?, username=?, image=? WHERE id=?',
+            [
+                item.name,
+                item.address,
+                item.phone,
+                item.email,
+                item.username,
+                item.image,
+                id,
+            ],
             (err) => {
                 if (err) return rej(err);
                 acc();

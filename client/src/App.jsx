@@ -1,40 +1,49 @@
 import React, { useState } from 'react';
 import Container from 'react-bootstrap/Container';
-import { ToddlerApp } from './components/ToddlerApp';
-import { AdminGate } from './components/AdminGate';
-import { SignupAdmin } from './components/SignupAdmin';
+import Row from 'react-bootstrap/Row';
+import Col from 'react-bootstrap/Col';
+import Button from 'react-bootstrap/Button';
+import ViolinGuitarHero from './components/ViolinGuitarHero';
 
-function App() {
-  const [page, setPage] = useState('home');
-  const [authorized, setAuthorized] = useState(false);
+export default function App() {
+  const [practiceMode, setPracticeMode] = useState(false);
 
-  const returnHome = () => {
-    setPage('home');
-  };
-
-  const unlock = () => {
-    setAuthorized(true);
-    setPage('signups');
-  };
+  if (practiceMode) {
+    return (
+      <ViolinGuitarHero 
+        songName="Stairway to Heaven (Intro)" 
+        onBack={() => setPracticeMode(false)} 
+      />
+    );
+  }
 
   return (
-    <Container fluid className="p-0">
-      {/* 1. Show the Toddler App main page when state is 'home' */}
-      {page === 'home' && (
-        <ToddlerApp onAdminRequest={() => setPage('admin')} />
-      )}
-      
-      {/* 2. Show the Admin Gate when state is 'admin' */}
-      {page === 'admin' && (
-        <AdminGate onAuthorized={unlock} onCancel={returnHome} />
-      )}
-      
-      {/* 3. Show the Signup Admin page when state is 'signups' AND authorized */}
-      {page === 'signups' && authorized && (
-        <SignupAdmin onBack={returnHome} />
-      )}
+    <Container className="py-5" style={{ maxWidth: '1050px' }}>
+      <div className="text-center mb-5">
+        <h1 className="display-4 fw-bold text-white mb-2">CDU Music Hub</h1>
+        <p className="lead text-muted">Learn Violin with Hieronymus</p>
+      </div>
+
+      <Row className="justify-content-center g-4 mb-5">
+        <Col md={6} lg={5}>
+          <div className="p-5 rounded-4 bg-dark border border-secondary text-center h-100 d-flex flex-column justify-content-between">
+            <div>
+              <h3 className="text-white mb-3">Interactive Practice</h3>
+              <p className="text-muted small">
+                Launch the interactive timeline studio, visualize string positions, and track scrolling fretboard arpeggios.
+              </p>
+            </div>
+            <Button 
+              variant="primary" 
+              size="lg" 
+              className="w-100 mt-4 fw-bold py-3"
+              onClick={() => setPracticeMode(true)}
+            >
+              START PRACTICE
+            </Button>
+          </div>
+        </Col>
+      </Row>
     </Container>
   );
 }
-
-export default App;

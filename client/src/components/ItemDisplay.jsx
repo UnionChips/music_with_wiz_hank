@@ -15,9 +15,25 @@ export function ItemDisplay({ item, onItemRemoval }) {
 
     return (
         <Container fluid className="item">
-            <Row>
-                <Col xs={10} className="name">
-                    <h5>{item.name}</h5>
+            <Row className="align-items-start">
+                <Col xs="auto">
+                    {item.image ? (
+                        <img
+                            className="signup-avatar"
+                            src={item.image}
+                            alt={item.username || item.name || 'Profile'}
+                        />
+                    ) : (
+                        <div className="signup-avatar signup-avatar--placeholder" aria-hidden="true">
+                            {(item.username || item.name || '?').charAt(0).toUpperCase()}
+                        </div>
+                    )}
+                </Col>
+                <Col className="name">
+                    <h5 className="mb-0">{item.name}</h5>
+                    {item.username && (
+                        <div className="signup-username">@{item.username}</div>
+                    )}
                 </Col>
                 <Col xs={2} className="text-center remove">
                     <Button
@@ -49,4 +65,3 @@ export function ItemDisplay({ item, onItemRemoval }) {
         </Container>
     );
 }
-

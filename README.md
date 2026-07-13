@@ -1,9 +1,9 @@
-# Getting Started Todo App
+# CDU Union Sign-up App
 
-This project provides a sample todo list application. It demonstrates all of
-the current Docker best practices, ranging from the Compose file, to the
-Dockerfile, to CI (using GitHub Actions), and running tests. It's intended to 
-be well-documented to ensure anyone can come in and easily learn.
+This project provides a sample CDU union signup application. It demonstrates
+a Docker development stack with a React frontend and a Node.js backend,
+using MySQL for persistence. The app is intended to be easy to run locally and
+inspect with phpMyAdmin.
 
 ## Application architecture
 

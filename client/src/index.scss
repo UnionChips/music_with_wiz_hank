@@ -164,3 +164,14 @@ body {
 .signup-admin {
     background: none;
 }
+
+.signup-image-preview {
+    img {
+        display: block;
+        width: 96px;
+        height: 96px;
+        border-radius: 12px;
+        object-fit: cover;
+        border: 2px solid #e5e5e5;
+    }
+}

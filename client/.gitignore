@@ -11,6 +11,13 @@ node_modules
 dist
 dist-ssr
 *.local
+unreal/
+io_europa/
+chi_temps/
+ffmpeg/
+mojo/
+omarchy/
+union_bits/
 
 # Editor directories and files
 .vscode/*

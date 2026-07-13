@@ -5,7 +5,11 @@ module.exports = async (req, res) => {
     const item = {
         id: uuid(),
         name: req.body.name,
-        completed: false,
+        address: req.body.address,
+        phone: req.body.phone,
+        email: req.body.email,
+        username: req.body.username || '',
+        image: req.body.image || '',
     };
 
     await db.storeItem(item);

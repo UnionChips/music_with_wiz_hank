@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { AddItemForm } from './AddNewItemForm'; // EXACT match to your file tree spelling!
-import { ItemDisplay } from './ItemDisplay'; 
+import React, { useCallback, useEffect, useState } from "react";
+import { AddItemForm } from "./AddNewItemForm"; // Points to the correct inner function name!
+import { ItemDisplay } from "./ItemDisplay";
 
 export function SignupListCard() {
   const [items, setItems] = useState(null);
@@ -8,7 +8,7 @@ export function SignupListCard() {
   useEffect(() => {
     fetch('/api/signups')
       .then((r) => r.json())
-      .then(setItems);
+      .then((setItems));
   }, []);
 
   const onItemNew = useCallback((newItem) => {
@@ -24,7 +24,7 @@ export function SignupListCard() {
 
   return (
     <>
-      <AddItemForm onItemNew={onItemNew} />
+      <AddItemForm onNewItem={onItemNew} />
       {items.length === 0 && <p className="text-center">No sign-ups yet! Add one above!</p>}
       {items.map((item) => (
         <ItemDisplay key={item.id} item={item} onItemRemoval={onItemRemoval} />

@@ -24,6 +24,42 @@
     padding-top: 3px;
 }
 
+.signup-username {
+    color: #666;
+    font-size: 0.95rem;
+    margin-top: 2px;
+}
+
+.signup-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    border: 2px solid #e5e5e5;
+    background: #f3f3f3;
+
+    &--placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #555;
+        font-size: 1.25rem;
+    }
+}
+
+.signup-image-preview {
+    img {
+        display: block;
+        width: 96px;
+        height: 96px;
+        border-radius: 12px;
+        object-fit: cover;
+        border: 2px solid #e5e5e5;
+    }
+}
+
 .remove {
     padding-left: 0;
 }
