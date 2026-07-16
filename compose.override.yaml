@@ -5,6 +5,11 @@ services:
   client:
     ports:
       - "3000:3000"
+    # Live-edit: host client files override the image copy so Vite HMR sees saves
+    volumes:
+      - ./client/src:/usr/local/app/src
+      - ./client/index.html:/usr/local/app/index.html
+      - ./client/public:/usr/local/app/public
   phpmyadmin:
     ports:
       - "8080:80"

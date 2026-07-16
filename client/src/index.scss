@@ -9,8 +9,13 @@ h1, h2 {
   text-shadow: 2px 2px 0px rgba(0,0,0,0.05);
 }
 
+html, body, #root {
+    min-height: 100%;
+    background-color: #f7df8e !important;
+}
+
 body {
-    background-color: #eef1ff;
+    background: radial-gradient(circle at top left, #fff7c2 0%, #f7df8e 45%, #e8c772 100%) !important;
     margin: 0;
     font-family: 'Lato', sans-serif;
 }
@@ -18,7 +23,7 @@ body {
 .toddler-app {
     min-height: 100vh;
     padding: 32px 16px 48px;
-    background: radial-gradient(circle at top left, #fff7d6 0%, #eef1ff 45%, #d7e9ff 100%);
+    background: radial-gradient(circle at top left, #fff7c2 0%, #f7df8e 45%, #e8c772 100%);
 }
 
 .app-header {

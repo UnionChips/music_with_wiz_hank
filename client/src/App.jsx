@@ -18,13 +18,19 @@ export default function App() {
   }
 
   return (
-    <Container className="py-5" style={{ maxWidth: '1050px' }}>
-      <div className="text-center mb-5">
-        <h1 className="display-4 fw-bold text-white mb-2">CDU Music Hub</h1>
-        <p className="lead text-muted">Learn Violin with Hieronymus</p>
-      </div>
+    <div
+      style={{
+        minHeight: '100vh',
+        background: 'radial-gradient(circle at top left, #fff7c2 0%, #f7df8e 45%, #e8c772 100%)',
+      }}
+    >
+      <Container className="py-5" style={{ maxWidth: '1050px' }}>
+        <div className="text-center mb-5">
+          <h1 className="display-4 fw-bold text-white mb-2">Hieronymus's studio</h1>
+          <p className="lead text-muted">Learn violin with interactive practice</p>
+        </div>
 
-      <Row className="justify-content-center g-4 mb-5">
+        <Row className="justify-content-center g-4 mb-5">
         <Col md={6} lg={5}>
           <div className="p-5 rounded-4 bg-dark border border-secondary text-center h-100 d-flex flex-column justify-content-between">
             <div>
@@ -45,5 +51,6 @@ export default function App() {
         </Col>
       </Row>
     </Container>
+    </div>
   );
 }
