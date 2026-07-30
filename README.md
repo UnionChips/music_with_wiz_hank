@@ -1,56 +1,5 @@
-# CDU Union Sign-up App
+Wiz Hank’s Music
+A modern, visual music‑learning system built on a hybrid of successful teaching methods, blending Suzuki‑style finger numbering, interactive visuals, and real notation to make musicianship intuitive from the very first note.
 
-This project provides a sample CDU union signup application. It demonstrates
-a Docker development stack with a React frontend and a Node.js backend,
-using MySQL for persistence. The app is intended to be easy to run locally and
-inspect with phpMyAdmin.
+Wiz Hank’s Music focuses on clarity, flow, and real technique. Every lesson, animation, and visual cue is designed to help learners see, hear, and understand music in a way traditional methods alone can’t achieve.
 
-## Application architecture
-
-![image](https://github.com/docker/getting-started-todo-app/assets/313480/c128b8e4-366f-4b6f-ad73-08e6652b7c4d)
-
-
-This sample application is a simple React frontend that receives data from a
-Node.js backend. 
-
-When the application is packaged and shipped, the frontend is compiled into
-static HTML, CSS, and JS and then bundled with the backend where it is then
-served as static assets. So no... there is no server-side rendering going on
-with this sample app.
-
-During development, since the backend and frontend need different dev tools, 
-they are split into two separate services. This allows [Vite](https://vitejs.dev/) 
-to manage the React app while [nodemon](https://nodemon.io/) works with the 
-backend. With containers, it's easy to separate the development needs!
-
-## Development
-
-To spin up the project, simply install Docker Desktop and then run the following 
-commands:
-
-```
-git clone https://github.com/docker/getting-started-todo-app
-cd getting-started-todo-app
-docker compose up --watch
-```
-
-You'll see several container images get downloaded from Docker Hub and, after a
-moment, the application will be up and running! No need to install or configure
-anything on your machine!
-
-Simply open to [http://localhost](http://localhost) to see the app up and running!
-
-Any changes made to either the backend or frontend should be seen immediately
-without needing to rebuild or restart the containers.
-
-To help with the database, the development stack also includes phpMyAdmin, which
-can be accessed at [http://db.localhost](http://db.localhost) (most browsers will 
-resolve `*.localhost` correctly, so no hosts file changes should be required).
-
-### Tearing it down
-
-When you're done, simply remove the containers by running the following command:
-
-```
-docker compose down
-```
