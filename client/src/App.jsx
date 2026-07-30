@@ -10,47 +10,66 @@ export default function App() {
 
   if (practiceMode) {
     return (
-      <ViolinGuitarHero 
-        songName="Stairway to Heaven (Intro)" 
-        onBack={() => setPracticeMode(false)} 
+      <ViolinGuitarHero
+        songName="Passacaglia (Handel) — Full Song"
+        onBack={() => setPracticeMode(false)}
       />
     );
   }
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: 'radial-gradient(circle at top left, #fff7c2 0%, #f7df8e 45%, #e8c772 100%)',
-      }}
-    >
-      <Container className="py-5" style={{ maxWidth: '1050px' }}>
+    <div className="studio-page">
+      <Container className="py-5" style={{ maxWidth: '1100px' }}>
         <div className="text-center mb-5">
-          <h1 className="display-4 fw-bold text-white mb-2">Hieronymus's studio</h1>
-          <p className="lead text-muted">Learn violin with interactive practice</p>
+          <h1
+            className="display-4 fw-bold mb-2"
+            style={{
+              color: '#f5e6b8',
+              textShadow: '0 2px 18px rgba(0,0,0,0.55), 0 0 40px rgba(212,175,55,0.25)',
+            }}
+          >
+            Hieronymus&apos;s studio
+          </h1>
+          <p className="lead" style={{ color: 'rgba(230, 236, 245, 0.85)' }}>
+            Learn violin with interactive practice
+          </p>
         </div>
 
         <Row className="justify-content-center g-4 mb-5">
-        <Col md={6} lg={5}>
-          <div className="p-5 rounded-4 bg-dark border border-secondary text-center h-100 d-flex flex-column justify-content-between">
-            <div>
-              <h3 className="text-white mb-3">Interactive Practice</h3>
-              <p className="text-muted small">
-                Launch the interactive timeline studio, visualize string positions, and track scrolling fretboard arpeggios.
-              </p>
-            </div>
-            <Button 
-              variant="primary" 
-              size="lg" 
-              className="w-100 mt-4 fw-bold py-3"
-              onClick={() => setPracticeMode(true)}
+          <Col md={7} lg={6}>
+            <div
+              className="p-5 rounded-4 text-center h-100 d-flex flex-column justify-content-between"
+              style={{
+                background: 'rgba(12, 18, 32, 0.78)',
+                border: '1px solid rgba(212, 175, 55, 0.35)',
+                boxShadow: '0 18px 48px rgba(0,0,0,0.45)',
+                backdropFilter: 'blur(6px)',
+              }}
             >
-              START PRACTICE
-            </Button>
-          </div>
-        </Col>
-      </Row>
-    </Container>
+              <div>
+                <h3 className="mb-3" style={{ color: '#f5e6b8' }}>
+                  Passacaglia Tutorial
+                </h3>
+                <p className="small mb-2" style={{ color: 'rgba(200, 210, 225, 0.8)' }}>
+                  Full first-position Handel Passacaglia — theme, five variations, and reprise.
+                  Scroll the live timeline, watch the fingerboard, and learn the whole song.
+                </p>
+                <p className="small mb-0" style={{ color: 'rgba(180, 190, 205, 0.65)' }}>
+                  G. F. Handel · Suite in G minor
+                </p>
+              </div>
+              <Button
+                variant="primary"
+                size="lg"
+                className="w-100 mt-4 fw-bold py-3"
+                onClick={() => setPracticeMode(true)}
+              >
+                START PASSACAGLIA
+              </Button>
+            </div>
+          </Col>
+        </Row>
+      </Container>
     </div>
   );
 }

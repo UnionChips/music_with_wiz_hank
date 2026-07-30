@@ -1,0 +1,87 @@
+// Native Web Audio API Engine (No npm packages required)
+let audioCtx = null;
+
+const getAudioContext = () => {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  return audioCtx;
+};
+
+// Convert musical notes (e.g., "A4", "G3") to precise pitch frequencies (Hz)
+const noteToFreq = (noteStr) => {
+  const notes = { 'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'G#': 8, 'A': 9, 'A#': 10, 'B': 11 };
+  const match = noteStr.match(/^([A-G]#?)([0-8])$/);
+  if (!match) return 440; // Default fallback to A4
+
+  const [, pitch, octave] = match;
+  const semitonesFromA4 = notes[pitch] + (parseInt(octave, 10) - 4) * 12 - 9;
+  return 440 * Math.pow(2, semitonesFromA4 / 12);
+};
+
+/**
+ * Plays a rich, bow-synthesized violin tone
+ * @param {string} note - e.g. "A4", "G3", "E5"
+ * @param {number|string} duration - Seconds or standard notation ("4n", "2n")
+ */
+export const playViolinNote = async (note = "A4", duration = 1.0) => {
+  try {
+    const ctx = getAudioContext();
+    if (ctx.state === 'suspended') {
+      await ctx.resume();
+    }
+
+    // Convert string duration notation to seconds if needed
+    let durInSeconds = typeof duration === 'number' ? duration : 0.8;
+    if (duration === "1m") durInSeconds = 2.0;
+    if (duration === "2n") durInSeconds = 1.2;
+    if (duration === "4n") durInSeconds = 0.6;
+    if (duration === "8n") durInSeconds = 0.3;
+
+    const freq = noteToFreq(note);
+    const now = ctx.currentTime;
+
+    // 1. Primary String Wave (Sawtooth provides rich violin-like upper harmonics)
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(freq, now);
+
+    // 2. Gentle Vibrato (Subtle pitch oscillation for expressiveness)
+    const vibrato = ctx.createOscillator();
+    const vibratoGain = ctx.createGain();
+    vibrato.frequency.setValueAtTime(5.5, now); // 5.5 Hz vibrato speed
+    vibratoGain.gain.setValueAtTime(freq * 0.012, now); // Depth
+    vibrato.connect(osc.frequency);
+    vibrato.start(now);
+
+    // 3. Warm Bowing Filter (Removes harsh synth buzz)
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(Math.min(freq * 3, 2200), now);
+
+    // 4. Bowed String Envelope (Soft attack, warm sustain, gentle release)
+    const gainNode = ctx.createGain();
+    gainNode.gain.setValueAtTime(0.001, now);
+    gainNode.gain.exponentialRampToValueAtTime(0.25, now + 0.08); // Bow attack
+    gainNode.gain.linearRampToValueAtTime(0.2, now + durInSeconds); // Sustain
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, now + durInSeconds + 0.15); // Release
+
+    // Connect Audio Nodes
+    osc.connect(filter);
+    filter.connect(gainNode);
+    gainNode.connect(ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + durInSeconds + 0.2);
+    vibrato.stop(now + durInSeconds + 0.2);
+
+  } catch (err) {
+    console.warn("Audio Context playback error:", err);
+  }
+};
+
+export const stopAllNotes = () => {
+  if (audioCtx && audioCtx.state === 'running') {
+    audioCtx.suspend();
+  }
+};

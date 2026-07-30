@@ -11,19 +11,62 @@ h1, h2 {
 
 html, body, #root {
     min-height: 100%;
-    background-color: #f7df8e !important;
+    background-color: #0a1424 !important;
 }
 
 body {
-    background: radial-gradient(circle at top left, #fff7c2 0%, #f7df8e 45%, #e8c772 100%) !important;
     margin: 0;
     font-family: 'Lato', sans-serif;
+    /* Deep night blue base while image loads */
+    background-color: #0a1424 !important;
+    background-image:
+        linear-gradient(
+            165deg,
+            rgba(8, 16, 32, 0.72) 0%,
+            rgba(12, 28, 52, 0.55) 40%,
+            rgba(18, 22, 36, 0.78) 100%
+        ),
+        url('/wiz_blue.PNG') !important;
+    background-size: cover !important;
+    background-position: center top !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+}
+
+/* Hub / Start Practice — Wiz Hank (wiz_blue) full-bleed backdrop */
+.studio-page {
+    min-height: 100vh;
+    background-image:
+        linear-gradient(
+            165deg,
+            rgba(8, 16, 32, 0.68) 0%,
+            rgba(10, 24, 48, 0.48) 45%,
+            rgba(16, 18, 30, 0.75) 100%
+        ),
+        url('/wiz_blue.PNG');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #f7f5f2;
+}
+
+/* Practice area — lighter soft yellow (easier on the eyes than the old gold) */
+.practice-page {
+    min-height: 100vh;
+    background: radial-gradient(
+        circle at top left,
+        #fffef5 0%,
+        #fff9df 42%,
+        #fff1b8 100%
+    );
+    color: #2a2208;
 }
 
 .toddler-app {
     min-height: 100vh;
     padding: 32px 16px 48px;
-    background: radial-gradient(circle at top left, #fff7c2 0%, #f7df8e 45%, #e8c772 100%);
+    background: transparent;
 }
 
 .app-header {

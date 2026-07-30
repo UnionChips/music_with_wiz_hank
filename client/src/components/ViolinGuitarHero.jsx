@@ -1,330 +1,299 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
-import Row from 'react-bootstrap/Row';
-import Col from 'react-bootstrap/Col';
-import Button from 'react-bootstrap/Button';
+import React, { useState, useEffect, useRef } from 'react';
+import { playViolinNote } from '../audio/SoundEngine';
 import ViolinFingerboard from './ViolinFingerboard';
 import MusicScoreDisplay from './MusicScoreDisplay';
 
-/** Stairway intro feel — moderate ballad tempo */
-const TEMPO_BPM = 72;
-const PX_PER_MS = 0.2;
+const CANVAS_W = 1680;
+const CANVAS_H = 620;
+const HIT_LINE_FRAC = 0.14;
+const HIT_LINE_X = Math.round(CANVAS_W * HIT_LINE_FRAC);
 
-export default function ViolinGuitarHero({ songName, onBack }) {
-  const [isPlaying] = useState(true);
-  const [currentNote, setCurrentNote] = useState(null);
-  const [nextNote, setNextNote] = useState(null);
-  const [elapsedTime, setElapsedTime] = useState(0);
+const PITCH_MAP = {
+  'G3': { string: 3, finger: 0 },
+  'A3': { string: 3, finger: 1 },
+  'B3': { string: 3, finger: 2 },
+  'C4': { string: 3, finger: 3 },
+  'D4': { string: 2, finger: 0 },
+  'E4': { string: 2, finger: 1 },
+  'F4': { string: 2, finger: 2 },
+  'F#4':{ string: 2, finger: 2 },
+  'G4': { string: 2, finger: 3 },
+  'A4': { string: 1, finger: 0 },
+  'B4': { string: 1, finger: 1 },
+  'C5': { string: 1, finger: 2 },
+  'C#5':{ string: 1, finger: 2 },
+  'D5': { string: 1, finger: 3 },
+  'E5': { string: 0, finger: 0 },
+  'F5': { string: 0, finger: 1 },
+  'F#5':{ string: 0, finger: 1 },
+  'G5': { string: 0, finger: 2 },
+  'A5': { string: 0, finger: 3 },
+};
 
+const normalizeNotes = (notes) => {
+  if (!notes || notes.length === 0) return [];
+  if (typeof notes[0] === 'object' && notes[0].pitch) return notes;
+
+  return notes.map((pitch, index) => {
+    const mapped = PITCH_MAP[pitch] || { string: 1, finger: 0 }; 
+    return {
+      id: `lib-note-${index}`,
+      pitch: pitch,
+      string: mapped.string,
+      finger: mapped.finger,
+      startTime: 1000 + (index * 1200), 
+      duration: 800,
+      lyric: pitch 
+    };
+  });
+};
+
+const DEFAULT_SONG = {
+  title: "Take Me Out to the Ball Game",
+  sectionLabel: "Chorus",
+  notes: [
+    { id: 1, string: 1, finger: 2, pitch: 'C5', startTime: 1000, duration: 1200, lyric: 'Take' },
+    { id: 2, string: 2, finger: 3, pitch: 'C4', startTime: 2400, duration: 600, lyric: 'me' },
+    { id: 3, string: 1, finger: 0, pitch: 'A4', startTime: 3200, duration: 800, lyric: 'out' },
+    { id: 4, string: 2, finger: 2, pitch: 'F#4', startTime: 4200, duration: 600, lyric: 'to' },
+    { id: 5, string: 2, finger: 3, pitch: 'G4', startTime: 5000, duration: 600, lyric: 'the' },
+    { id: 6, string: 2, finger: 0, pitch: 'D4', startTime: 5800, duration: 1200, lyric: 'ball' },
+    { id: 7, string: 1, finger: 1, pitch: 'B4', startTime: 7200, duration: 1600, lyric: 'game...' },
+  ]
+};
+
+const drawGhostTail = (ctx, x, y, tailWidth, timestamp) => {
+  if (tailWidth <= 0) return;
+  const tailHeight = 18;
+  const endX = x + tailWidth;
+  const wave = Math.sin((timestamp / 180) + (x / 15)) * 4;
+
+  ctx.save();
+  ctx.shadowColor = '#eab308';
+  ctx.shadowBlur = 10;
+  const gradient = ctx.createLinearGradient(x, y, endX, y);
+  gradient.addColorStop(0, 'rgba(234, 179, 8, 0.8)');
+  gradient.addColorStop(0.6, 'rgba(234, 179, 8, 0.3)');
+  gradient.addColorStop(1, 'rgba(234, 179, 8, 0.0)');
+
+  ctx.beginPath();
+  ctx.moveTo(x, y - tailHeight / 2);
+  ctx.bezierCurveTo(x + tailWidth * 0.3, y - tailHeight / 2 + wave, x + tailWidth * 0.7, y, endX, y);
+  ctx.bezierCurveTo(x + tailWidth * 0.7, y, x + tailWidth * 0.3, y + tailHeight / 2 - wave, x, y + tailHeight / 2);
+  ctx.closePath();
+  ctx.fillStyle = gradient;
+  ctx.fill();
+  ctx.restore();
+};
+
+export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [bpm, setBpm] = useState(72);
+  const [volume, setVolume] = useState(80);
+  const [activeNote, setActiveNote] = useState(null);
+  const [currentLyric, setCurrentLyric] = useState("Ready to play...");
+  
+  const [pausedTime, setPausedTime] = useState(0);
   const canvasRef = useRef(null);
-  const animationRef = useRef(null);
-  const startTimeRef = useRef(Date.now());
+  const animFrameRef = useRef(null);
+  const startTimeRef = useRef(null);
+  const playedNotesRef = useRef(new Set());
 
-  const notes = useMemo(
-    () => [
-      { id: 1, string: 'A', note: 'A', finger: 0, targetTime: 2000 },
-      { id: 2, string: 'E', note: 'B', finger: 1, targetTime: 3500 },
-      { id: 3, string: 'E', note: 'C', finger: 2, targetTime: 5000 },
-      { id: 4, string: 'E', note: 'E', finger: 4, targetTime: 6500 },
-      { id: 5, string: 'A', note: 'E', finger: 4, targetTime: 8000 },
-      { id: 6, string: 'E', note: 'G', finger: 2, targetTime: 9500 },
-      { id: 7, string: 'A', note: 'E', finger: 4, targetTime: 11000 },
-      { id: 8, string: 'E', note: 'C', finger: 2, targetTime: 12500 },
-    ],
-    []
-  );
-
-  // Word-by-word karaoke (not phrase chunks) for a smooth lyric stream
-  const lyricsTimeline = useMemo(
-    () => [
-      { time: 1800, text: "There's" },
-      { time: 2300, text: 'a' },
-      { time: 2600, text: 'lady' },
-      { time: 3400, text: "who's" },
-      { time: 3900, text: 'sure' },
-      { time: 4800, text: 'all' },
-      { time: 5200, text: 'that' },
-      { time: 5600, text: 'glitters' },
-      { time: 6600, text: 'is' },
-      { time: 7000, text: 'gold' },
-      { time: 8200, text: 'And' },
-      { time: 8600, text: "she's" },
-      { time: 9100, text: 'buying' },
-      { time: 9800, text: 'a' },
-      { time: 10200, text: 'stairway' },
-      { time: 11200, text: 'to' },
-      { time: 11600, text: 'heaven' },
-    ],
-    []
-  );
+  const handleTogglePlay = async () => {
+    if (!isPlaying) {
+      await playViolinNote('A4', 0.01); 
+      startTimeRef.current = performance.now() - pausedTime;
+      setIsPlaying(true);
+    } else {
+      setPausedTime(performance.now() - startTimeRef.current);
+      setIsPlaying(false);
+    }
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    
+    const notesList = normalizeNotes(songData?.notes || DEFAULT_SONG.notes);
 
-    // High → low pitch: E on top. All four strings are always painted.
-    const STRING_ORDER = ['E', 'A', 'D', 'G'];
-    const stringY = { E: 52, A: 112, D: 172, G: 232 };
-    const hitLineX = 180;
-    const stringStartX = 52;
-    const labelX = 26;
-    // Frozen clock when playback is stopped so the stage still paints
-    let frozenElapsed = 0;
+    const render = (now) => {
+      let elapsed = isPlaying ? now - startTimeRef.current : pausedTime;
 
-    const drawSilverString = (y, thickness = 3) => {
-      const g = ctx.createLinearGradient(0, y - thickness, 0, y + thickness);
-      g.addColorStop(0, '#8b949e');
-      g.addColorStop(0.35, '#f1f4f7');
-      g.addColorStop(0.5, '#c8d0d8');
-      g.addColorStop(0.65, '#f8fafc');
-      g.addColorStop(1, '#9aa3ad');
-      ctx.strokeStyle = g;
-      ctx.lineWidth = thickness;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(stringStartX, y);
-      ctx.lineTo(canvas.width - 8, y);
-      ctx.stroke();
-      // soft highlight along the wire
-      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(stringStartX, y - 1);
-      ctx.lineTo(canvas.width - 8, y - 1);
-      ctx.stroke();
-    };
+      ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
 
-    /** Always-visible string bed + G/D/A/E labels just above each wire */
-    const drawStringStage = () => {
-      ctx.fillStyle = '#181311';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // Background
+      ctx.fillStyle = '#111115';
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-      // subtle lane guides so the four strings read even when idle
-      STRING_ORDER.forEach((str) => {
-        const y = stringY[str];
-        ctx.fillStyle = 'rgba(255,255,255,0.03)';
-        ctx.fillRect(stringStartX, y - 18, canvas.width - stringStartX - 8, 36);
+      // Violin Strings
+      const stringYs = [120, 240, 360, 480];
+      const stringNames = ['E', 'A', 'D', 'G'];
+
+      stringYs.forEach((y, i) => {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(CANVAS_W, y);
+        ctx.strokeStyle = '#333340';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText(stringNames[i], 30, y + 6);
       });
 
-      STRING_ORDER.forEach((str) => {
-        const y = stringY[str];
-        const thickness = str === 'G' || str === 'D' ? 4.5 : 3.25;
-        drawSilverString(y, thickness);
-
-        // Label sits just above the virtual string (not on top of it)
-        ctx.save();
-        ctx.font = "700 18px 'Fredoka', 'Segoe UI', system-ui, sans-serif";
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
-        ctx.fillStyle = '#f5e6b8';
-        ctx.shadowColor = 'rgba(0,0,0,0.55)';
-        ctx.shadowBlur = 4;
-        ctx.shadowOffsetY = 1;
-        ctx.fillText(str, labelX, y - 6);
-        ctx.restore();
-      });
-
-      // Hit line
-      ctx.strokeStyle = '#d4af37';
+      // Target Hit Line
+      ctx.beginPath();
+      ctx.moveTo(HIT_LINE_X, 0);
+      ctx.lineTo(HIT_LINE_X, CANVAS_H);
+      ctx.strokeStyle = '#eab308';
       ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(hitLineX, 12);
-      ctx.lineTo(hitLineX, canvas.height - 12);
       ctx.stroke();
-    };
 
-    const drawNotes = (elapsed) => {
-      let active = null;
+      // Render Notes
+      const speed = 0.3 * (bpm / 72);
 
-      notes.forEach((note) => {
-        const noteX = hitLineX + (note.targetTime - elapsed) * PX_PER_MS;
-        if (noteX > 0 && noteX < canvas.width) {
-          const y = stringY[note.string];
-          const near = Math.abs(noteX - hitLineX) < 25;
-          if (near) active = note;
+      notesList.forEach((note) => {
+        const noteX = HIT_LINE_X + (note.startTime - elapsed) * speed;
+        const noteY = stringYs[note.string];
+        const tailWidth = (note.duration || 1000) * speed; 
 
-          ctx.fillStyle = near ? '#d4af37' : '#2d4a6b';
+        if (noteX > -tailWidth - 50 && noteX < CANVAS_W + 50) {
+          drawGhostTail(ctx, noteX, noteY, tailWidth, now);
+
+          // Yellow Note head
           ctx.beginPath();
-          ctx.arc(noteX, y, 18, 0, Math.PI * 2);
+          ctx.arc(noteX, noteY, 20, 0, Math.PI * 2);
+          ctx.fillStyle = '#eab308';
           ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
 
-          ctx.fillStyle = '#ffffff';
-          ctx.font = "700 14px 'Fredoka', 'Segoe UI', sans-serif";
+          // Finger number popup inside the note
+          ctx.fillStyle = '#000000';
+          ctx.font = 'bold 16px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(near || noteX <= hitLineX ? note.note : String(note.finger), noteX, y);
-          ctx.textBaseline = 'alphabetic';
+          ctx.fillText(note.finger !== undefined ? note.finger.toString() : "", noteX, noteY);
+          
+          // Enhanced Scrolling Lyrics
+          if (note.lyric) {
+            ctx.save();
+            ctx.fillStyle = '#eab308';
+            ctx.font = 'bold 26px sans-serif'; 
+            ctx.shadowColor = 'rgba(0,0,0,0.8)';
+            ctx.shadowBlur = 6;
+            ctx.shadowOffsetX = 2;
+            ctx.shadowOffsetY = 2;
+            ctx.fillText(note.lyric, noteX, noteY - 40); 
+            ctx.restore();
+          }
+        }
+
+        // Trigger when crossing the hit line
+        if (isPlaying && noteX <= HIT_LINE_X && !playedNotesRef.current.has(note.id)) {
+          playedNotesRef.current.add(note.id);
+          playViolinNote(note.pitch, (note.duration || 800) / 1000);
+          
+          setActiveNote(note);
+          if (note.lyric) setCurrentLyric(note.lyric);
         }
       });
 
-      if (active) {
-        const idx = notes.findIndex((n) => n.id === active.id);
-        setNextNote(idx !== -1 && idx + 1 < notes.length ? notes[idx + 1] : null);
-      } else {
-        setNextNote(notes.find((n) => n.targetTime - elapsed > 0) || null);
-      }
-      setCurrentNote(active);
+      animFrameRef.current = requestAnimationFrame(render);
     };
 
-    const renderLoop = () => {
-      // Keep painting the stage even when stopped so all 4 strings stay visible
-      let elapsed;
-      if (isPlaying) {
-        elapsed = Date.now() - startTimeRef.current;
-        frozenElapsed = elapsed;
-        setElapsedTime(elapsed);
-      } else {
-        elapsed = frozenElapsed;
-      }
+    animFrameRef.current = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(animFrameRef.current);
+  }, [isPlaying, bpm, songData, pausedTime]);
 
-      drawStringStage();
-      drawNotes(elapsed);
-
-      animationRef.current = requestAnimationFrame(renderLoop);
-    };
-
-    // Immediate paint (covers first frame / stopped state)
-    drawStringStage();
-    renderLoop();
-
-    return () => cancelAnimationFrame(animationRef.current);
-  }, [isPlaying, notes]);
-
-  const lyricTimelineX = 160;
+  const styles = {
+    container: { display: 'flex', flexDirection: 'column', gap: '20px', padding: '20px', backgroundColor: '#1e1e24', minHeight: '100vh', color: 'white', fontFamily: 'sans-serif' },
+    header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#2a2a35', padding: '15px 20px', borderRadius: '8px' },
+    controlsGroup: { display: 'flex', alignItems: 'center', gap: '25px' },
+    buttonPrimary: { padding: '8px 20px', backgroundColor: isPlaying ? '#e11d48' : '#059669', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px' },
+    buttonSecondary: { padding: '8px 15px', backgroundColor: '#475569', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer' },
+    mainSplit: { display: 'flex', gap: '20px', alignItems: 'stretch' },
+    canvasWrapper: { flex: 2, backgroundColor: '#000', borderRadius: '8px', overflow: 'hidden', border: '2px solid #3f3f46', display: 'flex' },
+    simulatorWrapper: { 
+      flex: 1.2, 
+      minWidth: '500px', 
+      backgroundColor: '#2a2a35', 
+      padding: '50px 30px', 
+      borderRadius: '8px', 
+      border: '2px solid #3f3f46', 
+      display: 'flex', 
+      flexDirection: 'column', 
+      alignItems: 'center', 
+      justifyContent: 'center', 
+      position: 'relative' 
+    },
+    bottomSection: { backgroundColor: '#2a2a35', padding: '20px', borderRadius: '8px', border: '2px solid #3f3f46' },
+    lyricsBox: { marginTop: '15px', textAlign: 'center', padding: '15px', backgroundColor: '#18181b', borderRadius: '6px' },
+    activePopup: { position: 'absolute', top: '20px', left: '20px', backgroundColor: '#eab308', color: 'black', padding: '8px 16px', borderRadius: '20px', fontWeight: 'bold', fontSize: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.5)', zIndex: 20 }
+  };
 
   return (
-    <div
-      className="min-h-100 p-4"
-      style={{
-        background: 'radial-gradient(circle at top left, #fff7c2 0%, #f7df8e 45%, #e8c772 100%)',
-        color: '#f7f5f2',
-      }}
-    >
-      <div
-        className="d-flex justify-content-between align-items-center mb-4 pb-3"
-        style={{ borderBottom: '1px solid #28201d' }}
-      >
-        <Button
-          variant="outline-light"
-          onClick={onBack}
-          className="fw-bold px-4 py-2"
-          style={{ borderColor: '#544540', color: '#c4b3a9' }}
-        >
-          ← Back to Hub
-        </Button>
-        <div className="text-center">
-          <h2 className="fw-bold mb-0" style={{ color: '#d4af37', fontFamily: 'serif' }}>
-            Hieronymus's studio
-          </h2>
-          <small style={{ color: '#8c7e78', letterSpacing: '1.5px', fontSize: '12px' }}>
-            {songName}
-          </small>
+    <div style={styles.container}>
+      <div style={styles.header}>
+        <button style={styles.buttonSecondary} onClick={onBack}>← Back to Song</button>
+        
+        <div style={styles.controlsGroup}>
+          <button style={styles.buttonPrimary} onClick={handleTogglePlay}>
+            {isPlaying ? 'Pause' : 'Start Studio'}
+          </button>
+          
+          <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+            Tempo: <input type="range" min="40" max="160" value={bpm} onChange={(e) => setBpm(Number(e.target.value))} /> {bpm}
+          </label>
+          <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+            Vol: <input type="range" min="0" max="100" value={volume} onChange={(e) => setVolume(Number(e.target.value))} /> {volume}%
+          </label>
         </div>
-        <div
-          className="px-4 py-2 rounded fw-bold fs-5 d-flex align-items-center gap-2"
-          style={{ background: '#1c1613', border: '1px solid #3c2f2f', color: '#d4af37' }}
-          title="Beats per minute"
-        >
-          <span style={{ color: '#8c7e78', fontSize: '13px', fontWeight: 600 }}>Tempo</span>
-          <span className="text-white" style={{ fontFamily: 'serif' }}>
-            ♩ = {TEMPO_BPM}
-          </span>
+        
+        <button style={styles.buttonSecondary} onClick={() => document.documentElement.requestFullscreen()}>Fullscreen</button>
+      </div>
+
+      <div style={styles.mainSplit}>
+        <div style={styles.canvasWrapper}>
+          <canvas ref={canvasRef} width={CANVAS_W} height={CANVAS_H} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+        </div>
+        
+        <div style={styles.simulatorWrapper}>
+          {activeNote && (
+            <div style={styles.activePopup}>
+              Finger: {activeNote.finger} | Pitch: {activeNote.pitch}
+            </div>
+          )}
+          <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center' }}>
+            <ViolinFingerboard activeNote={activeNote} />
+          </div>
         </div>
       </div>
 
-      <Row className="g-4">
-        <Col lg={9}>
-          <div
-            className="position-relative rounded-4 overflow-hidden border shadow"
-            style={{ borderColor: '#3c2f2f' }}
-          >
-            <canvas ref={canvasRef} width={800} height={280} className="w-100 d-block" />
-          </div>
-        </Col>
-        <Col lg={3}>
-          <ViolinFingerboard activeNote={currentNote} nextNote={nextNote} />
-        </Col>
-      </Row>
-
-      <Row className="mt-2">
-        <Col xs={12}>
-          <MusicScoreDisplay
-            notes={notes}
-            elapsed={elapsedTime}
-            tempo={TEMPO_BPM}
-            songTitle={songName}
+      {/* FIXED: Only a single MusicScoreDisplay block here */}
+      <div style={styles.bottomSection}>
+        <div style={{ backgroundColor: '#fff', borderRadius: '4px', padding: '10px' }}>
+          <MusicScoreDisplay 
+            songData={songData} 
+            isPlaying={isPlaying}
+            bpm={bpm}
+            pausedTime={pausedTime}
+            startTime={startTimeRef.current}
           />
-
-          {/* Smooth word-stream lyrics */}
-          <div
-            className="mt-4 p-3 rounded-4 position-relative overflow-hidden"
-            style={{
-              background: 'linear-gradient(180deg, #241c18 0%, #1c1613 100%)',
-              border: '1px solid #3c2f2f',
-              height: '100px',
-            }}
-          >
-            <div
-              className="position-absolute top-0 start-0 px-3 pt-2"
-              style={{
-                color: '#6b5f58',
-                fontSize: '10px',
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                zIndex: 2,
-              }}
-            >
-              Lyrics
-            </div>
-
-            {/* Playhead */}
-            <div
-              className="position-absolute top-0 bottom-0 d-flex flex-column justify-content-between align-items-center"
-              style={{ left: `${lyricTimelineX}px`, width: '2px', zIndex: 10 }}
-            >
-              <span style={{ color: '#ef4444', fontSize: '12px' }}>▼</span>
-              <div className="w-100 h-100 bg-danger opacity-40" />
-              <span style={{ color: '#ef4444', fontSize: '12px' }}>▲</span>
-            </div>
-
-            <div className="w-100 h-100 position-relative">
-              {lyricsTimeline.map((lyric, idx) => {
-                const textX = lyricTimelineX + (lyric.time - elapsedTime) * 0.22;
-                const dist = textX - lyricTimelineX;
-                const isCurrent = Math.abs(dist) < 48;
-                const isPast = dist < -48;
-
-                if (textX < -120 || textX > 1100) return null;
-
-                return (
-                  <div
-                    key={`${lyric.text}-${idx}`}
-                    className="position-absolute top-50 translate-middle-y"
-                    style={{
-                      left: `${textX}px`,
-                      color: isCurrent ? '#f5e6b8' : isPast ? '#5c524c' : '#b8a99c',
-                      fontSize: isCurrent ? '32px' : '24px',
-                      fontFamily: "'Cormorant Garamond', Georgia, 'Times New Roman', serif",
-                      fontWeight: isCurrent ? 600 : 500,
-                      fontStyle: 'italic',
-                      letterSpacing: '0.02em',
-                      whiteSpace: 'nowrap',
-                      textShadow: isCurrent
-                        ? '0 0 18px rgba(212,175,55,0.45), 0 2px 4px rgba(0,0,0,0.4)'
-                        : '0 1px 2px rgba(0,0,0,0.3)',
-                      opacity: isPast ? 0.45 : 1,
-                      transform: `translateY(-50%) scale(${isCurrent ? 1.05 : 1})`,
-                      transition: 'color 0.12s ease, font-size 0.12s ease, opacity 0.12s ease',
-                    }}
-                  >
-                    {lyric.text}
-                  </div>
-                );
-              })}
-            </div>
+        </div>
+        
+        <div style={styles.lyricsBox}>
+          <div style={{ color: '#eab308', fontWeight: 'bold', marginBottom: '8px' }}>
+            {songData?.title || songData?.sectionLabel || "Practice Mode"}
           </div>
-        </Col>
-      </Row>
+          <div style={{ fontSize: '24px', fontWeight: 'bold', letterSpacing: '1px' }}>
+            {currentLyric}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
