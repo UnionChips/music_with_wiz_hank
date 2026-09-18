@@ -1,56 +1,69 @@
-# CDU Union Sign-up App
+Wiz Hank’s Music
+Wiz Hank’s Music is an interactive, AI‑powered music learning and song‑generation platform built on a hybrid of successful teaching systems. It blends Suzuki‑style finger numbering, visual pattern recognition, real notation, and an intelligent AI mentor — Wiz Hank — who guides players, generates music, and interacts with learners in real time.
 
-This project provides a sample CDU union signup application. It demonstrates
-a Docker development stack with a React frontend and a Node.js backend,
-using MySQL for persistence. The app is intended to be easy to run locally and
-inspect with phpMyAdmin.
+Wiz Hank isn’t just a character. He’s the engine behind the system: a musical assistant who can demonstrate technique, explain concepts, generate new riffs, and help learners build songs from scratch.
 
-## Application architecture
+Core Features
+🎻 Hybrid Learning System
+Suzuki‑inspired finger numbering enhanced with visual cues
 
-![image](https://github.com/docker/getting-started-todo-app/assets/313480/c128b8e4-366f-4b6f-ad73-08e6652b7c4d)
+Real notation + tablature synced with animated timing
 
+Guided fingerboards/fretboards that light up where to play
 
-This sample application is a simple React frontend that receives data from a
-Node.js backend. 
+Section‑based breakdowns for approachable learning
 
-When the application is packaged and shipped, the frontend is compiled into
-static HTML, CSS, and JS and then bundled with the backend where it is then
-served as static assets. So no... there is no server-side rendering going on
-with this sample app.
+🤖 AI Interaction — Wiz Hank
+Wiz Hank is your built‑in AI musician, mentor, and collaborator.
 
-During development, since the backend and frontend need different dev tools, 
-they are split into two separate services. This allows [Vite](https://vitejs.dev/) 
-to manage the React app while [nodemon](https://nodemon.io/) works with the 
-backend. With containers, it's easy to separate the development needs!
+He can:
 
-## Development
+Explain fingerings, bowings, and technique
 
-To spin up the project, simply install Docker Desktop and then run the following 
-commands:
+Demonstrate musical patterns visually
 
-```
-git clone https://github.com/docker/getting-started-todo-app
-cd getting-started-todo-app
-docker compose up --watch
-```
+Generate practice exercises on the fly
 
-You'll see several container images get downloaded from Docker Hub and, after a
-moment, the application will be up and running! No need to install or configure
-anything on your machine!
+Break down difficult passages
 
-Simply open to [http://localhost](http://localhost) to see the app up and running!
+Answer musical questions conversationally
 
-Any changes made to either the backend or frontend should be seen immediately
-without needing to rebuild or restart the containers.
+Adapt lessons to the user’s skill level
 
-To help with the database, the development stack also includes phpMyAdmin, which
-can be accessed at [http://db.localhost](http://db.localhost) (most browsers will 
-resolve `*.localhost` correctly, so no hosts file changes should be required).
+Wiz Hank is designed to feel like a friendly studio teacher who’s always available, always patient, and always musical.
 
-### Tearing it down
+🎵 Song Generation
+The platform includes an AI‑powered song engine that can:
 
-When you're done, simply remove the containers by running the following command:
+Generate original melodies based on user prompts
 
-```
-docker compose down
-```
+Create riffs, intros, and practice loops
+
+Build chord progressions and basslines
+
+Produce violin‑friendly lines using hybrid Suzuki logic
+
+Export generated music into the app’s visual learning format
+
+Song generation is interactive — users can ask Wiz Hank to:
+
+“Make a slow intro in G major”
+
+“Give me a practice loop for finger 2 on the A string”
+
+“Write a melody that climbs like Stairway to Heaven but simpler”
+
+“Generate a four‑bar riff with syncopation”
+
+Wiz Hank responds with playable, visualized music inside the app.
+
+Why It Works
+Wiz Hank’s Music merges traditional pedagogy, visual learning, and AI creativity.
+
+Suzuki gives structure
+
+Visual cues give clarity
+
+AI gives adaptability and inspiration
+
+The result is a system where learners understand music faster, stay engaged longer, and can create their own songs even at a beginner level.
