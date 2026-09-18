@@ -143,13 +143,25 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         ctx.fillText(stringNames[i], 30, y + 6);
       });
 
-      // Target Hit Line
+      // Target Hit Line with glow effect
+      // Draw glow gradient around the hit line
+      const hitLineGradient = ctx.createLinearGradient(HIT_LINE_X - 25, 0, HIT_LINE_X + 25, 0);
+      hitLineGradient.addColorStop(0, 'rgba(234, 179, 8, 0)');
+      hitLineGradient.addColorStop(0.5, 'rgba(234, 179, 8, 0.25)');
+      hitLineGradient.addColorStop(1, 'rgba(234, 179, 8, 0)');
+      ctx.fillStyle = hitLineGradient;
+      ctx.fillRect(HIT_LINE_X - 25, 0, 50, CANVAS_H);
+      
+      // Draw the bright hit line with shadow
       ctx.beginPath();
       ctx.moveTo(HIT_LINE_X, 0);
       ctx.lineTo(HIT_LINE_X, CANVAS_H);
       ctx.strokeStyle = '#eab308';
       ctx.lineWidth = 4;
+      ctx.shadowColor = 'rgba(234, 179, 8, 0.8)';
+      ctx.shadowBlur = 20;
       ctx.stroke();
+      ctx.shadowColor = 'transparent';
 
       // Render Notes
       const speed = 0.3 * (bpm / 72);
@@ -211,28 +223,29 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
 
   const styles = {
     container: { display: 'flex', flexDirection: 'column', gap: '20px', padding: '20px', backgroundColor: '#1e1e24', minHeight: '100vh', color: 'white', fontFamily: 'sans-serif' },
-    header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#2a2a35', padding: '15px 20px', borderRadius: '8px' },
+    header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#2a2a35', padding: '15px 20px', borderRadius: '8px', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.1)' },
     controlsGroup: { display: 'flex', alignItems: 'center', gap: '25px' },
-    buttonPrimary: { padding: '8px 20px', backgroundColor: isPlaying ? '#e11d48' : '#059669', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px' },
-    buttonSecondary: { padding: '8px 15px', backgroundColor: '#475569', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer' },
+    buttonPrimary: { padding: '8px 20px', backgroundColor: isPlaying ? '#e11d48' : '#059669', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px', accentColor: '#059669' },
+    buttonSecondary: { padding: '8px 15px', backgroundColor: '#475569', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', accentColor: '#059669' },
     mainSplit: { display: 'flex', gap: '20px', alignItems: 'stretch' },
-    canvasWrapper: { flex: 2, backgroundColor: '#000', borderRadius: '8px', overflow: 'hidden', border: '2px solid #3f3f46', display: 'flex' },
+    canvasWrapper: { flex: 2, backgroundColor: '#1a1a1a', borderRadius: '8px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)' },
     simulatorWrapper: { 
       flex: 1.2, 
       minWidth: '500px', 
       backgroundColor: '#2a2a35', 
       padding: '50px 30px', 
       borderRadius: '8px', 
-      border: '2px solid #3f3f46', 
+      border: '1px solid rgba(255,255,255,0.1)', 
       display: 'flex', 
       flexDirection: 'column', 
       alignItems: 'center', 
       justifyContent: 'center', 
-      position: 'relative' 
+      position: 'relative',
+      boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)'
     },
-    bottomSection: { backgroundColor: '#2a2a35', padding: '20px', borderRadius: '8px', border: '2px solid #3f3f46' },
-    lyricsBox: { marginTop: '15px', textAlign: 'center', padding: '15px', backgroundColor: '#18181b', borderRadius: '6px' },
-    activePopup: { position: 'absolute', top: '20px', left: '20px', backgroundColor: '#eab308', color: 'black', padding: '8px 16px', borderRadius: '20px', fontWeight: 'bold', fontSize: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.5)', zIndex: 20 }
+    bottomSection: { backgroundColor: '#2a2a35', padding: '20px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)' },
+    lyricsBox: { marginTop: '15px', textAlign: 'center', padding: '15px', backgroundColor: '#18181b', borderRadius: '6px', boxShadow: '0 8px 20px -8px rgba(0,0,0,0.4)' },
+    activePopup: { position: 'absolute', top: '20px', left: '20px', backgroundColor: '#eab308', color: 'black', padding: '8px 16px', borderRadius: '20px', fontWeight: 'bold', fontSize: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.5), 0 0 20px 4px rgba(234,179,8,0.3)', zIndex: 20 }
   };
 
   return (
@@ -252,10 +265,10 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           </button>
           
           <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            Tempo: <input type="range" min="40" max="160" value={bpm} onChange={(e) => setBpm(Number(e.target.value))} /> {bpm}
+            Tempo: <input type="range" min="40" max="160" value={bpm} onChange={(e) => setBpm(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {bpm}
           </label>
           <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            Vol: <input type="range" min="0" max="100" value={volume} onChange={(e) => setVolume(Number(e.target.value))} /> {volume}%
+            Vol: <input type="range" min="0" max="100" value={volume} onChange={(e) => setVolume(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {volume}%
           </label>
         </div>
         
@@ -280,7 +293,7 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
       </div>
 
       <div style={styles.bottomSection}>
-        <div style={{ backgroundColor: '#fff', borderRadius: '4px', padding: '10px' }}>
+        <div style={{ backgroundColor: '#fdf6e3', borderRadius: '4px', padding: '10px', boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.1)' }}>
           <MusicScoreDisplay 
             songData={songData} 
             isPlaying={isPlaying}

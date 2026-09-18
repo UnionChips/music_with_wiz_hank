@@ -29,6 +29,39 @@ function n(id, string, note, finger, beat, durationBeats = 1) {
 }
 
 /**
+ * Map (stringName, noteName) -> pitch with octave for ViolinGuitarHero compatibility
+ * Uses first-position mapping in G major:
+ * - G string: G3, A3, B3, C4
+ * - D string: D4, E4, F#4, G4
+ * - A string: A4 (open)
+ * - E string: E5, F#5, G5, A5
+ */
+function noteToPitch(stringName, noteName) {
+  const pitchMap = {
+    'G': { 'G': 'G3', 'A': 'A3', 'B': 'B3', 'C': 'C4' },
+    'D': { 'D': 'D4', 'E': 'E4', 'F#': 'F#4', 'G': 'G4', 'A': 'A4' },
+    'A': { 'A': 'A4', 'B': 'B4', 'C': 'C5', 'D': 'D5' },
+    'E': { 'E': 'E5', 'F#': 'F#5', 'G': 'G5', 'A': 'A5' },
+  };
+  return pitchMap[stringName]?.[noteName] || 'G3';
+}
+
+/**
+ * Wrapper for `n()` that automatically converts note to pitch notation
+ */
+function note(id, string, noteName, finger, beat, durationBeats = 1) {
+  const pitch = noteToPitch(string, noteName);
+  return {
+    id,
+    string: { 'G': 3, 'D': 2, 'A': 1, 'E': 0 }[string],
+    pitch,
+    finger,
+    startTime: Math.round(LEAD_IN + beat * Q),
+    duration: Math.round(durationBeats * Q),
+  };
+}
+
+/**
  * Full chorus in G major, first position.
  *
  * Pitch map (concert):
@@ -41,8 +74,8 @@ export const TAKE_ME_OUT_NOTES = (() => {
   let id = 1;
   let t = 0; // running beat cursor (quarters)
 
-  const push = (string, note, finger, dur = 1) => {
-    notes.push(n(id++, string, note, finger, t, dur));
+  const push = (string, noteName, finger, dur = 1) => {
+    notes.push(note(id++, string, noteName, finger, t, dur));
     t += dur;
   };
 

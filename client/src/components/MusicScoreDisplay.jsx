@@ -56,13 +56,25 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
       ctx.font = '60px serif';
       ctx.fillText('𝄞', 20, 95);
 
-      // Draw Hit Target Line for the Staff
+      // Draw Hit Target Line for the Staff with glow
+      // Draw glow gradient behind the hit line
+      const glowGradient = ctx.createLinearGradient(HIT_LINE_X - 20, 0, HIT_LINE_X + 20, 0);
+      glowGradient.addColorStop(0, 'rgba(234, 179, 8, 0)');
+      glowGradient.addColorStop(0.5, 'rgba(234, 179, 8, 0.3)');
+      glowGradient.addColorStop(1, 'rgba(234, 179, 8, 0)');
+      ctx.fillStyle = glowGradient;
+      ctx.fillRect(HIT_LINE_X - 20, 20, 40, 110);
+      
+      // Draw the bright hit line
       ctx.beginPath();
       ctx.moveTo(HIT_LINE_X, 20);
       ctx.lineTo(HIT_LINE_X, 130);
       ctx.strokeStyle = '#eab308';
       ctx.lineWidth = 3;
+      ctx.shadowColor = 'rgba(234, 179, 8, 0.8)';
+      ctx.shadowBlur = 15;
       ctx.stroke();
+      ctx.shadowColor = 'transparent';
 
       // Render scrolling notes and lyrics
       notesList.forEach((note) => {

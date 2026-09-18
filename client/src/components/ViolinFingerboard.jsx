@@ -58,11 +58,11 @@ export default function ViolinFingerboard({ activeNote }) {
       <div style={{
         width: '220px', 
         height: '100%',
-        backgroundColor: '#262626', 
+        background: 'linear-gradient(to bottom, #3a3a3a 0%, #262626 50%, #0f0f0f 100%)',
         position: 'relative',
         borderBottomLeftRadius: '15px', borderBottomRightRadius: '15px',
-        boxShadow: '0 10px 30px rgba(0,0,0,0.6), inset 0 0 20px rgba(0,0,0,0.8)',
-        borderLeft: '3px solid #404040', borderRight: '3px solid #000'
+        boxShadow: '0 10px 30px rgba(0,0,0,0.6), inset 0 0 20px rgba(0,0,0,0.8), inset -2px 0 10px rgba(255,255,255,0.05)',
+        borderLeft: '3px solid #505050', borderRight: '3px solid #0a0a0a'
       }}>
         {/* Nut */}
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '14px', backgroundColor: '#d4d4d8', borderBottom: '4px solid #111' }} />
