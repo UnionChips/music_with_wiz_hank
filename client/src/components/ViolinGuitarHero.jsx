@@ -238,9 +238,15 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   return (
     <div style={styles.container}>
       <div style={styles.header}>
-        <button style={styles.buttonSecondary} onClick={onBack}>← Back to Song</button>
+        <div style={{ fontWeight: 'bold', fontSize: '20px', color: '#e2e8f0', letterSpacing: '1px' }}>
+          Wiz Hank Studio
+        </div>
         
         <div style={styles.controlsGroup}>
+          <button style={styles.buttonSecondary} onClick={onBack}>
+            🎵 Change Song
+          </button>
+
           <button style={styles.buttonPrimary} onClick={handleTogglePlay}>
             {isPlaying ? 'Pause' : 'Start Studio'}
           </button>
@@ -273,7 +279,6 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         </div>
       </div>
 
-      {/* FIXED: Only a single MusicScoreDisplay block here */}
       <div style={styles.bottomSection}>
         <div style={{ backgroundColor: '#fff', borderRadius: '4px', padding: '10px' }}>
           <MusicScoreDisplay 
