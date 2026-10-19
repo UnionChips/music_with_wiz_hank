@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function ViolinFingerboard({ activeNote }) {
+export default function ViotinFingerboard({ activeNote }) {
   const stringData = [
     { name: 'G', color: '#d97c7c' }, 
     { name: 'D', color: '#8bba8b' }, 
@@ -11,7 +11,7 @@ export default function ViolinFingerboard({ activeNote }) {
   const tapes = [
     { label: '1st finger', pos: '22%' },
     { label: '2nd finger', pos: '38%' },
-    { label: '3rd finger', pos: '46%' }, 
+    { label: '3rd finger', pos: '53%' }, 
     { label: '4th finger', pos: '62%' },
   ];
 
@@ -20,13 +20,33 @@ export default function ViolinFingerboard({ activeNote }) {
     return `${(visualIndex * 25) + 12.5}%`;
   };
 
-  const getDotY = (finger) => {
-    if (finger === 0) return '6%'; 
-    const tapeIdx = finger - 1;
-    if (tapeIdx >= 0 && tapeIdx < tapes.length) {
-      return tapes[tapeIdx].pos;
+  const getDotY = (finger, pitch, stringIndex) => {
+    if (finger === 0) return '15%';
+    // Keep markers just beyond the lower edge of each tape so they remain visible.
+    // A# and B on the A string sit on opposite sides of the first-finger tape.
+    if (stringIndex === 1 && pitch === 'A#4') return '26%';
+    if (stringIndex === 1 && pitch === 'B4') return '18%';
+    if (stringIndex === 1 && pitch === 'C5') return '30%';
+    if (stringIndex === 1 && pitch === 'C#5') return '42%';
+
+    // Interpolate fractional fingers (such as F# half-finger) between tape edges.
+    const markerPositions = [6, 26, 42, 57, 66];
+    const lowerFinger = Math.floor(finger);
+    const upperFinger = Math.ceil(finger);
+    if (lowerFinger >= 0 && upperFinger < markerPositions.length) {
+      const fraction = finger - lowerFinger;
+      return `${markerPositions[lowerFinger] + (markerPositions[upperFinger] - markerPositions[lowerFinger]) * fraction}%`;
     }
     return '0%';
+  };
+
+  const getPitchLabelY = (finger) => {
+    if (finger <= 0) return '64px';
+    const lower = Math.floor(finger);
+    const upper = Math.ceil(finger);
+    const lowerPos = parseFloat(tapes[Math.min(lower, 4) - 1]?.pos || '0');
+    const upperPos = parseFloat(tapes[Math.min(upper, 4) - 1]?.pos || `${lowerPos}%`);
+    return `${lowerPos + (upperPos - lowerPos) * (finger - lower)}%`;
   };
 
   return (
@@ -75,7 +95,8 @@ export default function ViolinFingerboard({ activeNote }) {
             boxShadow: '3px 0px 5px rgba(0,0,0,0.8)', zIndex: 2
           }}>
             <div style={{
-              position: 'absolute', top: '22px', left: '50%', transform: 'translateX(-50%)',
+            position: 'absolute', left: '50%', transform: 'translateX(-50%)',
+              top: '22px',
               backgroundColor: str.color, color: 'black', fontWeight: '900', fontSize: '22px',
               padding: '8px 12px', borderRadius: '8px', zIndex: 5, boxShadow: '0 4px 6px rgba(0,0,0,0.6)'
             }}>
@@ -104,7 +125,7 @@ export default function ViolinFingerboard({ activeNote }) {
         {/* Scaled Up Glowing Dot */}
         {activeNote && activeNote.finger !== undefined && (
           <div style={{
-            position: 'absolute', left: getDotX(activeNote.string), top: getDotY(activeNote.finger),
+            position: 'absolute', left: getDotX(activeNote.string), top: getDotY(activeNote.finger, activeNote.pitch, activeNote.string),
             width: '48px', height: '48px', backgroundColor: '#eab308', borderRadius: '50%',
             transform: 'translate(-50%, -50%)', boxShadow: '0 0 30px 12px rgba(234, 179, 8, 0.9)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -112,6 +133,29 @@ export default function ViolinFingerboard({ activeNote }) {
             transition: 'all 0.1s ease-in-out', zIndex: 10
           }}>
             {activeNote.finger}
+          </div>
+        )}
+
+        {activeNote && activeNote.finger !== undefined && (
+          <div style={{
+            position: 'absolute',
+            left: `calc(${getDotX(activeNote.string)} + 7%)`,
+            top: getPitchLabelY(activeNote.finger),
+            transform: 'translate(-50%, -100%)',
+            minWidth: '24px',
+            padding: '3px 6px',
+            borderRadius: '12px',
+            backgroundColor: '#fff8df',
+            border: '2px solid #9b542c',
+            color: '#7c2d12',
+            fontSize: '16px',
+            lineHeight: 1,
+            textAlign: 'center',
+            boxShadow: '0 2px 6px rgba(0,0,0,0.4)',
+            zIndex: 11,
+            pointerEvents: 'none',
+          }}>
+            {activeNote.pitch?.replace(/[0-9]/g, '')}
           </div>
         )}
       </div>

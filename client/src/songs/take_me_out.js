@@ -1,10 +1,8 @@
 /**
  * "Take Me Out to the Ball Game" — Jack Norworth / Albert Von Tilzer (1908).
- * Public-domain chorus, first-position violin in G major (3/4 waltz).
+ * Public-domain chorus, first-position viotin in C major (3/4 waltz).
  *
- * Melody is the standard sing-along contour (C-major lead sheet transposed
- * to G): repeated openers, phrase-ending holds, rising "one-two-three strikes"
- * scale, final cadence on D.
+ * Melody uses the standard C-major lead-sheet opening: C C C | G E A G.
  *
  * Authoring tempo: 72 BPM (quarter = 833ms). Playback scales via tempo control.
  * A lively ballpark feel is ~100–120 BPM on the tempo dial.
@@ -29,12 +27,12 @@ function n(id, string, note, finger, beat, durationBeats = 1) {
 }
 
 /**
- * Map (stringName, noteName) -> pitch with octave for ViolinGuitarHero compatibility
- * Uses first-position mapping in G major:
+ * Map (stringName, noteName) -> pitch with octave for ViotinGuitarHero compatibility
+ * Uses first-position mapping in C major:
  * - G string: G3, A3, B3, C4
  * - D string: D4, E4, F#4, G4
- * - A string: A4 (open)
- * - E string: E5, F#5, G5, A5
+ * - A string: A4 (open), B4, C5, D5
+ * - E string: E5, F5, G5, A5
  */
 function noteToPitch(stringName, noteName) {
   const pitchMap = {
@@ -50,19 +48,21 @@ function noteToPitch(stringName, noteName) {
  * Wrapper for `n()` that automatically converts note to pitch notation
  */
 function note(id, string, noteName, finger, beat, durationBeats = 1) {
-  const pitch = noteToPitch(string, noteName);
+  // Use the higher A5 on the E string so the A sits in the requested octave.
+  const isHighA = string === 'A' && noteName === 'A';
+  const pitch = isHighA ? 'A5' : noteToPitch(string, noteName);
   return {
     id,
-    string: { 'G': 3, 'D': 2, 'A': 1, 'E': 0 }[string],
+    string: isHighA ? 0 : { 'G': 3, 'D': 2, 'A': 1, 'E': 0 }[string],
     pitch,
-    finger,
+    finger: isHighA ? 3 : finger,
     startTime: Math.round(LEAD_IN + beat * Q),
     duration: Math.round(durationBeats * Q),
   };
 }
 
 /**
- * Full chorus in G major, first position.
+ * Full chorus in C major, first position.
  *
  * Pitch map (concert):
  *   G3 open G · A3 1 · B3 2 · C4 3 on G
@@ -80,24 +80,24 @@ export const TAKE_ME_OUT_NOTES = (() => {
   };
 
   // ── "Take me out to the ball game" ────────────────────────────────────
-  // G G G | D B E | D —
+  // C4 -> higher C5 -> A4 -> G4 -> F4 -> E4 -> D4
+  push('G', 'C', 3, 1);
+  push('A', 'C', 2, 1);
+  push('A', 'A', 0, 1);
   push('D', 'G', 3, 1);
-  push('D', 'G', 3, 1);
-  push('D', 'G', 3, 1);
-  push('D', 'D', 0, 1);
-  push('G', 'B', 2, 1);
+  push('D', 'F', 2, 1);
   push('D', 'E', 1, 1);
   push('D', 'D', 0, 2);
 
   // ── "Take me out with the crowd" ──────────────────────────────────────
-  // G G G | D B D | C —
+  // C4 -> higher C5 -> A4 -> G4 -> F4 -> E4 -> D4
+  push('G', 'C', 3, 1);
+  push('A', 'C', 2, 1);
+  push('A', 'A', 0, 1);
   push('D', 'G', 3, 1);
-  push('D', 'G', 3, 1);
-  push('D', 'G', 3, 1);
-  push('D', 'D', 0, 1);
-  push('G', 'B', 2, 1);
-  push('D', 'D', 0, 1);
-  push('G', 'C', 3, 2);
+  push('D', 'F', 2, 1);
+  push('D', 'E', 1, 1);
+  push('D', 'D', 0, 2);
 
   // ── "Buy me some peanuts and Cracker Jack" ────────────────────────────
   // B B B | B A G | A B C —
@@ -182,12 +182,13 @@ export const TAKE_ME_OUT_META = {
   title: 'Take Me Out to the Ball Game',
   shortTitle: 'Baseball Song',
   composer: 'Jack Norworth / Albert Von Tilzer',
-  key: 'G major',
+  key: 'C major',
   defaultTempo: 108,
-  description: 'Public-domain ballpark chorus in first position (G major, 3/4).',
+  description: 'Public-domain ballpark chorus in first position (C major, 3/4).',
   history: 'Written in 1908; the chorus is the traditional 7th-inning stretch song.',
   techniques: 'First position · Open strings · F# half-finger on D · 3/4 waltz feel',
   timeSignature: '3/4',
 };
 
 export default { notes: TAKE_ME_OUT_NOTES, meta: TAKE_ME_OUT_META, sections: TAKE_ME_OUT_SECTIONS };
+

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolvePlaybackProfile } from './violinSynth.js';
+import { resolvePlaybackProfile } from './viotinSynth.js';
 
 test('resolvePlaybackProfile keeps written rhythm for normal notes', () => {
   // Quarter note at 72 BPM ≈ 0.833s — should stay near that, not clamp to 0.55–1.3
@@ -59,3 +59,4 @@ test('resolvePlaybackProfile scales with fast tempo (no 0.2s floor mangling)', (
   assert.ok(profile.duration < 0.22, 'fast eighths stay short');
   assert.ok(profile.duration > 0.1, 'fast eighths are still audible');
 });
+

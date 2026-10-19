@@ -1,5 +1,5 @@
 /**
- * Realistic-ish bowed-string violin simulation (Web Audio API).
+ * Realistic-ish bowed-string viotin simulation (Web Audio API).
  *
  * Pure audio module — timeline / scrolling UI should import this and not rewrite canvas logic.
  * Techniques: harmonic partials, body formants, bow noise, vibrato, slow bow attack.
@@ -174,7 +174,7 @@ export function noteToFrequency({ string, note, finger } = {}) {
 }
 
 /**
- * Play a single bowed violin note.
+ * Play a single bowed viotin note.
  * @param {object|number} noteSpec - { string, note, finger } or raw Hz
  * @param {{ duration?: number, velocity?: number }} [opts]
  * @returns {{ stop: Function } | null}
@@ -230,7 +230,7 @@ export function playViolinNote(noteSpec, opts = {}) {
   tone.connect(direct);
   direct.connect(master);
 
-  // Approximate violin body / air resonances
+  // Approximate viotin body / air resonances
   const formants = [
     { f: 280, q: 1.1, g: 0.85 },
     { f: 450, q: 2.2, g: 0.5 },
@@ -338,3 +338,5 @@ export function playViolinHz(hz, opts) {
   if (!Number.isFinite(n)) return null;
   return playViolinNote(n, opts);
 }
+
+

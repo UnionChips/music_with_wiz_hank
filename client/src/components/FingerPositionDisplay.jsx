@@ -148,8 +148,8 @@ export default function FingerPositionDisplay({
         >
           <div
             style={{
-              width: '32px',
-              height: '32px',
+              width: '39px',
+              height: '39px',
               borderRadius: '50%',
               background: 'radial-gradient(circle, #ffd700 0%, #d4af37 60%, transparent 70%)',
               boxShadow: '0 0 20px #ffd700, 0 0 40px rgba(212,175,55,0.5)',
@@ -162,7 +162,7 @@ export default function FingerPositionDisplay({
               className="fw-bold"
               style={{
                 color: '#1c1613',
-                fontSize: '16px',
+                fontSize: '14px',
                 fontFamily: "'Fredoka', sans-serif",
               }}
             >

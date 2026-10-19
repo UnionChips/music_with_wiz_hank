@@ -20,7 +20,7 @@ const PITCH_TO_Y = {
   'D5': 57.5,
   'E5': 50,
   'F5': 42.5, 'F#5': 42.5, // Top line
-  'G5': 35
+  'G5': 35, 'A5': 27.5
 };
 
 export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime, startTime }) {
@@ -94,6 +94,14 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
             ctx.strokeStyle = '#000';
             ctx.stroke();
           }
+          if (note.pitch === 'A5') {
+            ctx.beginPath();
+            ctx.moveTo(noteX - 15, noteY);
+            ctx.lineTo(noteX + 15, noteY);
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#000';
+            ctx.stroke();
+          }
 
           // Draw Note Head (Classic tilted oval)
           ctx.beginPath();
@@ -116,12 +124,13 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
           ctx.strokeStyle = isPassed ? '#eab308' : '#000000';
           ctx.stroke();
 
-          // Draw Scrolling Lyric immediately below the staff line
-          if (note.lyric) {
+          // The score prints two verse lines over the same melody in places.
+          if (note.lyric || note.lyric2) {
             ctx.fillStyle = isPassed ? '#eab308' : '#333333';
-            ctx.font = 'bold 20px sans-serif';
+            ctx.font = 'bold 16px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(note.lyric, noteX, 155);
+            if (note.lyric) ctx.fillText(note.lyric, noteX, 142);
+            if (note.lyric2) ctx.fillText(note.lyric2, noteX, 164);
           }
         }
       });

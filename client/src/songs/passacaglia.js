@@ -1,6 +1,6 @@
 /**
  * Handel Passacaglia (from Suite in G minor, HWV 432) — full first-position
- * violin tutorial: ground theme + five variations + reprise.
+ * viotin tutorial: ground theme + five variations + reprise.
  *
  * Authoring tempo: 72 BPM (quarter = 833ms). Playback scales via tempo control.
  * Fingerings stay in first position (open–4). Flats use low-finger placement
@@ -205,3 +205,4 @@ export const PASSACAGLIA_META = {
 
 // silence unused const warning in some bundlers
 void E;
+

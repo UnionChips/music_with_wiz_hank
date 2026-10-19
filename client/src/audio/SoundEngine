@@ -1,11 +1,29 @@
 // Native Web Audio API Engine (No npm packages required)
 let audioCtx = null;
+let masterGain = null;
+let masterVolume = 0.8;
 
 const getAudioContext = () => {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = masterVolume;
+    masterGain.connect(audioCtx.destination);
   }
   return audioCtx;
+};
+
+export const setMasterVolume = (percent) => {
+  masterVolume = Math.max(0, Math.min(1, percent / 100));
+  if (audioCtx && masterGain) {
+    masterGain.gain.setTargetAtTime(masterVolume, audioCtx.currentTime, 0.015);
+  }
+};
+
+// Resume audio in response to the user's play gesture without sounding a note.
+export const resumeAudio = async () => {
+  const ctx = getAudioContext();
+  if (ctx.state === 'suspended') await ctx.resume();
 };
 
 // Convert musical notes (e.g., "A4", "G3") to precise pitch frequencies (Hz)
@@ -69,7 +87,7 @@ export const playViolinNote = async (note = "A4", duration = 1.0) => {
     // Connect Audio Nodes
     osc.connect(filter);
     filter.connect(gainNode);
-    gainNode.connect(ctx.destination);
+    gainNode.connect(masterGain);
 
     osc.start(now);
     osc.stop(now + durInSeconds + 0.2);

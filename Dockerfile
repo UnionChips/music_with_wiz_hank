@@ -48,16 +48,26 @@ RUN npm run build
 ###################################################
 
 ###################################################
-# Stage: backend-base
+# Stage: backend-dev
 #
-# This stage is used as the base for the backend-dev and test stages, since
-# there are common steps needed for each.
+# Node.js backend with optional Mojo GPU support
+# Mojo installation is non-critical (graceful fallback if unavailable)
 ###################################################
 FROM base AS backend-dev
+RUN apt-get update && apt-get install -y \
+    curl \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Mojo compiler (optional - graceful fallback)
+RUN mkdir -p /root/.modular || true && \
+    curl -s https://dl.modular.com/mojo/install.sh 2>/dev/null | bash 2>/dev/null || echo "Note: Mojo compiler unavailable (using JavaScript fallback)"
+
 COPY backend/package.json backend/package-lock.json ./
 RUN npm install
 COPY backend/spec ./spec
 COPY backend/src ./src
+ENV AWS_REGION=${AWS_REGION:-us-east-1}
 CMD ["npm", "run", "dev"]
 
 ###################################################
@@ -81,6 +91,7 @@ RUN npm run test
 ###################################################
 FROM base AS final
 ENV NODE_ENV=production
+ENV AWS_REGION=${AWS_REGION:-us-east-1}
 COPY --from=test /usr/local/app/package.json /usr/local/app/package-lock.json ./
 RUN npm ci --production && \
     npm cache clean --force

@@ -1,17 +1,14 @@
 name: wiz_hank_music
 
 ################################################################################
-# This Compose file provides the multi-container configuration for the app.
+# Dual AI Teaching System with Modular MAX for Audio Generation
 #
-# Seeing the final version will route requests to the appropriate 
-# backend, we are able to simulate the final version of the 
-# to the appropriate services. Think of it like an HTTP router. 
-# backend while all other services are bundled together. We can
-# there is some overlap in configuration. That's why the Docker socket 
-# based on the most specific match. For instance, a request to
-#
-# To support easier debugging, this file maps the local source directories 
-# to provide a web interface for managing the database.
+# Services:
+#   - backend:     Express API (Wiz Hank + Robotiar Wizard routes)
+#   - client:      React UI (optional)
+#   - max-amd:     Modular MAX with Gemma 3 27B (audio synthesis)
+#   - mysql:       Lesson database
+#   - phpmyadmin:  DB admin UI
 ################################################################################
 
 services:
@@ -21,39 +18,32 @@ services:
     image: traefik:v3.4
     command: --providers.docker
     ports:
-      - "3000:80"      # This exposes the application out to your Windows browser on port 3000
+      - "3000:80"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
 
   ##############################################################################
   # Service: backend
   #
-  # This service is the Node.js server that provides the API for the app.
-  # When the container starts, it will use the image that results 
-  # from building the Dockerfile, targeting the dev stage.
-  #
-  # The Compose Watch configuration is used to automatically sync the code
-  # from the host machine to the container. This allows the server to be 
-  # automatically reloaded when code changes are made.
-  #
-  # The environment variables configure the application to connect to the 
-  # database, which is also configured in this Compose file. We obviously 
-  # wouldn't have these values in a production environment. But, in 
-  # dev, these values are fine.
-  #
-  # Finally, the labels are used to configure Traefik (the reverse proxy) with
-  # the appropriate routing rules. In this case, all requests to localhost/api/*
-  # will be forwarded to this service's port 3000.
+  # Node.js Express API with Wiz Hank + Robotiar routes
+  # Calls AWS Bedrock for AI lesson generation
+  # Also calls MAX container for audio synthesis
   ##############################################################################
   backend:
     build:
       context: ./
       target: backend-dev
+    ports:
+      - "3001:3000"
     environment:
       MYSQL_HOST: mysql
       MYSQL_USER: root
       MYSQL_PASSWORD: secret
       MYSQL_DB: todos
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      MAX_AUDIO_URL: "http://max-amd:8000"
     depends_on:
       mysql:
         condition: service_healthy
@@ -69,21 +59,49 @@ services:
       traefik.http.services.backend.loadbalancer.server.port: 3000
 
   ##############################################################################
-  # Service: client
+  # Service: max-amd
   #
-  # The client service is the React app that provides the frontend for the app.
-  # When the container starts, it will use the image that results from building 
-  # the Dockerfile, targeting the dev stage.
+  # Modular MAX inference engine with Gemma 3 27B
+  # Provides:
+  #   - Real-time audio generation for lesson playback
+  #   - Low-latency inference (<20ms)
+  #   - GPU acceleration via AMD ROCm
   #
-  # The Compose Watch configuration is used to automatically sync the code from 
-  # the host machine to the container. This allows the client to be automatically
-  # reloaded when code changes are made.
-  #
-  # The labels are used to configure Traefik (the reverse proxy) with the 
-  # appropriate routing rules. In this case, all requests to localhost will be 
-  # forwarded to this service's port 3000.
+  # Note: Requires:
+  #   - AMD GPU with ROCm support (/dev/kfd, /dev/dri)
+  #   - HuggingFace token in .env (HF_TOKEN)
+  #   - ~50GB disk for model cache
+  ##############################################################################
+  max-amd:
+    profiles:
+      - max
+    ports:
+      - "8000:8000"
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+      - ~/.cache/max_cache:/opt/venv/share/max/.max_cache
+    environment:
+      HF_TOKEN: ${HF_TOKEN}
+    # GPU devices (optional - comment out if not available)
+    # devices:
+    #   - /dev/kfd:/dev/kfd
+    #   - /dev/dri:/dev/dri
+    command:
+      - --model
+      - google/gemma-3-27b-it
+      - --port
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
   ##############################################################################
   # Service: client
+  #
+  # React frontend (optional, uses port 5173)
   ##############################################################################
   client:
     build:
@@ -98,9 +116,13 @@ services:
           action: rebuild
     labels:
       - "traefik.http.routers.client.rule=Host(`localhost`)"
-      # CHANGE THIS LINE BELOW FROM 3000 TO 5173 
       - "traefik.http.services.client.loadbalancer.server.port=5173"
 
+  ##############################################################################
+  # Service: mysql
+  #
+  # Lesson history and user data
+  ##############################################################################
   mysql:
     image: mysql:9.1
     environment:
@@ -113,10 +135,15 @@ services:
       timeout: 20s
       retries: 10
 
+  ##############################################################################
+  # Service: phpmyadmin
+  #
+  # Database admin interface (port 8080)
+  ##############################################################################
   phpmyadmin:
     image: phpmyadmin:5.2
     ports:
-      - 8080:80
+      - 18080:80
     environment:
       PMA_HOST: mysql
       PMA_USER: root

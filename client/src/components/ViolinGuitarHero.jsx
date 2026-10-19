@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { playViolinNote } from '../audio/SoundEngine';
+import { playViolinNote, resumeAudio, setMasterVolume, stopAllNotes } from '../audio/SoundEngine';
 import ViolinFingerboard from './ViolinFingerboard';
 import MusicScoreDisplay from './MusicScoreDisplay';
 
@@ -10,6 +10,7 @@ const HIT_LINE_X = Math.round(CANVAS_W * HIT_LINE_FRAC);
 
 const PITCH_MAP = {
   'G3': { string: 3, finger: 0 },
+  'G#3': { string: 3, finger: 1 },
   'A3': { string: 3, finger: 1 },
   'B3': { string: 3, finger: 2 },
   'C4': { string: 3, finger: 3 },
@@ -19,6 +20,7 @@ const PITCH_MAP = {
   'F#4':{ string: 2, finger: 2 },
   'G4': { string: 2, finger: 3 },
   'A4': { string: 1, finger: 0 },
+  'A#4': { string: 1, finger: 1 },
   'B4': { string: 1, finger: 1 },
   'C5': { string: 1, finger: 2 },
   'C#5':{ string: 1, finger: 2 },
@@ -86,7 +88,7 @@ const drawGhostTail = (ctx, x, y, tailWidth, timestamp) => {
   ctx.restore();
 };
 
-export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
+export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [bpm, setBpm] = useState(72);
   const [volume, setVolume] = useState(80);
@@ -94,18 +96,45 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const [currentLyric, setCurrentLyric] = useState("Ready to play...");
   
   const [pausedTime, setPausedTime] = useState(0);
+  const [playhead, setPlayhead] = useState(0);
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
   const startTimeRef = useRef(null);
   const playedNotesRef = useRef(new Set());
+  const lastPlayheadUpdateRef = useRef(0);
+
+  const notesForTimeline = normalizeNotes(songData?.notes || DEFAULT_SONG.notes);
+  const timelineDuration = Math.max(1, ...notesForTimeline.map((note) => (note.startTime || 0) + (note.duration || 0)));
+
+  useEffect(() => {
+    setMasterVolume(volume);
+  }, [volume]);
+
+  const handleSeek = (event) => {
+    const nextTime = Number(event.target.value);
+    setPausedTime(nextTime);
+    setPlayhead(nextTime);
+    startTimeRef.current = isPlaying ? performance.now() - nextTime : startTimeRef.current;
+    playedNotesRef.current = new Set(notesForTimeline.filter((note) => note.startTime <= nextTime).map((note) => note.id));
+    setActiveNote(null);
+  };
 
   const handleTogglePlay = async () => {
     if (!isPlaying) {
-      await playViolinNote('A4', 0.01); 
-      startTimeRef.current = performance.now() - pausedTime;
+      const resumeAt = pausedTime >= timelineDuration ? 0 : pausedTime;
+      await resumeAudio();
+      if (resumeAt === 0) {
+        playedNotesRef.current.clear();
+        setActiveNote(null);
+        setCurrentLyric('Ready to play...');
+        setPlayhead(0);
+        setPausedTime(0);
+      }
+      startTimeRef.current = performance.now() - resumeAt;
       setIsPlaying(true);
     } else {
       setPausedTime(performance.now() - startTimeRef.current);
+      stopAllNotes();
       setIsPlaying(false);
     }
   };
@@ -119,6 +148,16 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
 
     const render = (now) => {
       let elapsed = isPlaying ? now - startTimeRef.current : pausedTime;
+      if (isPlaying && elapsed >= timelineDuration + 250) {
+        setPausedTime(timelineDuration);
+        setPlayhead(timelineDuration);
+        setIsPlaying(false);
+        return;
+      }
+      if (now - lastPlayheadUpdateRef.current > 120) {
+        lastPlayheadUpdateRef.current = now;
+        setPlayhead(elapsed);
+      }
 
       ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
 
@@ -126,7 +165,7 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
       ctx.fillStyle = '#111115';
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-      // Violin Strings
+      // Viotin Strings
       const stringYs = [120, 240, 360, 480];
       const stringNames = ['E', 'A', 'D', 'G'];
 
@@ -190,16 +229,19 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           ctx.textBaseline = 'middle';
           ctx.fillText(note.finger !== undefined ? note.finger.toString() : "", noteX, noteY);
           
-          // Enhanced Scrolling Lyrics
-          if (note.lyric) {
+          // Print lyric syllables under each moving note; alternate printed
+          // verse lines use a second baseline.
+          if (note.lyric || note.lyric2) {
             ctx.save();
             ctx.fillStyle = '#eab308';
-            ctx.font = 'bold 26px sans-serif'; 
+            ctx.font = 'bold 20px sans-serif';
+            ctx.textAlign = 'center';
             ctx.shadowColor = 'rgba(0,0,0,0.8)';
             ctx.shadowBlur = 6;
             ctx.shadowOffsetX = 2;
             ctx.shadowOffsetY = 2;
-            ctx.fillText(note.lyric, noteX, noteY - 40); 
+            if (note.lyric) ctx.fillText(note.lyric, noteX, noteY + 44);
+            if (note.lyric2) ctx.fillText(note.lyric2, noteX, noteY + 68);
             ctx.restore();
           }
         }
@@ -210,7 +252,8 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           playViolinNote(note.pitch, (note.duration || 800) / 1000);
           
           setActiveNote(note);
-          if (note.lyric) setCurrentLyric(note.lyric);
+          const activeLyrics = [note.lyric, note.lyric2].filter(Boolean);
+          if (activeLyrics.length) setCurrentLyric(activeLyrics.join(' / '));
         }
       });
 
@@ -219,20 +262,23 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
 
     animFrameRef.current = requestAnimationFrame(render);
     return () => cancelAnimationFrame(animFrameRef.current);
-  }, [isPlaying, bpm, songData, pausedTime]);
+  }, [isPlaying, bpm, songData, pausedTime, timelineDuration]);
 
   const styles = {
     container: { display: 'flex', flexDirection: 'column', gap: '20px', padding: '20px', backgroundColor: '#1e1e24', minHeight: '100vh', color: 'white', fontFamily: 'sans-serif' },
-    header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#2a2a35', padding: '15px 20px', borderRadius: '8px', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.1)' },
+    header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#e7c996', backgroundImage: 'repeating-linear-gradient(4deg, rgba(132, 82, 35, 0.10) 0px, rgba(132, 82, 35, 0.10) 1px, transparent 2px, transparent 9px), linear-gradient(110deg, #f1dfbd, #d9b77f 48%, #eed8ae)', padding: '15px 20px', borderRadius: '8px', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)', border: '1px solid #b58b55' },
+    titleGroup: { display: 'flex', alignItems: 'center', gap: '18px', minWidth: '370px' },
+    timeline: { display: 'flex', alignItems: 'center', gap: '8px', color: '#513719', fontSize: '12px', fontVariantNumeric: 'tabular-nums' },
     controlsGroup: { display: 'flex', alignItems: 'center', gap: '25px' },
-    buttonPrimary: { padding: '8px 20px', backgroundColor: isPlaying ? '#e11d48' : '#059669', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px', accentColor: '#059669' },
-    buttonSecondary: { padding: '8px 15px', backgroundColor: '#475569', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', accentColor: '#059669' },
+    buttonPrimary: { padding: '12px 30px', backgroundColor: '#198754', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 'bold', fontSize: '20px', accentColor: '#059669' },
+    buttonSecondary: { padding: '12px 22px', backgroundColor: '#198754', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 'bold', fontSize: '20px', accentColor: '#059669' },
     mainSplit: { display: 'flex', gap: '20px', alignItems: 'stretch' },
-    canvasWrapper: { flex: 2, backgroundColor: '#1a1a1a', borderRadius: '8px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)' },
+    canvasWrapper: { flex: 2, position: 'relative', backgroundColor: '#1a1a1a', borderRadius: '8px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)' },
+    noteSymbolPopup: { position: 'absolute', left: '12px', minWidth: '48px', padding: '8px 12px', borderRadius: '20px', backgroundColor: '#fff8df', border: '2px solid #eab308', color: '#292524', boxShadow: '0 4px 12px rgba(0,0,0,0.45)', textAlign: 'center', fontSize: '24px', fontWeight: '900', lineHeight: 1, pointerEvents: 'none', zIndex: 5 },
     simulatorWrapper: { 
       flex: 1.2, 
       minWidth: '500px', 
-      backgroundColor: '#2a2a35', 
+      backgroundColor: '#0c6b12',
       padding: '50px 30px', 
       borderRadius: '8px', 
       border: '1px solid rgba(255,255,255,0.1)', 
@@ -251,8 +297,15 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   return (
     <div style={styles.container}>
       <div style={styles.header}>
-        <div style={{ fontWeight: 'bold', fontSize: '20px', color: '#e2e8f0', letterSpacing: '1px' }}>
+        <div style={styles.titleGroup}>
+          <div style={{ fontWeight: 'bold', fontSize: '20px', color: '#513719', letterSpacing: '1px', whiteSpace: 'nowrap' }}>
           Wiz Hank Studio
+          </div>
+          <label style={styles.timeline}>
+            <span>{(playhead / 1000).toFixed(1)}s</span>
+            <input aria-label="Seek through song" type="range" min="0" max={timelineDuration} step="50" value={Math.min(playhead, timelineDuration)} onChange={handleSeek} style={{ width: '150px', accentColor: '#8b5e2b', cursor: 'pointer' }} />
+            <span>{(timelineDuration / 1000).toFixed(1)}s</span>
+          </label>
         </div>
         
         <div style={styles.controlsGroup}>
@@ -261,23 +314,35 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           </button>
 
           <button style={styles.buttonPrimary} onClick={handleTogglePlay}>
-            {isPlaying ? 'Pause' : 'Start Studio'}
+            {isPlaying ? 'Pause' : 'Start Lesson'}
           </button>
           
           <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
             Tempo: <input type="range" min="40" max="160" value={bpm} onChange={(e) => setBpm(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {bpm}
           </label>
           <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            Vol: <input type="range" min="0" max="100" value={volume} onChange={(e) => setVolume(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {volume}%
+            Vol: <input aria-label="Volume" type="range" min="0" max="100" value={volume} onChange={(e) => setVolume(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {volume}%
           </label>
         </div>
         
         <button style={styles.buttonSecondary} onClick={() => document.documentElement.requestFullscreen()}>Fullscreen</button>
       </div>
 
-      <div style={styles.mainSplit}>
+      <div style={styles.mainSplit} onClick={handleTogglePlay}>
         <div style={styles.canvasWrapper}>
           <canvas ref={canvasRef} width={CANVAS_W} height={CANVAS_H} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+          {activeNote?.pitch && (
+            <div
+              aria-label={`Note ${activeNote.pitch.replace(/[0-9]/g, '')}`}
+              style={{
+                ...styles.noteSymbolPopup,
+                top: `${([120, 240, 360, 480][Number(activeNote.string)] / CANVAS_H) * 100}%`,
+                transform: 'translateY(-50%)',
+              }}
+            >
+              {activeNote.pitch.replace(/[0-9]/g, '')}
+            </div>
+          )}
         </div>
         
         <div style={styles.simulatorWrapper}>
@@ -315,3 +380,4 @@ export default function ViolinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     </div>
   );
 }
+

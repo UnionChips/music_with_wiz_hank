@@ -15,31 +15,30 @@ function n(id, string, note, finger, beat, durationBeats = 1) {
 export const SIMPLE_NOTES = (() => {
   const notes = [];
   let id = 1;
-  let t = 0; // quarters
+  let t = 0;
   const push = (s, note, f, dur = 1) => {
     notes.push(n(id++, s, note, f, t, dur));
     t += dur;
   };
 
-  // Sing-along melody: simple stepwise rise, small lift, then a settling cadence
-  push('A', 'G', 0, 1);
-  push('A', 'A', 1, 1);
-  push('A', 'B', 2, 1);
-  push('A', 'A', 1, 1);
-  push('D', 'G', 0, 1);
-  push('D', 'A', 1, 1);
-  push('D', 'B', 2, 1);
-  push('D', 'A', 1, 1);
+  // First-position G-major melody with open G/D strings and correct fingers.
+  push('D', 'G', 3, 1);
+  push('A', 'A', 0, 1);
+  push('A', 'B', 1, 1);
+  push('A', 'A', 0, 1);
+  push('D', 'G', 3, 1);
+  push('A', 'A', 0, 1);
+  push('A', 'B', 1, 1);
+  push('A', 'A', 0, 1);
 
-  push('A', 'G', 0, 1);
-  push('A', 'A', 1, 1);
-  push('A', 'B', 2, 1);
-  push('A', 'A', 1, 1);
-  push('D', 'G', 0, 1);
+  push('D', 'G', 3, 1);
+  push('A', 'A', 0, 1);
+  push('A', 'B', 1, 1);
+  push('A', 'A', 0, 1);
+  push('D', 'G', 3, 1);
   push('D', 'E', 1, 1);
   push('D', 'D', 0, 1);
-
-  push('A', 'G', 0, 2);
+  push('D', 'G', 3, 2);
 
   return notes;
 })();
