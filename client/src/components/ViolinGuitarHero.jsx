@@ -274,7 +274,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     buttonSecondary: { padding: '12px 22px', backgroundColor: '#198754', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 'bold', fontSize: '20px', accentColor: '#059669' },
     mainSplit: { display: 'flex', gap: '20px', alignItems: 'stretch' },
     canvasWrapper: { flex: 2, position: 'relative', backgroundColor: '#1a1a1a', borderRadius: '8px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)' },
-    noteSymbolPopup: { position: 'absolute', left: '12px', minWidth: '48px', padding: '8px 12px', borderRadius: '20px', backgroundColor: '#fff8df', border: '2px solid #eab308', color: '#292524', boxShadow: '0 4px 12px rgba(0,0,0,0.45)', textAlign: 'center', fontSize: '24px', fontWeight: '900', lineHeight: 1, pointerEvents: 'none', zIndex: 5 },
+    noteSymbolPopup: { position: 'absolute', left: `${(HIT_LINE_X / 2 / CANVAS_W) * 100}%`, minWidth: '48px', padding: '8px 12px', borderRadius: '20px', backgroundColor: '#fff8df', border: '2px solid #eab308', color: '#292524', boxShadow: '0 4px 12px rgba(0,0,0,0.45)', textAlign: 'center', fontSize: '24px', fontWeight: '900', lineHeight: 1, pointerEvents: 'none', zIndex: 5, animation: 'notePopupPulse 1.2s ease-in-out infinite' },
     simulatorWrapper: { 
       flex: 1.2, 
       minWidth: '500px', 
@@ -330,6 +330,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
 
       <div style={styles.mainSplit} onClick={handleTogglePlay}>
         <div style={styles.canvasWrapper}>
+          <style>{`@keyframes notePopupPulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 4px 12px rgba(0,0,0,0.45), 0 0 0 0 rgba(234,179,8,0.35); } 50% { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 4px 12px rgba(0,0,0,0.45), 0 0 18px 5px rgba(234,179,8,0.3); } }`}</style>
           <canvas ref={canvasRef} width={CANVAS_W} height={CANVAS_H} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           {activeNote?.pitch && (
             <div
@@ -337,7 +338,6 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
               style={{
                 ...styles.noteSymbolPopup,
                 top: `${([120, 240, 360, 480][Number(activeNote.string)] / CANVAS_H) * 100}%`,
-                transform: 'translateY(-50%)',
               }}
             >
               {activeNote.pitch.replace(/[0-9]/g, '')}
@@ -365,6 +365,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
             bpm={bpm}
             pausedTime={pausedTime}
             startTime={startTimeRef.current}
+            activeNote={activeNote}
           />
         </div>
         

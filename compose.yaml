@@ -1,40 +1,10 @@
 name: wiz_hank_music
 
-################################################################################
-# Dual AI Teaching System with Modular MAX for Audio Generation
-#
-# Services:
-#   - backend:     Express API (Wiz Hank + Robotiar Wizard routes)
-#   - client:      React UI (optional)
-#   - max-amd:     Modular MAX with Gemma 3 27B (audio synthesis)
-#   - mysql:       Lesson database
-#   - phpmyadmin:  DB admin UI
-################################################################################
-
 services:
-  proxy:
-    profiles:
-      - traefik
-    image: traefik:v3.4
-    command: --providers.docker
-    ports:
-      - "3000:80"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-
-  ##############################################################################
-  # Service: backend
-  #
-  # Node.js Express API with Wiz Hank + Robotiar routes
-  # Calls AWS Bedrock for AI lesson generation
-  # Also calls MAX container for audio synthesis
-  ##############################################################################
   backend:
     build:
       context: ./
       target: backend-dev
-    ports:
-      - "3001:3000"
     environment:
       MYSQL_HOST: mysql
       MYSQL_USER: root
@@ -43,7 +13,7 @@ services:
       AWS_REGION: ${AWS_REGION:-us-east-1}
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
-      MAX_AUDIO_URL: "http://max-amd:8000"
+      MAX_AUDIO_URL: http://max-amd:8000
     depends_on:
       mysql:
         condition: service_healthy
@@ -58,39 +28,15 @@ services:
       traefik.http.routers.backend.rule: Host(`localhost`) && PathPrefix(`/api`)
       traefik.http.services.backend.loadbalancer.server.port: 3000
 
-  ##############################################################################
-  # Service: max-amd
-  #
-  # Modular MAX inference engine with Gemma 3 27B
-  # Provides:
-  #   - Real-time audio generation for lesson playback
-  #   - Low-latency inference (<20ms)
-  #   - GPU acceleration via AMD ROCm
-  #
-  # Note: Requires:
-  #   - AMD GPU with ROCm support (/dev/kfd, /dev/dri)
-  #   - HuggingFace token in .env (HF_TOKEN)
-  #   - ~50GB disk for model cache
-  ##############################################################################
   max-amd:
-    profiles:
-      - max
-    ports:
-      - "8000:8000"
+    profiles: [max]
+    image: modular/max-amd:latest
     volumes:
       - ~/.cache/huggingface:/root/.cache/huggingface
-      - ~/.cache/max_cache:/opt/venv/share/max/.max_cache
+      - ~/.cache/max_cache:/opt/venv/share/max_cache
     environment:
       HF_TOKEN: ${HF_TOKEN}
-    # GPU devices (optional - comment out if not available)
-    # devices:
-    #   - /dev/kfd:/dev/kfd
-    #   - /dev/dri:/dev/dri
-    command:
-      - --model
-      - google/gemma-3-27b-it
-      - --port
-      - "8000"
+    command: [--model, google/gemma-3-27b-it, --port, "8000"]
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 10s
@@ -98,11 +44,6 @@ services:
       retries: 5
       start_period: 60s
 
-  ##############################################################################
-  # Service: client
-  #
-  # React frontend (optional, uses port 5173)
-  ##############################################################################
   client:
     build:
       context: ./
@@ -115,14 +56,9 @@ services:
         - path: ./client/package.json
           action: rebuild
     labels:
-      - "traefik.http.routers.client.rule=Host(`localhost`)"
-      - "traefik.http.services.client.loadbalancer.server.port=5173"
+      traefik.http.routers.client.rule: Host(`localhost`)
+      traefik.http.services.client.loadbalancer.server.port: 3000
 
-  ##############################################################################
-  # Service: mysql
-  #
-  # Lesson history and user data
-  ##############################################################################
   mysql:
     image: mysql:9.1
     environment:
@@ -135,15 +71,8 @@ services:
       timeout: 20s
       retries: 10
 
-  ##############################################################################
-  # Service: phpmyadmin
-  #
-  # Database admin interface (port 8080)
-  ##############################################################################
   phpmyadmin:
     image: phpmyadmin:5.2
-    ports:
-      - 18080:80
     environment:
       PMA_HOST: mysql
       PMA_USER: root

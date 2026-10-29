@@ -23,7 +23,7 @@ const PITCH_TO_Y = {
   'G5': 35, 'A5': 27.5
 };
 
-export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime, startTime }) {
+export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime, startTime, activeNote }) {
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
 
@@ -145,7 +145,35 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
   }, [isPlaying, bpm, songData, pausedTime, startTime]);
 
   return (
-    <div style={{ width: '100%', overflow: 'hidden', backgroundColor: '#fffff8' }}>
+    <div style={{ width: '100%', overflow: 'hidden', backgroundColor: '#fffff8', position: 'relative' }}>
+      {activeNote?.pitch && (
+        <div
+          aria-label={`Note ${activeNote.pitch.replace(/[0-9]/g, '')}`}
+          style={{
+            position: 'absolute',
+            left: `${(HIT_LINE_X / STAFF_W) * 100}%`,
+            top: `${((PITCH_TO_Y[activeNote.pitch] || 72.5) / STAFF_H) * 100}%`,
+            transform: 'translate(-50%, -50%)',
+            minWidth: '30px',
+            padding: '4px 8px',
+            borderRadius: '20px',
+            backgroundColor: '#fff8df',
+            border: '2px solid #eab308',
+            color: '#292524',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.35)',
+            textAlign: 'center',
+            fontSize: '16px',
+            fontWeight: '900',
+            lineHeight: 1,
+            pointerEvents: 'none',
+            zIndex: 2,
+            animation: 'notePopupPulse 1.2s ease-in-out infinite',
+          }}
+        >
+          {activeNote.pitch.replace(/[0-9]/g, '')}
+        </div>
+      )}
+      <style>{`@keyframes notePopupPulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 4px 12px rgba(0,0,0,0.35), 0 0 0 0 rgba(234,179,8,0.35); } 50% { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 4px 12px rgba(0,0,0,0.35), 0 0 18px 5px rgba(234,179,8,0.3); } }`}</style>
       <canvas 
         ref={canvasRef} 
         width={STAFF_W} 
