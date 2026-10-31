@@ -105,6 +105,9 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
 
   const notesForTimeline = normalizeNotes(songData?.notes || DEFAULT_SONG.notes);
   const timelineDuration = Math.max(1, ...notesForTimeline.map((note) => (note.startTime || 0) + (note.duration || 0)));
+  const nextNote = [...notesForTimeline]
+    .sort((left, right) => left.startTime - right.startTime)
+    .find((note) => !playedNotesRef.current.has(note.id));
 
   useEffect(() => {
     setMasterVolume(volume);
@@ -291,7 +294,8 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     },
     bottomSection: { backgroundColor: '#2a2a35', padding: '20px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)' },
     lyricsBox: { marginTop: '15px', textAlign: 'center', padding: '15px', backgroundColor: '#18181b', borderRadius: '6px', boxShadow: '0 8px 20px -8px rgba(0,0,0,0.4)' },
-    activePopup: { position: 'absolute', top: '20px', left: '20px', backgroundColor: '#eab308', color: 'black', padding: '8px 16px', borderRadius: '20px', fontWeight: 'bold', fontSize: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.5), 0 0 20px 4px rgba(234,179,8,0.3)', zIndex: 20 }
+    activePopup: { position: 'absolute', top: '20px', left: '20px', backgroundColor: '#dc2626', color: 'white', padding: '8px 16px', borderRadius: '20px', fontWeight: 'bold', fontSize: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.5), 0 0 20px 4px rgba(220,38,38,0.3)', zIndex: 20 },
+    nextPopup: { position: 'absolute', top: '72px', left: '20px', backgroundColor: '#16a34a', color: 'white', padding: '8px 16px', borderRadius: '20px', fontWeight: 'bold', fontSize: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.5), 0 0 20px 4px rgba(22,163,74,0.3)', zIndex: 20 }
   };
 
   return (
@@ -348,11 +352,16 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         <div style={styles.simulatorWrapper}>
           {activeNote && (
             <div style={styles.activePopup}>
-              Finger: {activeNote.finger} | Pitch: {activeNote.pitch}
+              LIVE · Finger: {activeNote.finger} | Pitch: {activeNote.pitch}
+            </div>
+          )}
+          {nextNote && (
+            <div style={styles.nextPopup}>
+              NEXT · Finger: {nextNote.finger} | Pitch: {nextNote.pitch}
             </div>
           )}
           <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center' }}>
-            <ViolinFingerboard activeNote={activeNote} />
+            <ViolinFingerboard activeNote={activeNote} nextNote={nextNote} />
           </div>
         </div>
       </div>

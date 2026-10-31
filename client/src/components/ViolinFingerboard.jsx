@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function ViotinFingerboard({ activeNote }) {
+export default function ViotinFingerboard({ activeNote, nextNote }) {
   const stringData = [
     { name: 'G', color: '#d97c7c' }, 
     { name: 'D', color: '#8bba8b' }, 
@@ -122,12 +122,48 @@ export default function ViotinFingerboard({ activeNote }) {
           </React.Fragment>
         ))}
 
+        {nextNote && nextNote.finger !== undefined && (
+          <div style={{
+            position: 'absolute', left: getDotX(nextNote.string), top: getDotY(nextNote.finger, nextNote.pitch, nextNote.string),
+            width: '42px', height: '42px', backgroundColor: '#22c55e', borderRadius: '50%',
+            transform: 'translate(-50%, -50%)', boxShadow: '0 0 24px 8px rgba(34, 197, 94, 0.8)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: 'white', fontWeight: '900', fontSize: '24px', border: '3px solid white',
+            transition: 'all 0.1s ease-in-out', zIndex: 9
+          }}>
+            {nextNote.finger}
+          </div>
+        )}
+
+        {nextNote && nextNote.finger !== undefined && (
+          <div style={{
+            position: 'absolute',
+            left: `calc(${getDotX(nextNote.string)} + 7%)`,
+            top: getPitchLabelY(nextNote.finger),
+            transform: 'translate(-50%, -100%)',
+            minWidth: '24px',
+            padding: '3px 6px',
+            borderRadius: '12px',
+            backgroundColor: '#dcfce7',
+            border: '2px solid #16a34a',
+            color: '#166534',
+            fontSize: '16px',
+            lineHeight: 1,
+            textAlign: 'center',
+            boxShadow: '0 2px 6px rgba(0,0,0,0.4)',
+            zIndex: 10,
+            pointerEvents: 'none',
+          }}>
+            {nextNote.pitch?.replace(/[0-9]/g, '')}
+          </div>
+        )}
+
         {/* Scaled Up Glowing Dot */}
         {activeNote && activeNote.finger !== undefined && (
           <div style={{
             position: 'absolute', left: getDotX(activeNote.string), top: getDotY(activeNote.finger, activeNote.pitch, activeNote.string),
-            width: '48px', height: '48px', backgroundColor: '#eab308', borderRadius: '50%',
-            transform: 'translate(-50%, -50%)', boxShadow: '0 0 30px 12px rgba(234, 179, 8, 0.9)',
+            width: '48px', height: '48px', backgroundColor: '#ef4444', borderRadius: '50%',
+            transform: 'translate(-50%, -50%)', boxShadow: '0 0 30px 12px rgba(239, 68, 68, 0.9)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             color: 'black', fontWeight: '900', fontSize: '26px', border: '4px solid white',
             transition: 'all 0.1s ease-in-out', zIndex: 10
@@ -145,9 +181,9 @@ export default function ViotinFingerboard({ activeNote }) {
             minWidth: '24px',
             padding: '3px 6px',
             borderRadius: '12px',
-            backgroundColor: '#fff8df',
-            border: '2px solid #9b542c',
-            color: '#7c2d12',
+            backgroundColor: '#fee2e2',
+            border: '2px solid #dc2626',
+            color: '#991b1b',
             fontSize: '16px',
             lineHeight: 1,
             textAlign: 'center',
