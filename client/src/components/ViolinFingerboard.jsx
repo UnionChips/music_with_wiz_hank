@@ -1,6 +1,11 @@
 import React from 'react';
 
-export default function ViotinFingerboard({ activeNote, nextNote }) {
+export default function ViotinFingerboard({
+  activeNote,
+  nextNote,
+  showActiveNote = true,
+  showNextNote = true,
+}) {
   const stringData = [
     { name: 'G', color: '#d97c7c' }, 
     { name: 'D', color: '#8bba8b' }, 
@@ -122,7 +127,7 @@ export default function ViotinFingerboard({ activeNote, nextNote }) {
           </React.Fragment>
         ))}
 
-        {nextNote && nextNote.finger !== undefined && (
+        {showNextNote && nextNote && nextNote.finger !== undefined && (
           <div style={{
             position: 'absolute', left: getDotX(nextNote.string), top: getDotY(nextNote.finger, nextNote.pitch, nextNote.string),
             width: '42px', height: '42px', backgroundColor: '#22c55e', borderRadius: '50%',
@@ -135,7 +140,7 @@ export default function ViotinFingerboard({ activeNote, nextNote }) {
           </div>
         )}
 
-        {nextNote && nextNote.finger !== undefined && (
+        {showNextNote && nextNote && nextNote.finger !== undefined && (
           <div style={{
             position: 'absolute',
             left: `calc(${getDotX(nextNote.string)} + 7%)`,
@@ -159,7 +164,7 @@ export default function ViotinFingerboard({ activeNote, nextNote }) {
         )}
 
         {/* Scaled Up Glowing Dot */}
-        {activeNote && activeNote.finger !== undefined && (
+        {showActiveNote && activeNote && activeNote.finger !== undefined && (
           <div style={{
             position: 'absolute', left: getDotX(activeNote.string), top: getDotY(activeNote.finger, activeNote.pitch, activeNote.string),
             width: '48px', height: '48px', backgroundColor: '#ef4444', borderRadius: '50%',
@@ -172,7 +177,7 @@ export default function ViotinFingerboard({ activeNote, nextNote }) {
           </div>
         )}
 
-        {activeNote && activeNote.finger !== undefined && (
+        {showActiveNote && activeNote && activeNote.finger !== undefined && (
           <div style={{
             position: 'absolute',
             left: `calc(${getDotX(activeNote.string)} + 7%)`,

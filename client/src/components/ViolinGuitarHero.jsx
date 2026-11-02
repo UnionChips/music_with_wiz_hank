@@ -92,6 +92,8 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [bpm, setBpm] = useState(72);
   const [volume, setVolume] = useState(80);
+  const [showLiveFingerboardNote, setShowLiveFingerboardNote] = useState(true);
+  const [showNextFingerboardNote, setShowNextFingerboardNote] = useState(true);
   const [activeNote, setActiveNote] = useState(null);
   const [currentLyric, setCurrentLyric] = useState("Ready to play...");
   
@@ -277,6 +279,14 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     buttonSecondary: { padding: '12px 22px', backgroundColor: '#198754', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 'bold', fontSize: '20px', accentColor: '#059669' },
     mainSplit: { display: 'flex', gap: '20px', alignItems: 'stretch' },
     canvasWrapper: { flex: 2, position: 'relative', backgroundColor: '#1a1a1a', borderRadius: '8px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)' },
+    popupControls: { position: 'absolute', top: '20px', left: '20px', display: 'flex', alignItems: 'center', gap: '10px', zIndex: 20 },
+    popupLabels: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px' },
+    popupRow: { display: 'flex', alignItems: 'center', gap: '8px' },
+    popupToggle: { display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 10px', border: '1px solid rgba(255,255,255,0.6)', borderRadius: '18px', color: 'white', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 'bold', boxShadow: '0 3px 8px rgba(0,0,0,0.4)' },
+    popupToggleTrack: { width: '34px', height: '18px', padding: '2px', display: 'flex', alignItems: 'center', borderRadius: '10px', backgroundColor: '#d4d4d8' },
+    popupToggleKnob: { width: '14px', height: '14px', borderRadius: '50%', backgroundColor: 'white', boxShadow: '0 1px 3px rgba(0,0,0,0.4)' },
+    activePopup: { backgroundColor: '#dc2626', color: 'white', padding: '8px 16px', borderRadius: '20px', fontWeight: 'bold', fontSize: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.5), 0 0 20px 4px rgba(220,38,38,0.3)', whiteSpace: 'nowrap' },
+    nextPopup: { backgroundColor: '#16a34a', color: 'white', padding: '8px 16px', borderRadius: '20px', fontWeight: 'bold', fontSize: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.5), 0 0 20px 4px rgba(22,163,74,0.3)', whiteSpace: 'nowrap' },
     noteSymbolPopup: { position: 'absolute', left: `${(HIT_LINE_X / 2 / CANVAS_W) * 100}%`, minWidth: '48px', padding: '8px 12px', borderRadius: '20px', backgroundColor: '#fff8df', border: '2px solid #eab308', color: '#292524', boxShadow: '0 4px 12px rgba(0,0,0,0.45)', textAlign: 'center', fontSize: '24px', fontWeight: '900', lineHeight: 1, pointerEvents: 'none', zIndex: 5, animation: 'notePopupPulse 1.2s ease-in-out infinite' },
     simulatorWrapper: { 
       flex: 1.2, 
@@ -293,9 +303,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
       boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)'
     },
     bottomSection: { backgroundColor: '#2a2a35', padding: '20px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)' },
-    lyricsBox: { marginTop: '15px', textAlign: 'center', padding: '15px', backgroundColor: '#18181b', borderRadius: '6px', boxShadow: '0 8px 20px -8px rgba(0,0,0,0.4)' },
-    activePopup: { position: 'absolute', top: '20px', left: '20px', backgroundColor: '#dc2626', color: 'white', padding: '8px 16px', borderRadius: '20px', fontWeight: 'bold', fontSize: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.5), 0 0 20px 4px rgba(220,38,38,0.3)', zIndex: 20 },
-    nextPopup: { position: 'absolute', top: '72px', left: '20px', backgroundColor: '#16a34a', color: 'white', padding: '8px 16px', borderRadius: '20px', fontWeight: 'bold', fontSize: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.5), 0 0 20px 4px rgba(22,163,74,0.3)', zIndex: 20 }
+    lyricsBox: { marginTop: '15px', textAlign: 'center', padding: '15px', backgroundColor: '#18181b', borderRadius: '6px', boxShadow: '0 8px 20px -8px rgba(0,0,0,0.4)' }
   };
 
   return (
@@ -350,18 +358,83 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         </div>
         
         <div style={styles.simulatorWrapper}>
-          {activeNote && (
-            <div style={styles.activePopup}>
-              LIVE · Finger: {activeNote.finger} | Pitch: {activeNote.pitch}
-            </div>
-          )}
-          {nextNote && (
-            <div style={styles.nextPopup}>
-              NEXT · Finger: {nextNote.finger} | Pitch: {nextNote.pitch}
+          <div style={styles.popupControls}>
+            <div style={styles.popupLabels} aria-live="polite">
+              {activeNote && (
+                <div style={styles.popupRow}>
+                  <div style={styles.activePopup}>
+                    LIVE · Finger: {activeNote.finger} | Pitch: {activeNote.pitch}
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={showLiveFingerboardNote}
+                    aria-label="Show live note on simulator"
+                    style={{
+                      ...styles.popupToggle,
+                      backgroundColor: showLiveFingerboardNote ? '#15803d' : '#52525b',
+                    }}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setShowLiveFingerboardNote((visible) => !visible);
+                    }}
+                  >
+                    {showLiveFingerboardNote ? 'ON' : 'OFF'}
+                    <span
+                      style={{
+                        ...styles.popupToggleTrack,
+                        backgroundColor: showLiveFingerboardNote ? '#86efac' : '#d4d4d8',
+                        justifyContent: showLiveFingerboardNote ? 'flex-end' : 'flex-start',
+                      }}
+                      aria-hidden="true"
+                    >
+                      <span style={styles.popupToggleKnob} />
+                    </span>
+                  </button>
+                </div>
+              )}
+              {nextNote && (
+                <div style={styles.popupRow}>
+                  <div style={styles.nextPopup}>
+                    NEXT · Finger: {nextNote.finger} | Pitch: {nextNote.pitch}
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={showNextFingerboardNote}
+                    aria-label="Show pre-note on simulator"
+                    style={{
+                      ...styles.popupToggle,
+                      backgroundColor: showNextFingerboardNote ? '#15803d' : '#52525b',
+                    }}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setShowNextFingerboardNote((visible) => !visible);
+                    }}
+                  >
+                    {showNextFingerboardNote ? 'ON' : 'OFF'}
+                    <span
+                      style={{
+                        ...styles.popupToggleTrack,
+                        backgroundColor: showNextFingerboardNote ? '#86efac' : '#d4d4d8',
+                        justifyContent: showNextFingerboardNote ? 'flex-end' : 'flex-start',
+                      }}
+                      aria-hidden="true"
+                    >
+                      <span style={styles.popupToggleKnob} />
+                    </span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
           <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center' }}>
-            <ViolinFingerboard activeNote={activeNote} nextNote={nextNote} />
+            <ViolinFingerboard
+              activeNote={activeNote}
+              nextNote={nextNote}
+              showActiveNote={showLiveFingerboardNote}
+              showNextNote={showNextFingerboardNote}
+            />
           </div>
         </div>
       </div>
