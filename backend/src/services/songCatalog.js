@@ -1,3 +1,5 @@
+const { takeFiveSong } = require('./takeFive');
+
 const Q = 833;
 
 const makeNote = (id, string, pitch, finger, beat, durationBeats = 1, lyric = '') => ({
@@ -321,6 +323,7 @@ const SONGS = [
         description: 'DRAFT — personal gig practice, not a published lesson. Concert-pitch violin, Gb major, medium/up swing, 32-bar ABAC (A = bars 1-8, B = 9-16, A = 17-24, C = 25-32). Melody is TODO: enter the head yourself. Notes on the staff are root guide tones, not the melody. Pickup starts on Db.',
         timeSignature: '4/4', techniques: ['swing', 'guide tones', 'concert pitch', 'first position', 'draft'], sections: FOUR.sections, notes: FOUR.notes,
     },
+    takeFiveSong,
     {
         id: 'robotiar-blues-lick', instrument: 'guitar', title: 'Robotiar Blues Lick', shortTitle: 'Blues Lick', composer: 'Wiz Hank', key: 'E minor pentatonic', defaultTempo: 100,
         description: 'A four-note electric-guitar exercise for LED fret guidance.', timeSignature: '4/4', techniques: ['alternate picking', 'fret accuracy', 'timing'], sections: [{ id: 'lick', title: 'Low E lick', startNote: 1 }],
