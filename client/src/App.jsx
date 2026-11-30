@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Container from 'react-bootstrap/Container';
 import SongCatalog from './components/SongCatalog';
-import ViolinGuitarHero from './components/ViolinGuitarHero';
+import HanksViotin from './components/HanksViotin';
 import { fetchSong } from './songs/songApi';
 
 export default function App() {
@@ -29,7 +29,7 @@ export default function App() {
 
     if (songData) {
         return (
-            <ViolinGuitarHero
+            <HanksViotin
                 songName={songData.title}
                 songData={songData}
                 onBack={() => {

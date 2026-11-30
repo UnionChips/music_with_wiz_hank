@@ -27,7 +27,7 @@ function n(id, string, note, finger, beat, durationBeats = 1) {
 }
 
 /**
- * Map (stringName, noteName) -> pitch with octave for ViotinGuitarHero compatibility
+ * Map (stringName, noteName) -> pitch with octave for HanksViotin compatibility
  * Uses first-position mapping in C major:
  * - G string: G3, A3, B3, C4
  * - D string: D4, E4, F#4, G4

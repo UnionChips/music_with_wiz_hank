@@ -104,7 +104,7 @@ const drawGhostTail = (ctx, x, y, tailWidth, timestamp) => {
   ctx.restore();
 };
 
-export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
+export default function HanksViotin({ songData = DEFAULT_SONG, onBack }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [bpm, setBpm] = useState(songData?.defaultTempo || 72);
   const [volume, setVolume] = useState(80);
