@@ -3,6 +3,7 @@ import { playViolinNote, resumeAudio, setMasterVolume, stopAllNotes } from '../a
 import ViolinFingerboard from './ViolinFingerboard';
 import MusicScoreDisplay from './MusicScoreDisplay';
 import ChordChart from './ChordChart';
+import AskWizHank from './AskWizHank';
 
 const CANVAS_W = 1680;
 const CANVAS_H = 620;
@@ -63,6 +64,20 @@ const DEFAULT_SONG = {
     { id: 6, string: 2, finger: 0, pitch: 'D4', startTime: 5800, duration: 1200, lyric: 'ball' },
     { id: 7, string: 1, finger: 1, pitch: 'B4', startTime: 7200, duration: 1600, lyric: 'game...' },
   ]
+};
+
+const sectionAtPlayhead = (song, playhead) => {
+  const sections = song?.sections || [];
+  const notes = song?.notes || [];
+  if (!sections.length) return null;
+  const active = [...notes].reverse().find((note) => (note.startTime || 0) <= playhead);
+  const noteId = active?.id ?? notes[0]?.id;
+  let current = sections[0];
+  if (noteId == null) return current;
+  for (const section of sections) {
+    if (Number(section.startNote) <= Number(noteId)) current = section;
+  }
+  return current;
 };
 
 const drawGhostTail = (ctx, x, y, tailWidth, timestamp) => {
@@ -342,6 +357,8 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         
         <button style={styles.buttonSecondary} onClick={() => document.documentElement.requestFullscreen()}>Fullscreen</button>
       </div>
+
+      <AskWizHank song={songData} section={sectionAtPlayhead(songData, playhead)} />
 
       {songData?.sections?.some((section) => Array.isArray(section.bars)) && <ChordChart song={songData} />}
 

@@ -1,5 +1,7 @@
 # Wiz Hank Violin + Robotiar Guitar Wizard Setup
 
+Ask Wiz Hank (violin tutor on `/api/wiz-hank`) uses Modular Cloud by default. See [README.md](README.md). The guitar route `/api/robotiar-wizard` is still the AWS Bedrock client in `robotiarWizard.js`.
+
 ## Overview
 
 You now have **two AI-powered learning apps** connected to the same AWS Bedrock backend:
