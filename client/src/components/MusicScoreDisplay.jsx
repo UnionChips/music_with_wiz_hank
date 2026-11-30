@@ -11,13 +11,19 @@ const PITCH_TO_Y = {
   'G3': 140, 'A3': 132.5, 'B3': 125,
   'C4': 117.5, // Needs ledger line below staff
   'D4': 110,   // Below bottom line
+  'Db4': 110,
   'E4': 102.5, // Bottom line
   'F4': 95,  'F#4': 95,
   'G4': 87.5,
+  'Gb4': 87.5,
   'A4': 80,
+  'A#4': 80,
+  'Ab4': 80,
   'B4': 72.5,  // Middle line
+  'Bb4': 72.5,
   'C5': 65,  'C#5': 65,
   'D5': 57.5,
+  'D#5': 57.5,
   'E5': 50,
   'F5': 42.5, 'F#5': 42.5, // Top line
   'G5': 35, 'A5': 27.5
@@ -82,6 +88,17 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
         const noteY = PITCH_TO_Y[note.pitch] || 72.5;
 
         if (noteX > -50 && noteX < STAFF_W + 50) {
+          if (note.role === 'rest' || note.pitch === 'rest') {
+            ctx.fillStyle = '#333333';
+            ctx.font = 'bold 18px serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('𝄽', noteX, 100);
+            if (note.lyric) {
+              ctx.font = 'bold 14px sans-serif';
+              ctx.fillText(note.lyric, noteX, 142);
+            }
+            return;
+          }
           // Highlight note if it passes the playhead
           const isPassed = noteX <= HIT_LINE_X;
           

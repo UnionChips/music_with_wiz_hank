@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { playViolinNote, resumeAudio, setMasterVolume, stopAllNotes } from '../audio/SoundEngine';
 import ViolinFingerboard from './ViolinFingerboard';
 import MusicScoreDisplay from './MusicScoreDisplay';
+import ChordChart from './ChordChart';
 
 const CANVAS_W = 1680;
 const CANVAS_H = 620;
@@ -90,10 +91,14 @@ const drawGhostTail = (ctx, x, y, tailWidth, timestamp) => {
 
 export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [bpm, setBpm] = useState(72);
+  const [bpm, setBpm] = useState(songData?.defaultTempo || 72);
   const [volume, setVolume] = useState(80);
   const [activeNote, setActiveNote] = useState(null);
-  const [currentLyric, setCurrentLyric] = useState("Ready to play...");
+  const [currentLyric, setCurrentLyric] = useState(
+    songData?.notes?.some((note) => note.role === 'guide-tone')
+      ? 'guide tones, not the melody'
+      : 'Ready to play...'
+  );
   
   const [pausedTime, setPausedTime] = useState(0);
   const [playhead, setPlayhead] = useState(0);
@@ -207,15 +212,23 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
 
       notesList.forEach((note) => {
         const noteX = HIT_LINE_X + (note.startTime - elapsed) * speed;
-        const noteY = stringYs[note.string];
+        const isRest = note.role === 'rest' || note.pitch === 'rest';
+        const noteY = isRest ? stringYs[1] : stringYs[note.string];
         const tailWidth = (note.duration || 1000) * speed; 
 
         if (noteX > -tailWidth - 50 && noteX < CANVAS_W + 50) {
+          if (isRest) {
+            ctx.fillStyle = '#eab308';
+            ctx.font = 'bold 22px serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('𝄽', noteX, noteY);
+          } else {
           drawGhostTail(ctx, noteX, noteY, tailWidth, now);
 
           // Yellow Note head
           ctx.beginPath();
-          ctx.arc(noteX, noteY, 20, 0, Math.PI * 2);
+          ctx.arc(noteX, noteY, note.role === 'grace' ? 12 : 20, 0, Math.PI * 2);
           ctx.fillStyle = '#eab308';
           ctx.fill();
           ctx.lineWidth = 2;
@@ -228,6 +241,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(note.finger !== undefined ? note.finger.toString() : "", noteX, noteY);
+          }
           
           // Print lyric syllables under each moving note; alternate printed
           // verse lines use a second baseline.
@@ -249,9 +263,10 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         // Trigger when crossing the hit line
         if (isPlaying && noteX <= HIT_LINE_X && !playedNotesRef.current.has(note.id)) {
           playedNotesRef.current.add(note.id);
-          playViolinNote(note.pitch, (note.duration || 800) / 1000);
-          
-          setActiveNote(note);
+          if (!isRest) {
+            playViolinNote(note.pitch, (note.duration || 800) / 1000);
+            setActiveNote(note);
+          }
           const activeLyrics = [note.lyric, note.lyric2].filter(Boolean);
           if (activeLyrics.length) setCurrentLyric(activeLyrics.join(' / '));
         }
@@ -318,7 +333,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           </button>
           
           <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            Tempo: <input type="range" min="40" max="160" value={bpm} onChange={(e) => setBpm(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {bpm}
+            Tempo: <input type="range" min="40" max="220" value={bpm} onChange={(e) => setBpm(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {bpm}
           </label>
           <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
             Vol: <input aria-label="Volume" type="range" min="0" max="100" value={volume} onChange={(e) => setVolume(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {volume}%
@@ -327,6 +342,8 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         
         <button style={styles.buttonSecondary} onClick={() => document.documentElement.requestFullscreen()}>Fullscreen</button>
       </div>
+
+      {songData?.sections?.some((section) => Array.isArray(section.bars)) && <ChordChart song={songData} />}
 
       <div style={styles.mainSplit} onClick={handleTogglePlay}>
         <div style={styles.canvasWrapper}>
