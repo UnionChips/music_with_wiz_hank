@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { playViolinNote, resumeAudio, setMasterVolume, stopAllNotes } from '../audio/SoundEngine';
 import ViolinFingerboard from './ViolinFingerboard';
 import MusicScoreDisplay from './MusicScoreDisplay';
+import ChordChart from './ChordChart';
 
 const CANVAS_W = 1680;
 const CANVAS_H = 620;
@@ -90,10 +91,14 @@ const drawGhostTail = (ctx, x, y, tailWidth, timestamp) => {
 
 export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [bpm, setBpm] = useState(72);
+  const [bpm, setBpm] = useState(songData?.defaultTempo || 72);
   const [volume, setVolume] = useState(80);
   const [activeNote, setActiveNote] = useState(null);
-  const [currentLyric, setCurrentLyric] = useState("Ready to play...");
+  const [currentLyric, setCurrentLyric] = useState(
+    songData?.notes?.some((note) => note.role === 'guide-tone')
+      ? 'guide tones, not the melody'
+      : 'Ready to play...'
+  );
   
   const [pausedTime, setPausedTime] = useState(0);
   const [playhead, setPlayhead] = useState(0);
@@ -318,7 +323,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           </button>
           
           <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            Tempo: <input type="range" min="40" max="160" value={bpm} onChange={(e) => setBpm(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {bpm}
+            Tempo: <input type="range" min="40" max="220" value={bpm} onChange={(e) => setBpm(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {bpm}
           </label>
           <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
             Vol: <input aria-label="Volume" type="range" min="0" max="100" value={volume} onChange={(e) => setVolume(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {volume}%
@@ -327,6 +332,8 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         
         <button style={styles.buttonSecondary} onClick={() => document.documentElement.requestFullscreen()}>Fullscreen</button>
       </div>
+
+      {songData?.sections?.some((section) => Array.isArray(section.bars)) && <ChordChart song={songData} />}
 
       <div style={styles.mainSplit} onClick={handleTogglePlay}>
         <div style={styles.canvasWrapper}>

@@ -171,6 +171,136 @@ const buildMyGirl = () => {
 
 const MY_GIRL = buildMyGirl();
 
+// Personal gig-practice chart for Miles Davis' "Four".
+// The copyrighted melody is intentionally not transcribed. Staff notes are
+// chord-root guide tones so the lesson view can render; the head is TODO.
+const FOUR_GUIDE_LABEL = 'guide tones, not the melody';
+
+const FOUR_GUIDE_FINGERING = {
+    Db4: ['3', 4],
+    D4: ['2', 0],
+    E4: ['2', 1],
+    Gb4: ['2', 2],
+    Ab4: ['2', 4],
+    A4: ['1', 0],
+    Bb4: ['1', 1],
+    B4: ['1', 1],
+};
+
+// One chord per bar unless two are listed. Each pair is [symbol, root pitch].
+const FOUR_CHANGES = {
+    A: [
+        [['Gbmaj7', 'Gb4']],
+        [['Gbmaj7', 'Gb4']],
+        [['Gbm7', 'Gb4']],
+        [['B7', 'B4']],
+        [['Abm7', 'Ab4']],
+        [['Abm7', 'Ab4']],
+        [['Bm7', 'B4']],
+        [['E7', 'E4']],
+    ],
+    B: [
+        [['Gbmaj7/Bb', 'Gb4']],
+        [['Am7', 'A4'], ['D7', 'D4']],
+        [['Abm7', 'Ab4']],
+        [['Db7', 'Db4']],
+        [['Gbmaj7/Bb', 'Gb4']],
+        [['Am7', 'A4'], ['D7', 'D4']],
+        [['Abm7', 'Ab4']],
+        [['Db7', 'Db4']],
+    ],
+    C: [
+        [['Gbmaj7/Bb', 'Gb4']],
+        [['Am7', 'A4'], ['D7', 'D4']],
+        [['Abm7', 'Ab4']],
+        [['Db7', 'Db4']],
+        [['Bbm7', 'Bb4'], ['Am7', 'A4']],
+        [['Abm7', 'Ab4'], ['Db7', 'Db4']],
+        [['Gbmaj7', 'Gb4']],
+        [['Gbmaj7', 'Gb4']],
+    ],
+};
+
+const buildFour = () => {
+    const notes = [];
+    const sections = [];
+    let id = 1;
+    let beat = 0;
+
+    const pushNote = (fields, durationBeats) => {
+        const note = {
+            ...makeNote(id, fields.string, fields.pitch, fields.finger, beat, durationBeats, fields.lyric),
+            ...fields,
+        };
+        notes.push(note);
+        beat += durationBeats;
+        id += 1;
+        return note;
+    };
+
+    sections.push({
+        id: 'pickup',
+        title: 'Pickup — TODO melody (starts on Db)',
+        startNote: id,
+        label: 'Pickup',
+        bars: [0, 0],
+    });
+    // Owner-specified anacrusis pitch only. The head rhythm is not filled in.
+    pushNote({
+        string: '3',
+        pitch: 'Db4',
+        finger: 4,
+        lyric: 'TODO melody',
+        lyric2: 'pickup Db — melody TODO',
+        bar: 0,
+        chord: null,
+        form: 'Pickup',
+        role: 'melody-todo',
+        melody: 'TODO',
+    }, 1);
+
+    const formOrder = [
+        { form: 'A', id: 'a', label: 'A' },
+        { form: 'B', id: 'b', label: 'B' },
+        { form: 'A', id: 'a-reprise', label: 'A' },
+        { form: 'C', id: 'c', label: 'C' },
+    ];
+    let bar = 1;
+    for (const part of formOrder) {
+        const startBar = bar;
+        sections.push({
+            id: part.id,
+            title: `${part.label} (bars ${startBar}-${startBar + 7}) — ${FOUR_GUIDE_LABEL}`,
+            startNote: id,
+            label: part.label,
+            bars: [startBar, startBar + 7],
+        });
+        for (const changes of FOUR_CHANGES[part.form]) {
+            const beatsEach = 4 / changes.length;
+            for (const [chord, pitch] of changes) {
+                const [string, finger] = FOUR_GUIDE_FINGERING[pitch];
+                pushNote({
+                    string,
+                    pitch,
+                    finger,
+                    lyric: chord,
+                    lyric2: FOUR_GUIDE_LABEL,
+                    bar,
+                    chord,
+                    form: part.label,
+                    role: 'guide-tone',
+                    melody: 'TODO',
+                }, beatsEach);
+            }
+            bar += 1;
+        }
+    }
+
+    return { notes, sections };
+};
+
+const FOUR = buildFour();
+
 const SONGS = [
     {
         id: 'passacaglia', instrument: 'viotin', title: 'Passacaglia (Handel) — Full Song', shortTitle: 'Passacaglia', composer: 'G. F. Handel', key: 'G minor', defaultTempo: 72,
@@ -185,6 +315,11 @@ const SONGS = [
     {
         id: 'my-girl', instrument: 'viotin', title: 'My Girl', shortTitle: 'My Girl', composer: 'William “Smokey” Robinson / Ronald White', key: 'G major', defaultTempo: 96,
         description: 'Two verses followed by the chorus, transcribed from the supplied score.', timeSignature: '4/4', techniques: ['melody', 'first position'], sections: MY_GIRL.sections, notes: MY_GIRL.notes,
+    },
+    {
+        id: 'four', instrument: 'viotin', title: 'Four (Miles Davis)', shortTitle: 'Four', composer: 'Miles Davis', key: 'Gb major', defaultTempo: 176,
+        description: 'DRAFT — personal gig practice, not a published lesson. Concert-pitch violin, Gb major, medium/up swing, 32-bar ABAC (A = bars 1-8, B = 9-16, A = 17-24, C = 25-32). Melody is TODO: enter the head yourself. Notes on the staff are root guide tones, not the melody. Pickup starts on Db.',
+        timeSignature: '4/4', techniques: ['swing', 'guide tones', 'concert pitch', 'first position', 'draft'], sections: FOUR.sections, notes: FOUR.notes,
     },
     {
         id: 'robotiar-blues-lick', instrument: 'guitar', title: 'Robotiar Blues Lick', shortTitle: 'Blues Lick', composer: 'Wiz Hank', key: 'E minor pentatonic', defaultTempo: 100,

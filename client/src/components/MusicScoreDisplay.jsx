@@ -11,11 +11,15 @@ const PITCH_TO_Y = {
   'G3': 140, 'A3': 132.5, 'B3': 125,
   'C4': 117.5, // Needs ledger line below staff
   'D4': 110,   // Below bottom line
+  'Db4': 110,
   'E4': 102.5, // Bottom line
   'F4': 95,  'F#4': 95,
   'G4': 87.5,
+  'Gb4': 87.5,
   'A4': 80,
+  'Ab4': 80,
   'B4': 72.5,  // Middle line
+  'Bb4': 72.5,
   'C5': 65,  'C#5': 65,
   'D5': 57.5,
   'E5': 50,

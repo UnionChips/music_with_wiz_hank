@@ -1,4 +1,6 @@
 // Native Web Audio API Engine (No npm packages required)
+import { noteToFreq } from './noteToFreq.js';
+
 let audioCtx = null;
 let masterGain = null;
 let masterVolume = 0.8;
@@ -24,17 +26,6 @@ export const setMasterVolume = (percent) => {
 export const resumeAudio = async () => {
   const ctx = getAudioContext();
   if (ctx.state === 'suspended') await ctx.resume();
-};
-
-// Convert musical notes (e.g., "A4", "G3") to precise pitch frequencies (Hz)
-const noteToFreq = (noteStr) => {
-  const notes = { 'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'G#': 8, 'A': 9, 'A#': 10, 'B': 11 };
-  const match = noteStr.match(/^([A-G]#?)([0-8])$/);
-  if (!match) return 440; // Default fallback to A4
-
-  const [, pitch, octave] = match;
-  const semitonesFromA4 = notes[pitch] + (parseInt(octave, 10) - 4) * 12 - 9;
-  return 440 * Math.pow(2, semitonesFromA4 / 12);
 };
 
 /**
