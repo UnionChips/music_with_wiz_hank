@@ -1,247 +1,65 @@
-# Modular MAX Audio Generation Setup
+# Ask Wiz Hank: Modular Cloud and optional MAX
 
-## Overview
+Lesson audio is the JavaScript synth. This page is only about the tutor.
 
-This guide shows how to run **Modular MAX with Gemma 3 27B** for real-time audio synthesis in the dual Wiz Hank + Robotiar system.
+## Default: Modular Cloud
 
-MAX provides:
-- **Low-latency inference** (<20ms TTFT)
-- **GPU acceleration** (AMD ROCm or NVIDIA CUDA)
-- **Audio generation** for lesson playback
-- **OpenAI-compatible API** for easy integration
+Modular Cloud is a hosted OpenAI-compatible API.
 
-## Prerequisites
+1. Copy `.env.example` to `.env`.
+2. Set `MODULAR_API_KEY` to your key. Do not commit `.env`.
+3. Leave `AI_PROVIDER=modular_cloud`.
+4. Run `docker compose up --build`.
 
-### Hardware Requirements
-- **AMD GPU** with ROCm support (preferred for this setup)
-  - OR NVIDIA GPU with CUDA support
-- **CPU:** 16+ cores recommended
-- **RAM:** 32GB+ (Gemma 3 27B requires ~50GB total with model weights)
-- **Storage:** 100GB free (model cache + system)
+The backend uses the official `openai` Node SDK with:
 
-### Software Requirements
-- Docker & Docker Compose
-- AMD ROCm drivers (if using AMD GPU)
-  - Check: `ls /dev/kfd /dev/dri` (should exist)
-- HuggingFace API token (free from https://huggingface.co/settings/tokens)
+- `baseURL`: `MODULAR_BASE_URL`, default `https://api.modular.com/v1`
+- `apiKey`: `MODULAR_API_KEY`
+- `model`: `MODULAR_MODEL`, default `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B`
 
-## Step 1: Get HuggingFace Token
+That model is on Modular's shared endpoint list (text in, text out). On 30 November 2026 its published price was $0.06 / $0.16 per million input / output tokens, the cheapest shared chat model on modular.com. Docs: https://docs.modular.com/models and https://docs.modular.com/quickstart.
 
-1. Go to https://huggingface.co/settings/tokens
-2. Create a new token (read-only is fine)
-3. Copy the token
+If the key is missing or still the placeholder `your_modular_api_key`, Ask Wiz Hank returns a friendly **AI not configured** message. The rest of the studio keeps running.
 
-## Step 2: Configure Environment
+## Optional: self-hosted MAX
 
-Add to your `.env` file:
+Use this only when you want the tutor to run on a MAX server instead of Modular Cloud. The studio machines have no NVIDIA GPU, so the Compose service runs on CPU.
 
-```bash
-AWS_REGION=us-east-1
-AWS_ACCESS_KEY_ID=your_aws_key
-AWS_SECRET_ACCESS_KEY=your_aws_secret
-HF_TOKEN=hf_your_huggingface_token_here
+```bat
+docker compose --profile max up --build
 ```
 
-## Step 3: Create Cache Directories
+What that service is:
 
-MAX caches models to avoid re-downloading:
+- Name: `max` (the old `max-amd` service had no image and is gone)
+- Image: `modular/max-full:latest` (official hardware-agnostic MAX container)
+- Model: `LiquidAI/LFM3-1.7B` (small text chat model, `Lfm3ForCausalLM`)
+- Device: `--devices=cpu` via `MAX_DEVICES` (set `MAX_DEVICES=gpu:0` on a GPU machine)
+- API: `http://max:8000/v1/chat/completions`
+- Health: `http://127.0.0.1:8000/v1/health`
 
-```bash
-mkdir -p ~/.cache/huggingface
-mkdir -p ~/.cache/max_cache
-chmod 777 ~/.cache/huggingface ~/.cache/max_cache
-```
+Plain `docker compose up` does not start this container.
 
-## Step 4: Run the Full Stack
-
-```bash
-docker compose up --pull always
-```
-
-This will:
-1. Download MAX image (modular/max-amd:latest)
-2. Mount HuggingFace cache
-3. Initialize Gemma 3 27B model (~first run: 10-20 minutes)
-4. Start MAX on port 8000
-5. Start Express backend on port 3000
-6. Backend connects to MAX for audio generation
-
-**Expected output:**
-```
-max-amd_1        | Loading model: google/gemma-3-27b-it
-max-amd_1        | Model loaded in 15.2s
-max-amd_1        | Listening on 0.0.0.0:8000
-backend_1        | ✓ MAX Audio Bridge connected: http://max-amd:8000
-backend_1        | Listening on port 3000
-```
-
-## Step 5: Test Audio Generation
-
-### Via cURL (Violin)
-```bash
-curl -X POST http://localhost:3000/api/generate-audio \
-  -H "Content-Type: application/json" \
-  -d '{
-    "type": "violin",
-    "exercise": {
-      "fingering": "1-2-3-4 on D string",
-      "tempo_bpm": 80,
-      "duration_ms": 2000
-    }
-  }' \
-  --output lesson.wav
-
-# Play the audio
-ffplay lesson.wav
-```
-
-### Via cURL (Guitar)
-```bash
-curl -X POST http://localhost:3000/api/generate-audio \
-  -H "Content-Type: application/json" \
-  -d '{
-    "type": "guitar",
-    "exercise": {
-      "fret_sequence": [1, 3, 5, 7],
-      "string_sequence": [6, 6, 6, 6],
-      "note_durations_ms": [500, 250, 250, 1000],
-      "tempo_bpm": 120,
-      "play_style": "clean"
-    }
-  }' \
-  --output blues_lick.wav
-
-ffplay blues_lick.wav
-```
-
-## Architecture
+Point the tutor at it:
 
 ```
-┌─────────────────────────────────────────┐
-│  Wiz Hank + Robotiar Apps               │
-│  (hank_violin.py + robotiar_app.py)     │
-└─────────────────────────────────────────┘
-              │
-              ▼
-┌─────────────────────────────────────────┐
-│  Express Backend (Port 3000)            │
-│  ├─ /api/wiz-hank                       │
-│  ├─ /api/robotiar-wizard                │
-│  └─ /api/generate-audio (NEW)           │
-└─────────────────────────────────────────┘
-              │
-       ┌──────┴──────┐
-       ▼             ▼
-  AWS Bedrock    Modular MAX
-  (Claude AI)    (Port 8000)
+AI_PROVIDER=max
+MAX_BASE_URL=http://max:8000/v1
+MAX_MODEL=LiquidAI/LFM3-1.7B
 ```
 
-**Flow:**
-1. User requests lesson from app
-2. Backend calls AWS Bedrock → Claude generates exercise params
-3. Backend calls MAX → real-time audio synthesis
-4. Audio plays in app or streams to hardware
+The first start downloads the model into a Docker volume. A Hugging Face token is only needed for gated models (`HF_TOKEN` in `.env`). LFM3-1.7B is a chat model. It does not turn fingerings into audio.
 
-## Performance Metrics
+## What MAX is not
 
-| Metric | MAX Gemma 3 27B |
-|--------|-----------------|
-| Time to first token | <20ms |
-| Throughput | 100+ tokens/sec |
-| Latency (small request) | 50-100ms |
-| Model size | ~50GB |
-| VRAM required | 24GB (with quantization) |
+MAX does not synthesize violin or guitar audio, and Gemma does not either. There is no `/generate` audio path. `maxAudioBridge.js` renders WAVs with the JavaScript synth in `mojoKernelWrapper.js`. The lesson page plays notes in the browser the same way.
 
-## Troubleshooting
+## Windows
 
-### MAX Container won't start
-```bash
-docker compose logs max-amd
+```bat
+copy .env.example .env
+notepad .env
+docker compose up --build
 ```
 
-**Issue: "No devices found"**
-- Verify AMD ROCm installed: `rocm-smi`
-- Check GPU detection: `docker run --device /dev/kfd --device /dev/dri rocm/rocm-terminal rocm-smi`
-
-**Issue: "CUDA_ERROR_OUT_OF_MEMORY"**
-- Reduce batch size or quantize model
-- Use smaller model: `google/gemma-3-9b-it`
-
-### HuggingFace token invalid
-```bash
-# Verify token format
-echo $HF_TOKEN  # Should start with "hf_"
-```
-
-### First boot takes 20+ minutes
-- **Expected behavior** for first model load
-- Subsequent starts: <1 second (cached)
-- Check progress: `docker compose logs -f max-amd`
-
-### Audio quality issues
-- Increase `tempo_bpm` for clearer articulation
-- Adjust `note_durations_ms` if notes overlap
-- Try different `play_style` ('clean' vs 'distortion')
-
-## Model Options
-
-Can run different models by changing Compose:
-
-```yaml
-max-amd:
-  command: >
-    --model google/gemma-3-9b-it
-    --quantize 4bit
-    --host 0.0.0.0
-    --port 8000
-```
-
-**Available models:**
-- `google/gemma-3-27b-it` (27B, highest quality)
-- `google/gemma-3-9b-it` (9B, faster)
-- `meta-llama/llama-2-7b-hf` (7B, smaller)
-
-## Production Deployment
-
-For production MAX setup:
-
-1. **Use dedicated GPU machine** with ample VRAM
-2. **Enable quantization** (4-bit, 8-bit) to reduce memory
-3. **Set replica count** for multi-GPU scaling
-4. **Configure Kubernetes** with GPU node selectors
-5. **Enable request batching** for throughput
-6. **Cache models in volume** for persistence
-
-Example Kubernetes deployment:
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: max-audio
-spec:
-  replicas: 3
-  template:
-    spec:
-      containers:
-      - name: max
-        image: modular/max-amd:latest
-        resources:
-          limits:
-            amd.com/gpu: 1  # 1 GPU per replica
-        volumeMounts:
-        - name: hf-cache
-          mountPath: /root/.cache/huggingface
-      volumes:
-      - name: hf-cache
-        persistentVolumeClaim:
-          claimName: hf-model-cache
-```
-
-## Next Steps
-
-- Stream audio directly to Robotiar hardware
-- Add backing track generation from MAX
-- Implement audio caching for repeated lessons
-- Build web UI that plays audio in browser
-- Add voice synthesis for spoken instructions
+Open http://localhost:3000, start a lesson, and use Ask Wiz Hank.

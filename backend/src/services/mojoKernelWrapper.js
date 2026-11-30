@@ -1,7 +1,7 @@
 /**
- * Mojo Audio Kernel Wrapper
- * Compiles and calls Mojo kernels for GPU-accelerated audio synthesis
- * Falls back to JavaScript if Mojo unavailable
+ * Lesson audio helper.
+ * If the `mojo` command exists it is probed, but this repo does not ship
+ * Mojo kernels. Playback uses the JavaScript synth in this file.
  */
 
 const { spawn } = require('child_process');
@@ -18,15 +18,20 @@ class MojoAudioKernel {
 
     _checkMojoAvailability() {
         try {
-            // Try to find Mojo installation
-            const result = require('child_process').execSync('which mojo || where mojo', {
-                encoding: 'utf-8',
-            });
+            const result = require('child_process').execSync(
+                'command -v mojo',
+                {
+                    encoding: 'utf-8',
+                    stdio: ['ignore', 'pipe', 'ignore'],
+                },
+            );
             this.mojoPath = result.trim();
-            this.isAvailable = true;
+            this.isAvailable = Boolean(this.mojoPath);
             console.log('✓ Mojo compiler found:', this.mojoPath);
         } catch (error) {
-            console.warn('⚠️  Mojo not available. Using fallback audio synthesis.');
+            console.warn(
+                '⚠️  Mojo not available. Using fallback audio synthesis.',
+            );
             this.isAvailable = false;
         }
     }
@@ -45,26 +50,38 @@ class MojoAudioKernel {
 
         try {
             const mojoFile = path.join(__dirname, 'mojoAudio.mojo');
-            const outputBinary = path.join(__dirname, '.cache', 'viotin_synth.out');
+            const outputBinary = path.join(
+                __dirname,
+                '.cache',
+                'viotin_synth.out',
+            );
 
             // Create cache directory
             if (!fs.existsSync(path.join(__dirname, '.cache'))) {
-                fs.mkdirSync(path.join(__dirname, '.cache'), { recursive: true });
+                fs.mkdirSync(path.join(__dirname, '.cache'), {
+                    recursive: true,
+                });
             }
 
             // Compile with Mojo
             await this._executeMojo([
                 mojoFile,
-                '-o', outputBinary,
-                '-D', 'INSTRUMENT=viotin',
-                '-D', 'OPTIMIZE_LEVEL=3',
+                '-o',
+                outputBinary,
+                '-D',
+                'INSTRUMENT=viotin',
+                '-D',
+                'OPTIMIZE_LEVEL=3',
             ]);
 
             this.kernelCache.set('viotin', outputBinary);
             console.log('✓ Viotin kernel compiled:', outputBinary);
             return outputBinary;
         } catch (error) {
-            console.warn('Mojo compilation failed, using fallback:', error.message);
+            console.warn(
+                'Mojo compilation failed, using fallback:',
+                error.message,
+            );
             return this._getFallbackViotinKernel();
         }
     }
@@ -83,24 +100,36 @@ class MojoAudioKernel {
 
         try {
             const mojoFile = path.join(__dirname, 'mojoAudio.mojo');
-            const outputBinary = path.join(__dirname, '.cache', 'guitar_synth.out');
+            const outputBinary = path.join(
+                __dirname,
+                '.cache',
+                'guitar_synth.out',
+            );
 
             if (!fs.existsSync(path.join(__dirname, '.cache'))) {
-                fs.mkdirSync(path.join(__dirname, '.cache'), { recursive: true });
+                fs.mkdirSync(path.join(__dirname, '.cache'), {
+                    recursive: true,
+                });
             }
 
             await this._executeMojo([
                 mojoFile,
-                '-o', outputBinary,
-                '-D', 'INSTRUMENT=guitar',
-                '-D', 'OPTIMIZE_LEVEL=3',
+                '-o',
+                outputBinary,
+                '-D',
+                'INSTRUMENT=guitar',
+                '-D',
+                'OPTIMIZE_LEVEL=3',
             ]);
 
             this.kernelCache.set('guitar', outputBinary);
             console.log('✓ Guitar kernel compiled:', outputBinary);
             return outputBinary;
         } catch (error) {
-            console.warn('Mojo compilation failed, using fallback:', error.message);
+            console.warn(
+                'Mojo compilation failed, using fallback:',
+                error.message,
+            );
             return this._getFallbackGuitarKernel();
         }
     }
@@ -112,10 +141,14 @@ class MojoAudioKernel {
         return new Promise((resolve, reject) => {
             const args = [
                 kernelPath,
-                '--midi-notes', JSON.stringify(midiNotes),
-                '--durations', JSON.stringify(durations),
-                '--sample-rate', options.sample_rate || 44100,
-                '--tempo', options.tempo_bpm || 120,
+                '--midi-notes',
+                JSON.stringify(midiNotes),
+                '--durations',
+                JSON.stringify(durations),
+                '--sample-rate',
+                options.sample_rate || 44100,
+                '--tempo',
+                options.tempo_bpm || 120,
             ];
 
             if (options.play_style) {
@@ -182,13 +215,34 @@ class MojoAudioKernel {
     }
 
     /**
+     * Render notes with a compiled kernel function, or the JavaScript synth.
+     * A Mojo binary path is not used: this project does not ship Mojo audio kernels.
+     */
+    async synthesize(instrument, midiNotes, durations, options = {}) {
+        const compiled =
+            instrument === 'guitar'
+                ? await this.compileGuitarKernel()
+                : await this.compileViotinKernel();
+        if (typeof compiled === 'function') {
+            return compiled(midiNotes, durations, options);
+        }
+        console.warn('JavaScript synth is rendering lesson audio.');
+        const fallback =
+            instrument === 'guitar'
+                ? this._getFallbackGuitarKernel()
+                : this._getFallbackViotinKernel();
+        return fallback(midiNotes, durations, options);
+    }
+
+    /**
      * Fallback: JavaScript viotin synthesis when Mojo unavailable
      */
     _getFallbackViotinKernel() {
         console.log('Using fallback viotin synthesis (JavaScript)');
         return async (midiNotes, durations, options = {}) => {
             const sampleRate = options.sample_rate || 44100;
-            const totalSamples = durations.reduce((a, b) => a + b, 0) * (sampleRate / 1000);
+            const totalSamples =
+                durations.reduce((a, b) => a + b, 0) * (sampleRate / 1000);
 
             let samples = new Float32Array(totalSamples);
             let sampleIndex = 0;
@@ -207,11 +261,13 @@ class MojoAudioKernel {
                     for (let h = 0; h < 8; h++) {
                         const harmonic = h + 1;
                         const amplitude = 1.0 / harmonic;
-                        sample += amplitude * Math.sin(2 * Math.PI * freq * harmonic * t);
+                        sample +=
+                            amplitude *
+                            Math.sin(2 * Math.PI * freq * harmonic * t);
                     }
 
                     // Normalize and fade
-                    sample *= (0.15 / 8);
+                    sample *= 0.15 / 8;
                     const fadeOut = Math.max(0, 1 - s / (0.1 * sampleRate));
                     samples[sampleIndex++] = sample * fadeOut;
                 }
@@ -228,7 +284,8 @@ class MojoAudioKernel {
         console.log('Using fallback guitar synthesis (JavaScript)');
         return async (midiNotes, durations, options = {}) => {
             const sampleRate = options.sample_rate || 44100;
-            const totalSamples = durations.reduce((a, b) => a + b, 0) * (sampleRate / 1000);
+            const totalSamples =
+                durations.reduce((a, b) => a + b, 0) * (sampleRate / 1000);
             const isDistorted = options.play_style === 'distortion';
 
             let samples = new Float32Array(totalSamples);
@@ -247,11 +304,13 @@ class MojoAudioKernel {
                     let sample = amplitude * Math.sin(2 * Math.PI * freq * t);
 
                     // Add brightness
-                    sample += 0.3 * amplitude * Math.sin(4 * Math.PI * freq * t);
+                    sample +=
+                        0.3 * amplitude * Math.sin(4 * Math.PI * freq * t);
 
                     // Soft clipping for distortion
                     if (isDistorted) {
-                        sample = sample > 1.5 ? 1.0 : sample < -1.5 ? -1.0 : sample;
+                        sample =
+                            sample > 1.5 ? 1.0 : sample < -1.5 ? -1.0 : sample;
                     }
 
                     samples[sampleIndex++] = sample;
@@ -287,12 +346,12 @@ class MojoAudioKernel {
         // fmt sub-chunk
         writeString(12, 'fmt ');
         view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true);        // PCM
-        view.setUint16(22, 1, true);        // Mono
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, 1, true); // Mono
         view.setUint32(24, sampleRate, true);
         view.setUint32(28, sampleRate * 2, true);
-        view.setUint16(32, 2, true);        // Block align
-        view.setUint16(34, 16, true);       // Bits per sample
+        view.setUint16(32, 2, true); // Block align
+        view.setUint16(34, 16, true); // Bits per sample
 
         // data sub-chunk
         writeString(36, 'data');
@@ -311,4 +370,3 @@ class MojoAudioKernel {
 }
 
 module.exports = { MojoAudioKernel };
-
