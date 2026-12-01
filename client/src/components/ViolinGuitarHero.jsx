@@ -2,12 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { playViolinNote, resumeAudio, setMasterVolume, stopAllNotes } from '../audio/SoundEngine';
 import ViolinFingerboard from './ViolinFingerboard';
 import MusicScoreDisplay from './MusicScoreDisplay';
-<<<<<<< Updated upstream
 import ChordChart from './ChordChart';
 import AskWizHank from './AskWizHank';
-=======
 import SongTutorialGuide from './SongTutorialGuide';
->>>>>>> Stashed changes
 
 const CANVAS_W = 1680;
 const CANVAS_H = 620;
