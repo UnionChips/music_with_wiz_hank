@@ -2,7 +2,16 @@ const { takeFiveSong } = require('./takeFive');
 
 const Q = 833;
 
-const makeNote = (id, string, pitch, finger, beat, durationBeats = 1, lyric = '') => ({
+const makeNote = (
+    id,
+    string,
+    pitch,
+    finger,
+    beat,
+    durationBeats = 1,
+    lyric = '',
+    isGraceNote = false,
+) => ({
     id,
     string,
     pitch,
@@ -10,7 +19,164 @@ const makeNote = (id, string, pitch, finger, beat, durationBeats = 1, lyric = ''
     startTime: Math.round(1200 + beat * Q),
     duration: Math.round(durationBeats * Q),
     lyric,
+    ...(isGraceNote ? { isGraceNote: true } : {}),
 });
+
+const GNOSSIENNE_NO_3_FINGERING = {
+    A5: ['0', 3],
+    D5: ['1', 3],
+    'D#5': ['1', 3.5],
+    Ab4: ['2', 3.5],
+    'A#4': ['1', 0.5],
+    E5: ['0', 0],
+    F5: ['0', 0.5],
+    'F#5': ['0', 1],
+    C5: ['1', 2],
+    'C#5': ['1', 2.5],
+    B4: ['1', 1],
+    A4: ['1', 0],
+    'G#4': ['2', 3.5],
+    G4: ['2', 3],
+    'F#4': ['2', 2.5],
+    E4: ['2', 1],
+};
+
+const GNOSSIENNE_NO_3_OPENING = [
+    ['A5', 0.5], ['A5', 0.5], ['D#5', 0.5], ['D#5', 0.5], ['F#5', 0.5], ['F#5', 1.5],
+    [null, 1], ['E5', 0.5], ['E5', 0.5], ['D#5', 0.5], ['D#5', 0.5], ['C5', 0.5], ['C5', 0.5],
+    ['B4', 0.5], ['B4', 1.5], [null, 2],
+];
+
+const GNOSSIENNE_NO_3_D_PHRASE = [
+    ['E4', 0.5], ['F#4', 0.5], ['G4', 0.5], ['A#4', 0.5], ['B4', 0.5], ['C#5', 0.5], ['E5', 0.5], ['C#5', 0.5],
+    ['B4', 0.5], ['A#4', 0.5], ['G4', 0.5], ['F#4', 0.5], ['E4', 0.5], ['F#4', 0.5], ['G4', 0.5], ['A#4', 0.5],
+    ['B4', 0.5], ['C#5', 0.5], ['E5', 0.5], ['C#5', 0.5], ['B4', 0.5], ['A#4', 0.5], ['G4', 0.5], ['F#4', 0.5],
+    ['E4', 0.5], ['F#4', 0.5], ['G4', 0.5], ['A#4', 0.5], ['B4', 0.5], ['C#5', 0.5], ['E5', 0.5], ['C#5', 0.5],
+    ['D5', 0.5], ['D5', 1.5], [null, 2],
+];
+
+const GNOSSIENNE_NO_3_PARTS = [
+    {
+        id: 'part-a-opening',
+        title: 'Part A (measures 1-9)',
+        events: [
+            ...GNOSSIENNE_NO_3_OPENING,
+            [null, 4],
+            ...GNOSSIENNE_NO_3_OPENING,
+            ['B4', 0.25, true], ['D5', 1], ['B4', 0.5], ['B4', 0.5], ['C5', 0.5], ['C5', 1.5],
+            ['B4', 0.5], ['B4', 1.5], [null, 2],
+        ],
+    },
+    {
+        id: 'part-b',
+        title: 'Part B (measures 10-15)',
+        events: [
+            ['B4', 0.25, true], ['D5', 5], ['B4', 0.5], ['B4', 0.5], ['D5', 0.5], ['D5', 0.5], ['B4', 0.5], ['B4', 0.5],
+            ['G#4', 0.5], ['A4', 0.5], ['B4', 0.5], ['D5', 0.5], ['B4', 0.5], ['A4', 0.5], ['G#4', 0.5], ['A4', 0.5],
+            ['B4', 0.5], ['D5', 0.5], ['B4', 0.5], ['A4', 0.5], ['G#4', 0.5], ['A4', 0.5], ['B4', 0.5], ['D5', 0.5],
+            ['F5', 0.5], ['F5', 0.5], ['A4', 0.5], ['A4', 1.5], [null, 1],
+            [null, 4],
+        ],
+    },
+    {
+        id: 'part-c',
+        title: 'Part C (measures 16-23)',
+        events: [
+            ['E5', 0.5], ['E5', 0.5], ['A#4', 0.5], ['A#4', 0.5], ['C#5', 0.5], ['C#5', 1.5],
+            [null, 1], ['B4', 0.5], ['B4', 0.5], ['A#4', 0.5], ['A#4', 0.5], ['G4', 0.5], ['G4', 0.5],
+            ['F#4', 0.5], ['F#4', 1.5], [null, 2], [null, 4],
+            ['E5', 0.5], ['E5', 0.5], ['A#4', 0.5], ['A#4', 0.5], ['C#5', 0.5], ['C#5', 1.5],
+            [null, 1], ['B4', 0.5], ['B4', 0.5], ['A#4', 0.5], ['A#4', 0.5], ['G4', 0.5], ['G4', 0.5],
+            ['F#4', 0.5], ['F#4', 1.5], [null, 2],
+            ['F#4', 0.25, true], ['A4', 4],
+        ],
+    },
+    {
+        id: 'part-d',
+        title: 'Part D (measures 24-34)',
+        events: [
+            ...GNOSSIENNE_NO_3_D_PHRASE,
+            [null, 4],
+            ...GNOSSIENNE_NO_3_D_PHRASE.slice(0, 32),
+            ['D5', 0.5], ['D5', 1.5], [null, 2],
+        ],
+    },
+    {
+        id: 'part-e',
+        title: 'Part E (measures 35-38)',
+        events: [
+            ['F#4', 0.25, true], ['A4', 6], [null, 2],
+            ['C5', 0.25, true], ['Ab4', 6], [null, 2],
+        ],
+    },
+    {
+        id: 'part-f',
+        title: 'Part F (measures 39-45)',
+        events: [
+            ['Ab4', 0.5], ['B4', 0.5], ['C5', 0.5], ['D#5', 0.5], ['D5', 0.5], ['C5', 0.5], ['B4', 0.5], ['Ab4', 0.5],
+            ['C5', 0.5], ['C5', 1.5], [null, 2],
+            ['B4', 0.25, true], ['D5', 6], [null, 2],
+            ['Ab4', 0.5], ['B4', 0.5], ['C5', 0.5], ['D#5', 0.5], ['D5', 0.5], ['C5', 0.5], ['B4', 0.5], ['Ab4', 0.5],
+            ['C5', 0.5], ['C5', 1.5], [null, 2],
+            ['D5', 4],
+        ],
+    },
+    {
+        id: 'part-a-reprise',
+        title: 'Part A reprise (measures 46-54)',
+        events: [
+            ...GNOSSIENNE_NO_3_OPENING.slice(0, 6),
+            [null, 1], ['E5', 0.5], ['E5', 0.5], ['D#5', 0.5], ['D#5', 0.5], ['C5', 0.5], ['C5', 0.5],
+            ['B4', 0.5], ['B4', 1.5], [null, 2], [null, 4],
+            ...GNOSSIENNE_NO_3_OPENING.slice(0, 6),
+            [null, 1], ['E5', 0.5], ['E5', 0.5], ['D#5', 0.5], ['D#5', 0.5], ['C5', 0.5], ['C5', 0.5],
+            ['B4', 0.5], ['B4', 1.5], [null, 1], ['B4', 0.5], ['B4', 0.5],
+            ['E5', 0.5], ['E5', 1.5], [null, 2], [null, 4],
+        ],
+    },
+];
+
+const buildTimedMelody = (parts) => {
+    const notes = [];
+    const sections = [];
+    let id = 1;
+    let beat = 0;
+
+    for (const part of parts) {
+        const section = {
+            id: part.id,
+            title: part.title,
+            startNote: id,
+            startTime: Math.round(1200 + beat * Q),
+        };
+        for (const [pitch, durationBeats, isGraceNote = false] of part.events) {
+            if (pitch) {
+                const fingering = GNOSSIENNE_NO_3_FINGERING[pitch];
+                if (!fingering) throw new Error(`Missing violin fingering for ${pitch}`);
+                // Grace notes lead the beat without advancing the written rhythm.
+                const noteBeat = isGraceNote ? beat - durationBeats : beat;
+                const note = makeNote(
+                    id++,
+                    fingering[0],
+                    pitch,
+                    fingering[1],
+                    noteBeat,
+                    durationBeats,
+                    '',
+                    isGraceNote,
+                );
+                notes.push(note);
+                if (isGraceNote) continue;
+            }
+            beat += durationBeats;
+        }
+        sections.push(section);
+    }
+
+    return { notes, sections };
+};
+
+const GNOSSIENNE_NO_3 = buildTimedMelody(GNOSSIENNE_NO_3_PARTS);
 
 const buildMelody = (pattern, repeats = 1) => {
     const notes = [];
@@ -26,6 +192,113 @@ const buildMelody = (pattern, repeats = 1) => {
     return notes;
 };
 
+const PASSACAGLIA_PITCH_MAP = {
+    G: { G: 'G3', A: 'A3', Bb: 'Bb3', C: 'C4' },
+    D: { D: 'D4', Eb: 'Eb4', E: 'E4', F: 'F4', G: 'G4', A: 'A4' },
+    A: { A: 'A4', Bb: 'Bb4', B: 'B4', C: 'C5', D: 'D5', E: 'E5' },
+    E: { E: 'E5', F: 'F5', G: 'G5', A: 'A5' },
+};
+
+const PASSACAGLIA_THEME = [
+    ['G', 'G', 0], ['D', 'F', 1.5], ['D', 'Eb', 0.5], ['D', 'D', 0],
+    ['G', 'C', 3], ['G', 'Bb', 1.5], ['G', 'A', 1], ['D', 'D', 0],
+];
+
+const PASSACAGLIA_VARIATION_I = [
+    ['G', 'G', 0], ['G', 'A', 1], ['D', 'F', 1.5], ['D', 'G', 3],
+    ['D', 'Eb', 0.5], ['D', 'F', 1.5], ['D', 'D', 0], ['D', 'E', 1],
+    ['G', 'C', 3], ['D', 'D', 0], ['G', 'Bb', 1.5], ['G', 'C', 3],
+    ['G', 'A', 1], ['G', 'Bb', 1.5], ['D', 'D', 0], ['D', 'E', 1],
+];
+
+const PASSACAGLIA_VARIATION_II = [
+    ['A', 'A', 0, 0.5], ['A', 'B', 1, 0.5], ['A', 'C', 2, 0.5],
+    ['A', 'D', 3, 0.5], ['A', 'E', 4, 1],
+    ['E', 'E', 0, 0.5], ['E', 'F', 0.5, 0.5], ['E', 'G', 2, 0.5],
+    ['E', 'A', 3, 0.5], ['E', 'G', 2, 0.5], ['E', 'F', 0.5, 0.5],
+    ['E', 'E', 0, 1],
+    ['A', 'E', 4, 0.5], ['A', 'D', 3, 0.5], ['A', 'C', 2, 0.5],
+    ['A', 'B', 1, 0.5], ['A', 'A', 0, 1],
+    ['D', 'A', 4, 0.5], ['D', 'G', 3, 0.5], ['D', 'F', 1.5, 0.5],
+    ['D', 'E', 1, 0.5], ['D', 'D', 0, 1],
+];
+
+const PASSACAGLIA_VARIATION_III = [
+    ['G', 'G', 0], ['D', 'D', 0], ['A', 'Bb', 0.5], ['D', 'D', 0],
+    ['G', 'G', 0], ['D', 'D', 0], ['A', 'A', 0], ['D', 'D', 0],
+    ['G', 'Bb', 1.5], ['D', 'D', 0], ['A', 'C', 2], ['D', 'D', 0],
+    ['G', 'A', 1], ['D', 'D', 0], ['A', 'A', 0], ['E', 'E', 0],
+];
+
+const PASSACAGLIA_VARIATION_IV = [
+    ['A', 'D', 3, 2], ['A', 'C', 2, 2], ['A', 'Bb', 0.5, 2],
+    ['A', 'A', 0, 2], ['D', 'G', 3, 2], ['D', 'F', 1.5, 2],
+    ['D', 'Eb', 0.5, 2], ['D', 'D', 0, 2],
+];
+
+const PASSACAGLIA_VARIATION_V_ASCENDING = [
+    ['G', 'G', 0], ['G', 'A', 1], ['G', 'Bb', 1.5], ['G', 'C', 3],
+    ['D', 'D', 0], ['D', 'E', 1], ['D', 'F', 1.5], ['D', 'G', 3],
+    ['A', 'A', 0], ['A', 'Bb', 0.5], ['A', 'C', 2], ['A', 'D', 3],
+    ['A', 'E', 4], ['E', 'E', 0], ['E', 'F', 0.5], ['E', 'G', 2],
+];
+
+const buildPassacaglia = () => {
+    const notes = [];
+    const sections = [];
+    let id = 1;
+    let beat = 0;
+
+    const appendPhrase = (sectionId, title, events) => {
+        sections.push({
+            id: sectionId,
+            title,
+            startNote: id,
+            startTime: Math.round(1200 + beat * Q),
+        });
+        for (const [sourceString, noteName, finger, durationBeats = 1] of events) {
+            const pitch = PASSACAGLIA_PITCH_MAP[sourceString]?.[noteName];
+            if (!pitch) {
+                throw new Error(`Missing Passacaglia pitch mapping for ${sourceString} ${noteName}`);
+            }
+            const string = { G: '3', D: '2', A: '1', E: '0' }[sourceString];
+            notes.push(makeNote(id++, string, pitch, finger, beat, durationBeats));
+            beat += durationBeats;
+        }
+    };
+
+    appendPhrase('theme', 'Theme', PASSACAGLIA_THEME);
+    appendPhrase('theme-repeat', 'Theme', PASSACAGLIA_THEME);
+    appendPhrase(
+        'variation-1',
+        'Variation I',
+        PASSACAGLIA_VARIATION_I.map((event) => [...event, 0.5]),
+    );
+    appendPhrase(
+        'variation-1-repeat',
+        'Variation I',
+        PASSACAGLIA_VARIATION_I.map((event) => [...event, 0.5]),
+    );
+    appendPhrase('variation-2', 'Variation II', PASSACAGLIA_VARIATION_II);
+    appendPhrase('variation-3', 'Variation III', [
+        ...PASSACAGLIA_VARIATION_III,
+        ...PASSACAGLIA_VARIATION_III,
+    ].map((event) => [...event, 0.5]));
+    appendPhrase('variation-4', 'Variation IV', PASSACAGLIA_VARIATION_IV);
+    appendPhrase('variation-5', 'Variation V', [
+        ...PASSACAGLIA_VARIATION_V_ASCENDING,
+        ...PASSACAGLIA_VARIATION_V_ASCENDING.toReversed(),
+    ].map((event) => [...event, 0.5]));
+    appendPhrase('theme-reprise', 'Theme reprise', PASSACAGLIA_THEME);
+    appendPhrase('finale', 'Finale', [
+        ['G', 'G', 0], ['D', 'D', 0], ['A', 'A', 0], ['G', 'G', 0, 2],
+    ]);
+
+    return { notes, sections };
+};
+
+const PASSACAGLIA = buildPassacaglia();
+
 // Full score transcription from the supplied image. The final 3/4 cadence is
 // included as its own section so the song does not stop after the first chorus.
 const TAKE_ME_OUT_PATTERNS = [
@@ -40,9 +313,9 @@ const TAKE_ME_OUT_PATTERNS = [
         ['2', 'G4', 3, 2, ''],
     ],
     [
-        ['3', 'A3', 1, 1, 'Buy'], ['3', 'G#3', 1, 1, 'me'], ['3', 'A3', 1, 1, 'some'],
-        ['2', 'E4', 1, 1, 'pea-nuts'], ['2', 'F4', 2, 1, 'and'], ['2', 'G4', 3, 1, 'Crack'],
-        ['1', 'A4', 0, 1, 'er'], ['2', 'F4', 2, 1, 'Jack'], ['2', 'D4', 0, 2, ''],
+        ['3', 'A3', 1, 1, 'Buy'], ['3', 'G#3', 0.5, 1, 'me'], ['3', 'A3', 1, 1, 'some'],
+        ['2', 'E4', 1, 1, 'pea-nuts'], ['2', 'F4', 1.5, 1, 'and'], ['2', 'G4', 3, 1, 'Crack'],
+        ['1', 'A4', 0, 1, 'er'], ['2', 'F4', 1.5, 1, 'Jack'], ['2', 'D4', 0, 2, ''],
     ],
     [
         ['1', 'A4', 0, 2, 'I'], ['1', 'A4', 0, 1, "don't"], ['1', 'A4', 0, 1, 'care'],
@@ -57,12 +330,12 @@ const TAKE_ME_OUT_PATTERNS = [
     ],
     [
         ['3', 'C4', 3, 1, 'they'], ['3', 'C4', 3, 1, "don't"], ['2', 'D4', 0, 1, 'win'],
-        ['2', 'E4', 1, 1, "it's"], ['2', 'F4', 2, 1, 'a'], ['2', 'F4', 2, 2, 'shame'],
-        ['2', 'F4', 2, 1, 'For'], ['2', 'E4', 1, 1, "it's"],
+        ['2', 'E4', 1, 1, "it's"], ['2', 'F4', 1.5, 1, 'a'], ['2', 'F4', 1.5, 2, 'shame'],
+        ['2', 'F4', 1.5, 1, 'For'], ['2', 'E4', 1, 1, "it's"],
     ],
     [
         ['2', 'D4', 0, 1, 'one'], ['2', 'D4', 0, 1, 'two'], ['3', 'C4', 3, 1, 'three'],
-        ['2', 'E4', 1, 1, 'strikes'], ['2', 'F4', 2, 1, "you're"], ['2', 'G4', 3, 1, 'out'],
+        ['2', 'E4', 1, 1, 'strikes'], ['2', 'F4', 1.5, 1, "you're"], ['2', 'G4', 3, 1, 'out'],
         ['2', 'E4', 1, 1, 'in'], ['2', 'D4', 0, 1, 'the'],
     ],
     [
@@ -87,21 +360,30 @@ const buildSections = (patterns) => {
     return { notes, starts };
 };
 
-const TAKE_ME_OUT_NOTES = [
-    // MIDI notes 62 (D4) and 60 (C4) begin together at tick zero.
-    { id: 1, string: '2', pitch: 'D4', finger: 0, startTime: 0, duration: 102.5 },
-    { id: 2, string: '3', pitch: 'C4', finger: 3, startTime: 0, duration: 697.5 },
-];
-const TAKE_ME_OUT_SECTIONS = [
-    { id: 'midi-notes', title: 'MIDI Notes', startNote: 1 },
-];
+const TAKE_ME_OUT = buildSections(TAKE_ME_OUT_PATTERNS);
+const TAKE_ME_OUT_NOTES = TAKE_ME_OUT.notes;
+const TAKE_ME_OUT_SECTIONS = TAKE_ME_OUT.starts.map((startNote, index) => ({
+    id: `chorus-line-${index + 1}`,
+    title: [
+        'Take me out to the ball game',
+        'Take me out with the crowd',
+        'Buy me some peanuts and Cracker Jack',
+        "I don't care if I never get back",
+        'Let me root, root, root for the home team',
+        "If they don't win it's a shame",
+        "For it's one, two, three strikes, you're out",
+        'At the old ball game',
+    ][index],
+    startNote,
+    startTime: TAKE_ME_OUT_NOTES[startNote - 1].startTime,
+}));
 
 // Treble-clef melody transcribed from the user-provided My Girl score image.
 // Rests preserve the printed spacing; bass-clef notes, chords, and lyrics are omitted.
 const MY_GIRL_PITCH_MAP = {
     C4: ['3', 3], D4: ['2', 0], E4: ['2', 1], F4: ['2', 2], G4: ['2', 3],
     A4: ['1', 0], B4: ['1', 1], C5: ['1', 2], D5: ['1', 3],
-    E5: ['0', 0], F5: ['0', 1], G5: ['0', 2], A5: ['0', 3],
+    E5: ['0', 0], F5: ['0', 0.5], G5: ['0', 2], A5: ['0', 3],
 };
 
 const MY_GIRL_SYSTEMS = [
@@ -307,12 +589,60 @@ const SONGS = [
     {
         id: 'passacaglia', instrument: 'viotin', title: 'Passacaglia (Handel) — Full Song', shortTitle: 'Passacaglia', composer: 'G. F. Handel', key: 'G minor', defaultTempo: 72,
         description: 'First-position tutorial with theme, variations, and reprise.', timeSignature: '3/4', techniques: ['first position', 'string crossing', 'arpeggios', 'scale runs'],
-        sections: [{ id: 'theme', title: 'Theme', startNote: 1 }, { id: 'variation-1', title: 'Variation I', startNote: 9 }, { id: 'variation-2', title: 'Variation II', startNote: 17 }, { id: 'reprise', title: 'Theme reprise', startNote: 25 }],
-        notes: buildMelody([['3', 'G3', 0, 1], ['2', 'F4', 2, 1], ['2', 'Eb4', 1, 1], ['2', 'D4', 0, 1], ['3', 'C4', 3, 1], ['3', 'Bb3', 2, 1], ['3', 'A3', 1, 1], ['2', 'D4', 0, 1]], 4),
+        sections: PASSACAGLIA.sections,
+        notes: PASSACAGLIA.notes,
     },
     {
-        id: 'take-me-out', instrument: 'viotin', title: 'Take Me Out to the Ball Game', shortTitle: 'Take Me Out', composer: 'Jack Norworth / Albert Von Tilzer', key: 'C major', defaultTempo: 100,
-        description: 'Two simultaneous notes transcribed from the supplied MIDI file.', timeSignature: '4/4', techniques: ['first position'], sections: TAKE_ME_OUT_SECTIONS, notes: TAKE_ME_OUT_NOTES,
+        id: 'gnossienne-no-3-opening', instrument: 'viotin', title: 'Gnossienne No. 3 — Full Piece', shortTitle: 'Gnossienne No. 3', composer: 'Erik Satie', key: 'A minor', defaultTempo: 72,
+        description: 'Complete 54-measure melody-only violin arrangement with six short grace-note pickups; piano accompaniment is omitted.',
+        timeSignature: '4/4', techniques: ['legato bowing', 'repeated notes', 'high third finger', 'long bow control'],
+        sections: GNOSSIENNE_NO_3.sections,
+        notes: GNOSSIENNE_NO_3.notes,
+        tutorial: {
+            sectionTitle: 'Full piece: Parts A-F and reprise',
+            level: 'Beginner-friendly melody arrangement',
+            steps: [
+                'Keep the bow soft and connected; play the six short grace-note pickups just before their main notes, and keep every written rest silent.',
+                'The opening melody uses A5 and F#5 on the E string, D#5, C5, and B4 on the A string, then moves through the lower strings as the piece develops.',
+                'Practice each labeled part on its own before connecting the full A-B-C-D-E-F-A form. The piano accompaniment and grace-note ornaments are omitted from this melody-only arrangement.',
+            ],
+            attribution: 'Erik Satie, Gnossienne No. 3; melody transcribed from the score typeset by Frédéric Duperray for the Mutopia Project from the 1913 Rouart, Lerolle & Cie. edition.',
+            sourceUrl: 'https://www.mutopiaproject.org/ftp/SatieE/Gnossienne/no_3/no_3.ly',
+            sourcePageUrl: 'https://www.mutopiaproject.org/cgibin/make-table.cgi?searchingfor=gnossienne+3&Instrument=&Style=&collection=',
+            license: 'CC BY-SA 4.0',
+            licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+            changes: 'Complete melody adapted for solo violin, including six short grace-note pickups; piano accompaniment is omitted. Fingering and lesson guidance are added. This adaptation is shared under CC BY-SA 4.0.',
+        },
+    },
+    {
+        id: 'happy-birthday', instrument: 'viotin', title: 'Happy Birthday to You', shortTitle: 'Happy Birthday', composer: 'Traditional', key: 'C major', defaultTempo: 100,
+        description: 'The public-domain melody in a beginner-friendly first-position arrangement.', timeSignature: '3/4', techniques: ['first position', 'string crossing', 'steady rhythm'],
+        sections: [{ id: 'melody', title: 'Melody', startNote: 1 }],
+        notes: buildMelody([
+            ['2', 'G4', 3, 1, 'Happy'], ['2', 'G4', 3, 1, 'birth-'], ['1', 'A4', 0, 1, 'day'], ['2', 'G4', 3, 1, 'to'], ['1', 'C5', 2, 1, 'you'], ['1', 'B4', 1, 2],
+            ['2', 'G4', 3, 1, 'Happy'], ['2', 'G4', 3, 1, 'birth-'], ['1', 'A4', 0, 1, 'day'], ['2', 'G4', 3, 1, 'to'], ['1', 'D5', 3, 1, 'you'], ['1', 'C5', 2, 2],
+            ['2', 'G4', 3, 1, 'Happy'], ['2', 'G4', 3, 1, 'birth-'], ['2', 'G4', 3, 1, 'day'], ['2', 'E4', 1, 1, 'dear'], ['3', 'C4', 3, 1, 'name'], ['3', 'B3', 2, 1], ['3', 'A3', 1, 2],
+            ['2', 'F4', 2, 1, 'Happy'], ['2', 'F4', 2, 1, 'birth-'], ['2', 'E4', 1, 1, 'day'], ['3', 'C4', 3, 1, 'to'], ['2', 'D4', 0, 1, 'you'], ['3', 'C4', 3, 2],
+        ]),
+    },
+    {
+        id: 'star-spangled-banner', instrument: 'viotin', title: 'The Star-Spangled Banner', shortTitle: 'National Anthem', composer: 'Francis Scott Key / John Stafford Smith', key: 'C major', defaultTempo: 96,
+        description: 'Opening verse melody of the U.S. national anthem in a beginner-friendly first-position arrangement.', timeSignature: '3/4', techniques: ['first position', 'string crossing', 'steady rhythm'],
+        sections: [{ id: 'verse', title: 'Opening verse', startNote: 1 }],
+        notes: buildMelody([
+            ['2', 'G4', 3, 1], ['1', 'C5', 2, 1], ['0', 'E5', 0, 1], ['1', 'C5', 2, 1], ['0', 'E5', 0, 1], ['0', 'F5', 0.5, 1], ['0', 'G5', 2, 2],
+            ['0', 'A5', 3, 1], ['0', 'G5', 2, 1], ['0', 'F5', 0.5, 1], ['0', 'E5', 0, 1], ['1', 'D5', 3, 1], ['0', 'E5', 0, 1], ['0', 'F5', 0.5, 2],
+            ['0', 'G5', 2, 1], ['0', 'G5', 2, 1], ['0', 'G5', 2, 1], ['0', 'A5', 3, 1], ['1', 'Bb4', 0.5, 1], ['1', 'C5', 2, 2], ['1', 'C5', 2, 1],
+            ['1', 'C5', 2, 1], ['1', 'Bb4', 0.5, 1], ['1', 'A4', 0, 1], ['2', 'G4', 3, 1], ['2', 'F4', 2, 1], ['2', 'E4', 1, 1], ['2', 'D4', 0, 2],
+            ['0', 'E5', 0, 1], ['0', 'F5', 0.5, 1], ['0', 'G5', 2, 1], ['0', 'G5', 2, 1], ['0', 'A5', 3, 1], ['1', 'Bb4', 0.5, 1], ['1', 'C5', 2, 2],
+            ['1', 'C5', 2, 1], ['1', 'C5', 2, 1], ['1', 'B4', 1, 1], ['0', 'G5', 2, 1], ['0', 'A5', 3, 1], ['1', 'Bb4', 0.5, 1], ['1', 'C5', 2, 2],
+            ['1', 'C5', 2, 1], ['1', 'Bb4', 0.5, 1], ['1', 'A4', 0, 1], ['2', 'G4', 3, 1], ['2', 'F4', 2, 1], ['2', 'E4', 1, 1], ['2', 'D4', 0, 2],
+            ['0', 'E5', 0, 1], ['0', 'F5', 0.5, 1], ['0', 'G5', 2, 1], ['0', 'G5', 2, 1], ['0', 'A5', 3, 1], ['1', 'Bb4', 0.5, 1], ['1', 'C5', 2, 2],
+        ]),
+    },
+    {
+        id: 'take-me-out', instrument: 'viotin', title: 'Take Me Out to the Ball Game', shortTitle: 'Baseball Song', composer: 'Jack Norworth / Albert Von Tilzer', key: 'C major', defaultTempo: 100,
+        description: 'Complete 63-note chorus and ending in a beginner-friendly first-position arrangement.', timeSignature: '3/4', techniques: ['first position', 'string crossing', 'steady rhythm'], sections: TAKE_ME_OUT_SECTIONS, notes: TAKE_ME_OUT_NOTES,
     },
     {
         id: 'my-girl', instrument: 'viotin', title: 'My Girl', shortTitle: 'My Girl', composer: 'William “Smokey” Robinson / Ronald White', key: 'G major', defaultTempo: 96,
@@ -340,6 +670,14 @@ const SONGS = [
 
 function listSongs(instrument) { return SONGS.filter((song) => !instrument || song.instrument === instrument).map(({ notes, ...song }) => ({ ...song, noteCount: notes.length })); }
 function getSong(id) { return SONGS.find((song) => song.id === id); }
-function findSong(query, instrument) { const normalized = query.toLowerCase().trim(); return SONGS.find((song) => (!instrument || song.instrument === instrument) && (song.id === normalized || song.title.toLowerCase().includes(normalized) || song.shortTitle.toLowerCase().includes(normalized))); }
+function findSong(query, instrument) {
+    const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const normalized = normalize(query);
+    return SONGS.find((song) => {
+        if (instrument && song.instrument !== instrument) return false;
+        const names = [song.id, song.title, song.shortTitle].map(normalize);
+        return names.some((name) => name.includes(normalized) || normalized.includes(name));
+    });
+}
 
 module.exports = { listSongs, getSong, findSong };

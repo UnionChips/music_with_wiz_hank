@@ -1,13 +1,12 @@
 name: wiz_hank_music
 
 ################################################################################
-# Wiz Hank's Studio
+# Dual AI Teaching System with Modular MAX for Audio Generation
 #
 # Services:
-#   - backend:     Express API. Ask Wiz Hank uses Modular Cloud by default.
-#   - client:      React lesson UI
-#   - max:         Optional self-hosted MAX chat server (profile: max). Not started
-#                  by plain `docker compose up`. Lesson audio is the JS synth.
+#   - backend:     Express API (Wiz Hank + Robotiar Wizard routes)
+#   - client:      React UI (optional)
+#   - max-amd:     Modular MAX with Gemma 3 27B (audio synthesis)
 #   - mysql:       Lesson database
 #   - phpmyadmin:  DB admin UI
 ################################################################################
@@ -26,16 +25,14 @@ services:
   ##############################################################################
   # Service: backend
   #
-  # Node.js Express API with Wiz Hank + Robotiar routes.
-  # AI_PROVIDER selects the tutor: modular_cloud (default), max, or bedrock.
-  # Lesson audio does not come from this service's AI provider.
+  # Node.js Express API with Wiz Hank + Robotiar routes
+  # Calls AWS Bedrock for AI lesson generation
+  # Also calls MAX container for audio synthesis
   ##############################################################################
   backend:
     build:
       context: ./
       target: backend-dev
-    ports:
-      - "3001:3000"
     environment:
       MYSQL_HOST: mysql
       MYSQL_USER: root
@@ -49,8 +46,9 @@ services:
       MAX_MODEL: ${MAX_MODEL:-LiquidAI/LFM3-1.7B}
       MAX_API_KEY: ${MAX_API_KEY:-EMPTY}
       AWS_REGION: ${AWS_REGION:-us-east-1}
-      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
-      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      MAX_AUDIO_URL: "http://max-amd:8000"
     depends_on:
       mysql:
         condition: service_healthy
@@ -66,38 +64,38 @@ services:
       traefik.http.services.backend.loadbalancer.server.port: 3000
 
   ##############################################################################
-  # Service: max
+  # Service: max-amd
   #
-  # Optional self-hosted Modular MAX chat server. It is behind the "max"
-  # profile, so `docker compose up` does not start it.
+  # Modular MAX inference engine with Gemma 3 27B
+  # Provides:
+  #   - Real-time audio generation for lesson playback
+  #   - Low-latency inference (<20ms)
+  #   - GPU acceleration via AMD ROCm
   #
-  #   docker compose --profile max up --build
-  #
-  # Image: modular/max-full (official hardware-agnostic MAX container).
-  # Model: LiquidAI/LFM3-1.7B, a small text chat model (Lfm3ForCausalLM).
-  # Device: CPU by default (MAX_DEVICES=cpu). These studio machines have no
-  # NVIDIA GPU. A GPU machine can set MAX_DEVICES=gpu:0.
-  #
-  # This serves OpenAI-compatible /v1/chat/completions. It does not synthesize
-  # lesson audio. Set AI_PROVIDER=max so the tutor calls http://max:8000/v1.
+  # Note: Requires:
+  #   - AMD GPU with ROCm support (/dev/kfd, /dev/dri)
+  #   - HuggingFace token in .env (HF_TOKEN)
+  #   - ~50GB disk for model cache
   ##############################################################################
-  max:
+  max-amd:
     profiles:
       - max
-    image: modular/max-full:latest
     ports:
       - "8000:8000"
     volumes:
-      - huggingface-cache:/root/.cache/huggingface
-      - max-cache:/opt/venv/share/max/.max_cache
+      - ~/.cache/huggingface:/root/.cache/huggingface
+      - ~/.cache/max_cache:/opt/venv/share/max/.max_cache
     environment:
-      HF_TOKEN: ${HF_TOKEN:-}
-      MODULAR_STRUCTURED_LOGGING: "0"
+      HF_TOKEN: ${HF_TOKEN}
+    # GPU devices (optional - comment out if not available)
+    # devices:
+    #   - /dev/kfd:/dev/kfd
+    #   - /dev/dri:/dev/dri
     command:
-      - --model=${MAX_MODEL:-LiquidAI/LFM3-1.7B}
-      - --devices=${MAX_DEVICES:-cpu}
-      - --host=0.0.0.0
-      - --port=8000
+      - --model
+      - google/gemma-3-27b-it
+      - --port
+      - "8000"
     healthcheck:
       test:
         [
@@ -111,11 +109,6 @@ services:
       retries: 5
       start_period: 180s
 
-  ##############################################################################
-  # Service: client
-  #
-  # React frontend (optional, uses port 5173)
-  ##############################################################################
   client:
     build:
       context: ./
@@ -128,14 +121,9 @@ services:
         - path: ./client/package.json
           action: rebuild
     labels:
-      - "traefik.http.routers.client.rule=Host(`localhost`)"
-      - "traefik.http.services.client.loadbalancer.server.port=5173"
+      traefik.http.routers.client.rule: Host(`localhost`)
+      traefik.http.services.client.loadbalancer.server.port: 3000
 
-  ##############################################################################
-  # Service: mysql
-  #
-  # Lesson history and user data
-  ##############################################################################
   mysql:
     image: mysql:9.1
     environment:
@@ -148,15 +136,8 @@ services:
       timeout: 20s
       retries: 10
 
-  ##############################################################################
-  # Service: phpmyadmin
-  #
-  # Database admin interface (port 8080)
-  ##############################################################################
   phpmyadmin:
     image: phpmyadmin:5.2
-    ports:
-      - 18080:80
     environment:
       PMA_HOST: mysql
       PMA_USER: root

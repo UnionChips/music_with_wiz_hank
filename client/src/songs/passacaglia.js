@@ -3,8 +3,8 @@
  * viotin tutorial: ground theme + five variations + reprise.
  *
  * Authoring tempo: 72 BPM (quarter = 833ms). Playback scales via tempo control.
- * Fingerings stay in first position (open–4). Flats use low-finger placement
- * (Bb ≈ 1 on A, Eb ≈ 1 on D) so the board still lights the right tape.
+ * Fingerings stay in first position (open–4). Flats use half-finger placement
+ * where they fall between open strings and first fingers (Bb on G, Eb on D).
  */
 
 const Q = 833; // ms per quarter at 72 BPM
@@ -45,11 +45,11 @@ export const PASSACAGLIA_NOTES = (() => {
   // G F Eb D | C Bb A D | G F Eb D | C Bb A D
   const theme = () => {
     push('G', 'G', 0, 1);
-    push('D', 'F', 2, 1);
-    push('D', 'Eb', 1, 1);
+    push('D', 'F', 1.5, 1);
+    push('D', 'Eb', 0.5, 1);
     push('D', 'D', 0, 1);
     push('G', 'C', 3, 1);
-    push('G', 'Bb', 2, 1);
+    push('G', 'Bb', 1.5, 1);
     push('G', 'A', 1, 1);
     push('D', 'D', 0, 1);
   };
@@ -61,18 +61,18 @@ export const PASSACAGLIA_NOTES = (() => {
   const varI = [
     ['G', 'G', 0],
     ['G', 'A', 1],
-    ['D', 'F', 2],
+    ['D', 'F', 1.5],
     ['D', 'G', 3],
-    ['D', 'Eb', 1],
-    ['D', 'F', 2],
+    ['D', 'Eb', 0.5],
+    ['D', 'F', 1.5],
     ['D', 'D', 0],
     ['D', 'E', 1],
     ['G', 'C', 3],
     ['D', 'D', 0],
-    ['G', 'Bb', 2],
+    ['G', 'Bb', 1.5],
     ['G', 'C', 3],
     ['G', 'A', 1],
-    ['G', 'Bb', 2],
+    ['G', 'Bb', 1.5],
     ['D', 'D', 0],
     ['D', 'E', 1],
   ];
@@ -88,11 +88,11 @@ export const PASSACAGLIA_NOTES = (() => {
     ['A', 'D', 3, 0.5],
     ['A', 'E', 4, 1],
     ['E', 'E', 0, 0.5],
-    ['E', 'F', 1, 0.5],
+    ['E', 'F', 0.5, 0.5],
     ['E', 'G', 2, 0.5],
     ['E', 'A', 3, 0.5],
     ['E', 'G', 2, 0.5],
-    ['E', 'F', 1, 0.5],
+    ['E', 'F', 0.5, 0.5],
     ['E', 'E', 0, 1],
     ['A', 'E', 4, 0.5],
     ['A', 'D', 3, 0.5],
@@ -101,7 +101,7 @@ export const PASSACAGLIA_NOTES = (() => {
     ['A', 'A', 0, 1],
     ['D', 'A', 4, 0.5],
     ['D', 'G', 3, 0.5],
-    ['D', 'F', 2, 0.5],
+    ['D', 'F', 1.5, 0.5],
     ['D', 'E', 1, 0.5],
     ['D', 'D', 0, 1],
   ];
@@ -111,13 +111,13 @@ export const PASSACAGLIA_NOTES = (() => {
   const varIII = [
     ['G', 'G', 0],
     ['D', 'D', 0],
-    ['A', 'Bb', 1],
+    ['A', 'Bb', 0.5],
     ['D', 'D', 0],
     ['G', 'G', 0],
     ['D', 'D', 0],
     ['A', 'A', 0],
     ['D', 'D', 0],
-    ['G', 'Bb', 2],
+    ['G', 'Bb', 1.5],
     ['D', 'D', 0],
     ['A', 'C', 2],
     ['D', 'D', 0],
@@ -134,30 +134,30 @@ export const PASSACAGLIA_NOTES = (() => {
   // ── Variation IV — long bowed half-notes (sing the line) ───────────────
   push('A', 'D', 3, 2);
   push('A', 'C', 2, 2);
-  push('A', 'Bb', 1, 2);
+  push('A', 'Bb', 0.5, 2);
   push('A', 'A', 0, 2);
   push('D', 'G', 3, 2);
-  push('D', 'F', 2, 2);
-  push('D', 'Eb', 1, 2);
+  push('D', 'F', 1.5, 2);
+  push('D', 'Eb', 0.5, 2);
   push('D', 'D', 0, 2);
 
   // ── Variation V — running scale flourishes ─────────────────────────────
   const scaleUp = [
     ['G', 'G', 0],
     ['G', 'A', 1],
-    ['G', 'Bb', 2],
+    ['G', 'Bb', 1.5],
     ['G', 'C', 3],
     ['D', 'D', 0],
     ['D', 'E', 1],
-    ['D', 'F', 2],
+    ['D', 'F', 1.5],
     ['D', 'G', 3],
     ['A', 'A', 0],
-    ['A', 'Bb', 1],
+    ['A', 'Bb', 0.5],
     ['A', 'C', 2],
     ['A', 'D', 3],
     ['A', 'E', 4],
     ['E', 'E', 0],
-    ['E', 'F', 1],
+    ['E', 'F', 0.5],
     ['E', 'G', 2],
   ];
   scaleUp.forEach(([s, note, f]) => push(s, note, f, 0.5));
@@ -182,11 +182,11 @@ export const PASSACAGLIA_SECTIONS = [
   { time: LEAD_IN + 16 * Q, text: 'Variation I' },
   { time: LEAD_IN + 24 * Q, text: 'Variation I' },
   { time: LEAD_IN + 32 * Q, text: 'Variation II' },
-  { time: LEAD_IN + 44 * Q, text: 'Variation III' },
-  { time: LEAD_IN + 60 * Q, text: 'Variation IV' },
-  { time: LEAD_IN + 76 * Q, text: 'Variation V' },
-  { time: LEAD_IN + 92 * Q, text: 'Theme' },
-  { time: LEAD_IN + 100 * Q, text: 'Finale' },
+  { time: LEAD_IN + 45 * Q, text: 'Variation III' },
+  { time: LEAD_IN + 61 * Q, text: 'Variation IV' },
+  { time: LEAD_IN + 77 * Q, text: 'Variation V' },
+  { time: LEAD_IN + 93 * Q, text: 'Theme' },
+  { time: LEAD_IN + 101 * Q, text: 'Finale' },
 ];
 
 export const PASSACAGLIA_META = {
@@ -205,4 +205,3 @@ export const PASSACAGLIA_META = {
 
 // silence unused const warning in some bundlers
 void E;
-
