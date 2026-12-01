@@ -2,35 +2,57 @@ import React, { useState, useEffect, useRef } from 'react';
 import { playViolinNote, resumeAudio, setMasterVolume, stopAllNotes } from '../audio/SoundEngine';
 import ViolinFingerboard from './ViolinFingerboard';
 import MusicScoreDisplay from './MusicScoreDisplay';
+<<<<<<< Updated upstream
 import ChordChart from './ChordChart';
 import AskWizHank from './AskWizHank';
+=======
+import SongTutorialGuide from './SongTutorialGuide';
+>>>>>>> Stashed changes
 
 const CANVAS_W = 1680;
 const CANVAS_H = 620;
 const HIT_LINE_FRAC = 0.14;
 const HIT_LINE_X = Math.round(CANVAS_W * HIT_LINE_FRAC);
+const BASE_TEMPO_BPM = 72;
 
 const PITCH_MAP = {
   'G3': { string: 3, finger: 0 },
-  'G#3': { string: 3, finger: 1 },
+  'G#3': { string: 3, finger: 0.5 },
+  'Ab3': { string: 3, finger: 0.5 },
   'A3': { string: 3, finger: 1 },
+  'A#3': { string: 3, finger: 1.5 },
+  'Bb3': { string: 3, finger: 1.5 },
   'B3': { string: 3, finger: 2 },
   'C4': { string: 3, finger: 3 },
+  'C#4': { string: 3, finger: 3.5 },
+  'Db4': { string: 3, finger: 3.5 },
   'D4': { string: 2, finger: 0 },
+  'D#4': { string: 2, finger: 0.5 },
+  'Eb4': { string: 2, finger: 0.5 },
   'E4': { string: 2, finger: 1 },
   'F4': { string: 2, finger: 2 },
-  'F#4':{ string: 2, finger: 2 },
+  'F#4': { string: 2, finger: 2.5 },
+  'Gb4': { string: 2, finger: 2.5 },
   'G4': { string: 2, finger: 3 },
+  'G#4': { string: 2, finger: 3.5 },
+  'Ab4': { string: 2, finger: 3.5 },
   'A4': { string: 1, finger: 0 },
-  'A#4': { string: 1, finger: 1 },
+  'A#4': { string: 1, finger: 0.5 },
+  'Bb4': { string: 1, finger: 0.5 },
   'B4': { string: 1, finger: 1 },
   'C5': { string: 1, finger: 2 },
-  'C#5':{ string: 1, finger: 2 },
+  'C#5': { string: 1, finger: 2.5 },
+  'Db5': { string: 1, finger: 2.5 },
   'D5': { string: 1, finger: 3 },
+  'D#5': { string: 1, finger: 3.5 },
+  'Eb5': { string: 1, finger: 3.5 },
   'E5': { string: 0, finger: 0 },
-  'F5': { string: 0, finger: 1 },
-  'F#5':{ string: 0, finger: 1 },
+  'F5': { string: 0, finger: 0.5 },
+  'F#5': { string: 0, finger: 1 },
+  'Gb5': { string: 0, finger: 1 },
   'G5': { string: 0, finger: 2 },
+  'G#5': { string: 0, finger: 2.5 },
+  'Ab5': { string: 0, finger: 2.5 },
   'A5': { string: 0, finger: 3 },
 };
 
@@ -108,14 +130,19 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [bpm, setBpm] = useState(songData?.defaultTempo || 72);
   const [volume, setVolume] = useState(80);
+  const [activeNote, setActiveNote] = useState(null);
   const [showLiveFingerboardNote, setShowLiveFingerboardNote] = useState(true);
   const [showNextFingerboardNote, setShowNextFingerboardNote] = useState(true);
+<<<<<<< Updated upstream
   const [activeNote, setActiveNote] = useState(null);
   const [currentLyric, setCurrentLyric] = useState(
     songData?.notes?.some((note) => note.role === 'guide-tone')
       ? 'guide tones, not the melody'
       : 'Ready to play...'
   );
+=======
+  const [currentLyric, setCurrentLyric] = useState("Ready to play...");
+>>>>>>> Stashed changes
   
   const [pausedTime, setPausedTime] = useState(0);
   const [playhead, setPlayhead] = useState(0);
@@ -124,6 +151,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const startTimeRef = useRef(null);
   const playedNotesRef = useRef(new Set());
   const lastPlayheadUpdateRef = useRef(0);
+  const isScrubbingRef = useRef(false);
 
   const notesForTimeline = normalizeNotes(songData?.notes || DEFAULT_SONG.notes);
   const timelineDuration = Math.max(1, ...notesForTimeline.map((note) => (note.startTime || 0) + (note.duration || 0)));
@@ -135,13 +163,39 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     setMasterVolume(volume);
   }, [volume]);
 
+  useEffect(() => {
+    const stopScrubbing = () => {
+      isScrubbingRef.current = false;
+    };
+
+    window.addEventListener('pointerup', stopScrubbing);
+    window.addEventListener('pointercancel', stopScrubbing);
+    return () => {
+      window.removeEventListener('pointerup', stopScrubbing);
+      window.removeEventListener('pointercancel', stopScrubbing);
+    };
+  }, []);
+
   const handleSeek = (event) => {
     const nextTime = Number(event.target.value);
     setPausedTime(nextTime);
     setPlayhead(nextTime);
-    startTimeRef.current = isPlaying ? performance.now() - nextTime : startTimeRef.current;
+    startTimeRef.current = isPlaying
+      ? performance.now() - (nextTime * BASE_TEMPO_BPM) / bpm
+      : startTimeRef.current;
     playedNotesRef.current = new Set(notesForTimeline.filter((note) => note.startTime <= nextTime).map((note) => note.id));
     setActiveNote(null);
+  };
+
+  const handleTempoChange = (event) => {
+    const nextBpm = Number(event.target.value);
+    if (isPlaying && startTimeRef.current !== null) {
+      const now = performance.now();
+      const elapsed = ((now - startTimeRef.current) * bpm) / BASE_TEMPO_BPM;
+      startTimeRef.current = now - (elapsed * BASE_TEMPO_BPM) / nextBpm;
+      setPausedTime(elapsed);
+    }
+    setBpm(nextBpm);
   };
 
   const handleTogglePlay = async () => {
@@ -155,10 +209,10 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         setPlayhead(0);
         setPausedTime(0);
       }
-      startTimeRef.current = performance.now() - resumeAt;
+      startTimeRef.current = performance.now() - (resumeAt * BASE_TEMPO_BPM) / bpm;
       setIsPlaying(true);
     } else {
-      setPausedTime(performance.now() - startTimeRef.current);
+      setPausedTime(((performance.now() - startTimeRef.current) * bpm) / BASE_TEMPO_BPM);
       stopAllNotes();
       setIsPlaying(false);
     }
@@ -172,14 +226,16 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     const notesList = normalizeNotes(songData?.notes || DEFAULT_SONG.notes);
 
     const render = (now) => {
-      let elapsed = isPlaying ? now - startTimeRef.current : pausedTime;
+      const elapsed = isPlaying
+        ? ((now - startTimeRef.current) * bpm) / BASE_TEMPO_BPM
+        : pausedTime;
       if (isPlaying && elapsed >= timelineDuration + 250) {
         setPausedTime(timelineDuration);
         setPlayhead(timelineDuration);
         setIsPlaying(false);
         return;
       }
-      if (now - lastPlayheadUpdateRef.current > 120) {
+      if (!isScrubbingRef.current && now - lastPlayheadUpdateRef.current > 120) {
         lastPlayheadUpdateRef.current = now;
         setPlayhead(elapsed);
       }
@@ -228,7 +284,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
       ctx.shadowColor = 'transparent';
 
       // Render Notes
-      const speed = 0.3 * (bpm / 72);
+      const speed = 0.3;
 
       notesList.forEach((note) => {
         const noteX = HIT_LINE_X + (note.startTime - elapsed) * speed;
@@ -283,10 +339,19 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         // Trigger when crossing the hit line
         if (isPlaying && noteX <= HIT_LINE_X && !playedNotesRef.current.has(note.id)) {
           playedNotesRef.current.add(note.id);
+<<<<<<< Updated upstream
           if (!isRest) {
             playViolinNote(note.pitch, (note.duration || 800) / 1000);
             setActiveNote(note);
           }
+=======
+          playViolinNote(
+            note.pitch,
+            ((note.duration || 800) / 1000) * (BASE_TEMPO_BPM / bpm),
+          );
+          
+          setActiveNote(note);
+>>>>>>> Stashed changes
           const activeLyrics = [note.lyric, note.lyric2].filter(Boolean);
           if (activeLyrics.length) setCurrentLyric(activeLyrics.join(' / '));
         }
@@ -309,6 +374,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     buttonSecondary: { padding: '12px 22px', backgroundColor: '#198754', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 'bold', fontSize: '20px', accentColor: '#059669' },
     mainSplit: { display: 'flex', gap: '20px', alignItems: 'stretch' },
     canvasWrapper: { flex: 2, position: 'relative', backgroundColor: '#1a1a1a', borderRadius: '8px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)' },
+    noteSymbolPopup: { position: 'absolute', left: `${(HIT_LINE_X / 2 / CANVAS_W) * 100}%`, minWidth: '48px', padding: '8px 12px', borderRadius: '20px', backgroundColor: '#fff8df', border: '2px solid #eab308', color: '#292524', boxShadow: '0 4px 12px rgba(0,0,0,0.45)', textAlign: 'center', fontSize: '24px', fontWeight: '900', lineHeight: 1, pointerEvents: 'none', zIndex: 5, animation: 'notePopupPulse 1.2s ease-in-out infinite' },
     popupControls: { position: 'absolute', top: '20px', left: '20px', display: 'flex', alignItems: 'center', gap: '10px', zIndex: 20 },
     popupLabels: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px' },
     popupRow: { display: 'flex', alignItems: 'center', gap: '8px' },
@@ -317,7 +383,6 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     popupToggleKnob: { width: '14px', height: '14px', borderRadius: '50%', backgroundColor: 'white', boxShadow: '0 1px 3px rgba(0,0,0,0.4)' },
     activePopup: { backgroundColor: '#dc2626', color: 'white', padding: '8px 16px', borderRadius: '20px', fontWeight: 'bold', fontSize: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.5), 0 0 20px 4px rgba(220,38,38,0.3)', whiteSpace: 'nowrap' },
     nextPopup: { backgroundColor: '#16a34a', color: 'white', padding: '8px 16px', borderRadius: '20px', fontWeight: 'bold', fontSize: '18px', boxShadow: '0 4px 12px rgba(0,0,0,0.5), 0 0 20px 4px rgba(22,163,74,0.3)', whiteSpace: 'nowrap' },
-    noteSymbolPopup: { position: 'absolute', left: `${(HIT_LINE_X / 2 / CANVAS_W) * 100}%`, minWidth: '48px', padding: '8px 12px', borderRadius: '20px', backgroundColor: '#fff8df', border: '2px solid #eab308', color: '#292524', boxShadow: '0 4px 12px rgba(0,0,0,0.45)', textAlign: 'center', fontSize: '24px', fontWeight: '900', lineHeight: 1, pointerEvents: 'none', zIndex: 5, animation: 'notePopupPulse 1.2s ease-in-out infinite' },
     simulatorWrapper: { 
       flex: 1.2, 
       minWidth: '500px', 
@@ -345,7 +410,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           </div>
           <label style={styles.timeline}>
             <span>{(playhead / 1000).toFixed(1)}s</span>
-            <input aria-label="Seek through song" type="range" min="0" max={timelineDuration} step="50" value={Math.min(playhead, timelineDuration)} onChange={handleSeek} style={{ width: '150px', accentColor: '#8b5e2b', cursor: 'pointer' }} />
+            <input aria-label="Seek through song" type="range" min="0" max={timelineDuration} step="50" value={Math.min(playhead, timelineDuration)} onPointerDown={() => { isScrubbingRef.current = true; }} onChange={handleSeek} style={{ width: '150px', accentColor: '#8b5e2b', cursor: 'pointer', touchAction: 'none' }} />
             <span>{(timelineDuration / 1000).toFixed(1)}s</span>
           </label>
         </div>
@@ -360,7 +425,11 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           </button>
           
           <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+<<<<<<< Updated upstream
             Tempo: <input type="range" min="40" max="220" value={bpm} onChange={(e) => setBpm(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {bpm}
+=======
+            Tempo: <input aria-label="Tempo" type="range" min="5" max="160" value={bpm} onChange={handleTempoChange} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {bpm} BPM
+>>>>>>> Stashed changes
           </label>
           <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
             Vol: <input aria-label="Volume" type="range" min="0" max="100" value={volume} onChange={(e) => setVolume(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {volume}%
@@ -370,9 +439,13 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         <button style={styles.buttonSecondary} onClick={() => document.documentElement.requestFullscreen()}>Fullscreen</button>
       </div>
 
+<<<<<<< Updated upstream
       <AskWizHank song={songData} section={sectionAtPlayhead(songData, playhead)} />
 
       {songData?.sections?.some((section) => Array.isArray(section.bars)) && <ChordChart song={songData} />}
+=======
+      <SongTutorialGuide tutorial={songData?.tutorial} />
+>>>>>>> Stashed changes
 
       <div style={styles.mainSplit} onClick={handleTogglePlay}>
         <div style={styles.canvasWrapper}>
@@ -461,7 +534,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
                 </div>
               )}
             </div>
-          )}
+          </div>
           <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center' }}>
             <ViolinFingerboard
               activeNote={activeNote}
@@ -497,4 +570,3 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     </div>
   );
 }
-

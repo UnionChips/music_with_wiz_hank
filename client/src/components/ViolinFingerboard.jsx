@@ -26,13 +26,14 @@ export default function ViotinFingerboard({
   };
 
   const getDotY = (finger, pitch, stringIndex) => {
-    if (finger === 0) return '15%';
+    if (finger === 0) return '8%';
+    const numericStringIndex = Number(stringIndex);
     // Keep markers just beyond the lower edge of each tape so they remain visible.
-    // A# and B on the A string sit on opposite sides of the first-finger tape.
-    if (stringIndex === 1 && pitch === 'A#4') return '26%';
-    if (stringIndex === 1 && pitch === 'B4') return '18%';
-    if (stringIndex === 1 && pitch === 'C5') return '30%';
-    if (stringIndex === 1 && pitch === 'C#5') return '42%';
+    // Low and high finger placements sit on opposite sides of their tape.
+    if (numericStringIndex === 1 && ['A#4', 'Bb4'].includes(pitch)) return '18%';
+    if (numericStringIndex === 1 && pitch === 'B4') return '26%';
+    if (numericStringIndex === 1 && pitch === 'C5') return '30%';
+    if (numericStringIndex === 1 && pitch === 'C#5') return '46%';
 
     // Interpolate fractional fingers (such as F# half-finger) between tape edges.
     const markerPositions = [6, 26, 42, 57, 66];

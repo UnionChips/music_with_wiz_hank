@@ -4,7 +4,9 @@ const STAFF_W = 1600;
 const STAFF_H = 180;
 const HIT_LINE_FRAC = 0.14;
 const HIT_LINE_X = Math.round(STAFF_W * HIT_LINE_FRAC);
+const BASE_TEMPO_BPM = 72;
 
+<<<<<<< Updated upstream
 // Treble Clef Y-Coordinate mapping for 5-line staff
 // Line spacing is 15px. E4 is the bottom line (y=110), F5 is top line (y=50)
 const PITCH_TO_Y = {
@@ -27,6 +29,22 @@ const PITCH_TO_Y = {
   'E5': 50,
   'F5': 42.5, 'F#5': 42.5, // Top line
   'G5': 35, 'A5': 27.5
+=======
+// Treble-clef position derived from the pitch letter. Enharmonic spellings
+// (Ab/G#, Bb/A#, Eb/D#, etc.) intentionally share the same staff position.
+const STAFF_LETTER_INDEX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+
+const getPitchY = (pitch) => {
+  const match = String(pitch || '').match(/^([A-G])([#b]?)(\d)$/);
+  if (!match) return 72.5;
+  const [, letter, , octaveText] = match;
+  const octave = Number(octaveText);
+  const diatonicIndex =
+    (octave - 4) * 7 +
+    STAFF_LETTER_INDEX[letter] -
+    STAFF_LETTER_INDEX.E;
+  return 102.5 - diatonicIndex * 7.5;
+>>>>>>> Stashed changes
 };
 
 export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime, startTime, activeNote }) {
@@ -40,8 +58,10 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
     const notesList = songData?.notes || [];
 
     const render = (now) => {
-      let elapsed = isPlaying ? now - startTime : pausedTime;
-      const speed = 0.3 * (bpm / 72);
+      const elapsed = isPlaying
+        ? ((now - startTime) * bpm) / BASE_TEMPO_BPM
+        : pausedTime;
+      const speed = 0.3;
 
       ctx.clearRect(0, 0, STAFF_W, STAFF_H);
 
@@ -85,7 +105,7 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
       // Render scrolling notes and lyrics
       notesList.forEach((note) => {
         const noteX = HIT_LINE_X + (note.startTime - elapsed) * speed;
-        const noteY = PITCH_TO_Y[note.pitch] || 72.5;
+        const noteY = getPitchY(note.pitch);
 
         if (noteX > -50 && noteX < STAFF_W + 50) {
           if (note.role === 'rest' || note.pitch === 'rest') {
@@ -125,6 +145,14 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
           ctx.ellipse(noteX, noteY, 9, 7, -Math.PI / 8, 0, Math.PI * 2);
           ctx.fillStyle = isPassed ? '#eab308' : '#000000';
           ctx.fill();
+
+          const accidental = note.pitch.match(/^[A-G]([#b])/);
+          if (accidental) {
+            ctx.fillStyle = isPassed ? '#eab308' : '#000000';
+            ctx.font = '18px serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(accidental[1] === '#' ? '#' : 'b', noteX - 17, noteY + 6);
+          }
 
           // Draw Note Stem (pointing up if below middle line, down if above)
           ctx.beginPath();
@@ -169,7 +197,7 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
           style={{
             position: 'absolute',
             left: `${(HIT_LINE_X / STAFF_W) * 100}%`,
-            top: `${((PITCH_TO_Y[activeNote.pitch] || 72.5) / STAFF_H) * 100}%`,
+            top: `${(getPitchY(activeNote.pitch) / STAFF_H) * 100}%`,
             transform: 'translate(-50%, -50%)',
             minWidth: '30px',
             padding: '4px 8px',

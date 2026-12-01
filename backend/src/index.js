@@ -15,6 +15,18 @@ const requestSong = require('./routes/requestSong');
 // Larger limit so signup profile images (base64 data URLs) can be stored
 app.use(express.json({ limit: '5mb' }));
 app.use(express.static(__dirname + '/static'));
+
+// Enable CORS for Flutter Web, Chrome, and local clients
+app.use((req, res, next) => {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+    if (req.method === 'OPTIONS') {
+        return res.sendStatus(200);
+    }
+    next();
+});
+
 app.locals.db = db;
 
 app.get('/api/greeting', getGreeting);
