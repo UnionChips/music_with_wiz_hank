@@ -27,7 +27,7 @@ class RobotiarTeacherApp:
         self.text_light = "#F0F0F0"
         
         self.root.configure(bg=self.bg_dark)
-        self.backend_url = "http://localhost:3000"
+        self.backend_url = "http://localhost:3200"
         self.current_lesson = None
         
         self.setup_ui()
@@ -214,7 +214,7 @@ class RobotiarTeacherApp:
             
         except requests.exceptions.ConnectionError:
             self.update_status("❌ Cannot reach backend", self.accent_red)
-            self._display_error("Is the server running on http://localhost:3000?")
+            self._display_error("Is the server running on http://localhost:3200?")
         except Exception as e:
             self.update_status(f"❌ Error: {str(e)}", self.accent_red)
             self._display_error(str(e))

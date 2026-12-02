@@ -1,14 +1,19 @@
 name: wiz_hank_music
 
 ################################################################################
-# Dual AI Teaching System with Modular MAX for Audio Generation
+# Wiz Hank's Studio
 #
 # Services:
-#   - backend:     Express API (Wiz Hank + Robotiar Wizard routes)
-#   - client:      React UI (optional)
-#   - max-amd:     Modular MAX with Gemma 3 27B (audio synthesis)
-#   - mysql:       Lesson database
-#   - phpmyadmin:  DB admin UI
+#   - client:     React lesson UI (host port 3100 via compose.override.yaml)
+#   - backend:    Express API (host port 3200 via compose.override.yaml)
+#   - mysql:      Signup storage
+#   - phpmyadmin: Database UI (host port 18080 via compose.override.yaml)
+#   - max:        Optional CPU chat server. Profile "max" only. Not used for audio.
+#   - proxy:      Optional Traefik. Profile "traefik" only.
+#
+# Lesson notes are played by the JavaScript synth in the browser. Ask Wiz Hank
+# uses Modular Cloud by default (AI_PROVIDER=modular_cloud). Set AI_PROVIDER=max
+# to send chat to the optional MAX service, or AI_PROVIDER=bedrock for AWS.
 ################################################################################
 
 services:
@@ -25,9 +30,9 @@ services:
   ##############################################################################
   # Service: backend
   #
-  # Node.js Express API with Wiz Hank + Robotiar routes
-  # Calls AWS Bedrock for AI lesson generation
-  # Also calls MAX container for audio synthesis
+  # Express API for songs, Ask Wiz Hank, and the Robotiar routes.
+  # The tutor reads AI_PROVIDER. MAX_BASE_URL is only used when that is "max".
+  # This service does not call MAX to synthesize audio.
   ##############################################################################
   backend:
     build:
@@ -46,9 +51,8 @@ services:
       MAX_MODEL: ${MAX_MODEL:-LiquidAI/LFM3-1.7B}
       MAX_API_KEY: ${MAX_API_KEY:-EMPTY}
       AWS_REGION: ${AWS_REGION:-us-east-1}
-      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
-      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
-      MAX_AUDIO_URL: "http://max-amd:8000"
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
     depends_on:
       mysql:
         condition: service_healthy
@@ -64,36 +68,34 @@ services:
       traefik.http.services.backend.loadbalancer.server.port: 3000
 
   ##############################################################################
-  # Service: max-amd
+  # Service: max
   #
-  # Modular MAX inference engine with Gemma 3 27B
-  # Provides:
-  #   - Real-time audio generation for lesson playback
-  #   - Low-latency inference (<20ms)
-  #   - GPU acceleration via AMD ROCm
-  #
-  # Note: Requires:
-  #   - AMD GPU with ROCm support (/dev/kfd, /dev/dri)
-  #   - HuggingFace token in .env (HF_TOKEN)
-  #   - ~50GB disk for model cache
+  # Optional self-hosted chat model. Not started by plain `docker compose up`.
+  # Image and flags follow https://max.modular.com/container/ and `max serve`:
+  #   modular/max-full:latest  (hardware-agnostic; --devices cpu for this studio)
+  #   cache dirs inside the image: /root/.cache/huggingface and
+  #   /opt/venv/share/max/.max_cache
+  # Named volumes are used on purpose. Host paths such as ~/ break on Windows.
+  # HF_TOKEN is optional and only needed for gated Hugging Face models.
   ##############################################################################
-  max-amd:
+  max:
     profiles:
       - max
+    image: modular/max-full:latest
     ports:
       - "8000:8000"
     volumes:
-      - ~/.cache/huggingface:/root/.cache/huggingface
-      - ~/.cache/max_cache:/opt/venv/share/max/.max_cache
+      - huggingface-cache:/root/.cache/huggingface
+      - max-cache:/opt/venv/share/max/.max_cache
     environment:
-      HF_TOKEN: ${HF_TOKEN}
-    # GPU devices (optional - comment out if not available)
-    # devices:
-    #   - /dev/kfd:/dev/kfd
-    #   - /dev/dri:/dev/dri
+      HF_TOKEN: ${HF_TOKEN:-}
     command:
       - --model
-      - google/gemma-3-27b-it
+      - ${MAX_MODEL:-LiquidAI/LFM3-1.7B}
+      - --devices
+      - ${MAX_DEVICES:-cpu}
+      - --host
+      - 0.0.0.0
       - --port
       - "8000"
     healthcheck:
@@ -107,7 +109,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
-      start_period: 180s
+      start_period: 300s
 
   client:
     build:

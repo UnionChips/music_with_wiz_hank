@@ -62,4 +62,4 @@ notepad .env
 docker compose up --build
 ```
 
-Open http://localhost:3000, start a lesson, and use Ask Wiz Hank.
+Open http://localhost:3100, start a lesson, and use Ask Wiz Hank. The API on the host is http://localhost:3200.

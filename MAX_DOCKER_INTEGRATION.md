@@ -18,8 +18,8 @@ docker compose up --build
 
 Services that start:
 
-- `client` — lesson UI on http://localhost:3000
-- `backend` — API on http://localhost:3001
+- `client` — lesson UI on http://localhost:3100
+- `backend` — API on http://localhost:3200
 - `mysql` and `phpmyadmin`
 
 The Ask Wiz Hank panel calls only `POST /api/wiz-hank`.
@@ -37,11 +37,17 @@ max:
   profiles: ["max"]
   image: modular/max-full:latest
   command:
-    - --model=LiquidAI/LFM3-1.7B
-    - --devices=cpu
-    - --host=0.0.0.0
-    - --port=8000
+    - --model
+    - ${MAX_MODEL:-LiquidAI/LFM3-1.7B}
+    - --devices
+    - ${MAX_DEVICES:-cpu}
+    - --host
+    - 0.0.0.0
+    - --port
+    - "8000"
 ```
+
+Model weights and the MAX cache are Docker named volumes (`huggingface-cache`, `max-cache`), not `~/` paths.
 
 `modular/max-full` is the official MAX container that runs on CPU or on AMD and NVIDIA GPUs. `--devices=cpu` is the default here because the studio machines have no NVIDIA GPU. Set `MAX_DEVICES=gpu:0` if a GPU is available.
 

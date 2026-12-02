@@ -31,7 +31,7 @@ class HieronymusApp:
         self.error_red = "#E74C3C"
         
         self.root.configure(bg=self.bg_dark)
-        self.backend_url = "http://localhost:3000"
+        self.backend_url = "http://localhost:3200"
         self.current_exercise = None
         self.setup_homepage()
 
@@ -183,7 +183,7 @@ class HieronymusApp:
             
         except requests.exceptions.ConnectionError:
             self.update_status("❌ Cannot connect to backend", self.error_red)
-            self._display_response("Connection Error: Make sure backend is running on http://localhost:3000")
+            self._display_response("Connection Error: Make sure backend is running on http://localhost:3200")
         except Exception as e:
             self.update_status(f"❌ Error: {str(e)}", self.error_red)
             self._display_response(f"Exception: {str(e)}")

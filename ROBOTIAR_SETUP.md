@@ -95,7 +95,7 @@ docker compose up --pull always
 ```
 
 This starts:
-- Node.js backend on `http://localhost:3000` with both routes
+- Node.js backend on `http://localhost:3200` with both routes (port 3000 inside Compose)
 - MySQL database
 - Both APIs ready: `/api/wiz-hank` and `/api/robotiar-wizard`
 
@@ -115,7 +115,7 @@ python robotiar_app.py
 
 ### Wiz Hank (Violin)
 ```bash
-POST http://localhost:3000/api/wiz-hank
+POST http://localhost:3200/api/wiz-hank
 Content-Type: application/json
 
 {
@@ -148,7 +148,7 @@ Content-Type: application/json
 
 ### Robotiar Wizard (Guitar)
 ```bash
-POST http://localhost:3000/api/robotiar-wizard
+POST http://localhost:3200/api/robotiar-wizard
 Content-Type: application/json
 
 {
@@ -247,7 +247,7 @@ with open("lesson.wav", "wb") as f:
 
 ### Test Wiz Hank
 ```bash
-curl -X POST http://localhost:3000/api/wiz-hank \
+curl.exe -X POST http://localhost:3200/api/wiz-hank \
   -H "Content-Type: application/json" \
   -d '{
     "prompt": "Teach me a slow violin exercise",
@@ -257,7 +257,7 @@ curl -X POST http://localhost:3000/api/wiz-hank \
 
 ### Test Robotiar Wizard
 ```bash
-curl -X POST http://localhost:3000/api/robotiar-wizard \
+curl.exe -X POST http://localhost:3200/api/robotiar-wizard \
   -H "Content-Type: application/json" \
   -d '{
     "prompt": "Teach me pentatonic minor scales",

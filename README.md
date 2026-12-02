@@ -1,6 +1,24 @@
 # Wiz Hank's Studio
 
-Practice songs with Wiz Hank. The lesson page plays notes with a JavaScript synthesizer. An optional **Ask Wiz Hank** tutor can answer questions about the song you are practicing.
+Wiz Hank's Studio is a practice room for violin and guitar. You pick a song, follow the scrolling notes and the lead sheet, and hear the part from the synthesizer in the browser. **Ask Wiz Hank** can talk about the song on screen when a tutor is configured.
+
+Live demo, no install: [https://unionchips.github.io/music_with_wiz_hank/](https://unionchips.github.io/music_with_wiz_hank/). Four is at [https://unionchips.github.io/music_with_wiz_hank/#four](https://unionchips.github.io/music_with_wiz_hank/#four). The demo includes the song library and the practice screen. The tutor and any local MAX or Python service need the full studio on your machine.
+
+## Run it locally
+
+Windows, Docker Desktop, PowerShell. Linux containers. From this folder:
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+docker compose up --build
+```
+
+Set `MODULAR_API_KEY` in `.env` if you want the tutor. Leave `AI_PROVIDER=modular_cloud`. Do not commit `.env`.
+
+Then open [http://localhost:3100](http://localhost:3100). The API is [http://localhost:3200](http://localhost:3200). Those host ports are set in `compose.override.yaml`. Inside the containers the UI and the API still listen on port 3000, and the page on 3100 proxies `/api` to the backend.
+
+`docker compose up` without `--build` reuses images already built on the machine. Edits under `client/src`, `client/index.html`, and `client/public` are mounted in, so those show up. Backend code and dependency changes do not, until you build again. A longer Windows walkthrough is in [QUICKSTART.md](QUICKSTART.md).
 
 The tutor talks to `POST /api/wiz-hank`. By default that call goes to [Modular Cloud](https://docs.modular.com/quickstart), Modular's hosted OpenAI-compatible API at `https://api.modular.com/v1`.
 
@@ -18,37 +36,15 @@ With no API key set, the studio still starts. Ask Wiz Hank replies with **AI not
 
 The default Modular Cloud model is `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B` (Nemotron 3.5 Lightning). It is a shared text chat model on [Modular's model list](https://docs.modular.com/models). On 30 November 2026 Modular priced it at $0.06 per million input tokens and $0.16 per million output tokens, the lowest shared chat rate on [modular.com](https://www.modular.com/). Change it with `MODULAR_MODEL`.
 
-## Windows setup
-
-1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and leave it running.
-2. In this folder, copy the example env file. In PowerShell or Command Prompt:
-
-```bat
-copy .env.example .env
-```
-
-3. Open `.env` in Notepad. Replace `your_modular_api_key` with a key from your Modular account. Leave the file on this computer. Do not commit it. `.env` is already in `.gitignore`.
-4. Start the studio:
-
-```bat
-docker compose up --build
-```
-
-5. Open [http://localhost:3000](http://localhost:3000), choose a song, and use **Ask Wiz Hank** on the lesson page.
-
-`docker compose up` does not start a GPU or a local model. Lesson audio is the JavaScript synth already in the app.
-
 ## Ask about the current song
 
 The lesson panel sends the song id and the section at the playhead to `/api/wiz-hank`. The backend loads that song from the catalog (title, key, tempo, section, and a short list of the catalog notes) and includes it in the tutor prompt. Four and Take Five stay the same songs. If a chart says the melody is still TODO, or the notes are guide tones, the tutor is told not to invent the melody.
 
-```bash
-curl -X POST http://localhost:3001/api/wiz-hank \
-  -H "Content-Type: application/json" \
-  -d '{"prompt":"What should I listen for?","songId":"four","sectionId":"a"}'
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:3200/api/wiz-hank -ContentType 'application/json' -Body '{"prompt":"What should I listen for?","songId":"four","sectionId":"a"}'
 ```
 
-Inside Docker the API is on port 3000. From the Windows host, Compose publishes it on port 3001. The lesson page uses the web app on port 3000, which forwards `/api` to the backend.
+Inside Docker the API listens on port 3000. From the Windows host, Compose publishes it on port 3200. The lesson page is on port 3100, and that dev server forwards `/api` to the backend.
 
 The response looks like:
 
@@ -66,9 +62,9 @@ The response looks like:
 
 ## Optional: self-hosted MAX
 
-MAX is a later option for a machine that should run the chat model itself. It is not the audio engine. The official image is `modular/max-full`, serving `LiquidAI/LFM3-1.7B` (a small text model) on CPU unless you change `MAX_DEVICES`.
+MAX is a later option for a machine that should run the chat model itself. It is not the audio engine. The service is named `max` and uses the official image `modular/max-full:latest` ([MAX container](https://max.modular.com/container/)), serving `LiquidAI/LFM3-1.7B` on CPU unless you change `MAX_MODEL` or `MAX_DEVICES`.
 
-```bat
+```powershell
 docker compose --profile max up --build
 ```
 

@@ -2,8 +2,8 @@
 
 ## Pieces
 
-- **Lesson UI** (`client`) at http://localhost:3000. Ask Wiz Hank sits on the lesson page and calls only `/api/wiz-hank`.
-- **API** (`backend`) at http://localhost:3001 on the host (port 3000 inside Compose).
+- **Lesson UI** (`client`) at http://localhost:3100. Ask Wiz Hank sits on the lesson page and calls only `/api/wiz-hank`.
+- **API** (`backend`) at http://localhost:3200 on the host (port 3000 inside Compose).
 - **Tutor**, chosen with `AI_PROVIDER`:
   - `modular_cloud` — Modular Cloud at `https://api.modular.com/v1` (default)
   - `max` — optional self-hosted `modular/max-full` chat server
