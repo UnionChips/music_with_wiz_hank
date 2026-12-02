@@ -28,6 +28,14 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
 
+      - name: Refuse a local Four melody
+        run: |
+          if [ -e client/src/songs/local/four.melody.json ]; then
+            echo "Refusing to publish client/src/songs/local/four.melody.json"
+            exit 1
+          fi
+          git check-ignore -q -- client/src/songs/local/four.melody.json
+
       - name: Install client dependencies
         working-directory: client
         run: npm ci

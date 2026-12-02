@@ -9,6 +9,8 @@ lerna-debug.log*
 
 node_modules
 dist
+# Licensed local melody for Four. Never commit this directory.
+src/songs/local/
 dist-ssr
 *.local
 unreal/

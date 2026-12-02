@@ -1,0 +1,34 @@
+{
+  "id": "four",
+  "notice": "Placeholder only. These notes are not the melody of Four. Copy this file to client/src/songs/local/four.melody.json and replace the notes with a chart you are licensed to use.",
+  "notes": [
+    {
+      "id": 1,
+      "pitch": "G3",
+      "string": 3,
+      "finger": 0,
+      "startTime": 1200,
+      "duration": 833,
+      "bar": 0,
+      "role": "melody",
+      "lyric": "placeholder"
+    },
+    {
+      "id": 2,
+      "pitch": "rest",
+      "role": "rest",
+      "startTime": 2033,
+      "duration": 833,
+      "bar": 0
+    },
+    {
+      "id": 3,
+      "pitch": "C4",
+      "startTime": 2866,
+      "duration": 1666,
+      "bar": 1,
+      "role": "melody",
+      "lyric": "not the tune"
+    }
+  ]
+}

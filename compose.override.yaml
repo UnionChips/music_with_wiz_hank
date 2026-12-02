@@ -5,9 +5,11 @@ services:
   client:
     ports:
       - "3100:3000"
-    # Live-edit: host client files override the image copy so Vite HMR sees saves
+    # Live-edit: host client files override the image copy so Vite HMR sees saves.
+    # The nested mount keeps a gitignored four.melody.json visible to Vite on port 3100.
     volumes:
       - ./client/src:/usr/local/app/src
+      - ./client/src/songs/local:/usr/local/app/src/songs/local
       - ./client/index.html:/usr/local/app/index.html
       - ./client/public:/usr/local/app/public
   phpmyadmin:

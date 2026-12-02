@@ -22,7 +22,7 @@ Set `MODULAR_API_KEY`. Leave `AI_PROVIDER=modular_cloud`.
 docker compose up --build
 ```
 
-4. Open http://localhost:3100, choose **Viotin**, and start **Four (Miles Davis)**. Use **Ask Wiz Hank** on the lesson page.
+4. Open http://localhost:3100, choose **Viotin**, and start **Four (Miles Davis)**. Use **Ask Wiz Hank** on the lesson page. Four on this site is the chord chart. A melody you are licensed to play stays in the gitignored file `client/src/songs/local/four.melody.json`. See the README section "Your own Four melody", then run `docker compose up --build` again.
 
 Without a key, that panel says **AI not configured** and the lesson still plays. Notes come from the browser synthesizer.
 

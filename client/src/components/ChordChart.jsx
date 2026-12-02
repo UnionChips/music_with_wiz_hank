@@ -50,7 +50,7 @@ export default function ChordChart({ song }) {
     );
     if (rows.length === 0) return null;
 
-    const byBar = notesByBar(song.notes);
+    const byBar = notesByBar(song.chartNotes || song.notes);
     const guideRows = rows.filter((section) => section.id !== 'pickup');
     const columnCount = Math.max(
         1,
@@ -89,7 +89,7 @@ export default function ChordChart({ song }) {
                         fontSize: '13px',
                     }}
                 >
-                    DRAFT
+                    {song.melodySource === 'local' ? 'LOCAL MELODY' : 'CHORDS'}
                 </span>
             </div>
             <p style={{ margin: '0 0 4px', color: '#d6d3d1' }}>
@@ -103,12 +103,25 @@ export default function ChordChart({ song }) {
                     fontWeight: '700',
                 }}
             >
-                Melody is TODO. These are guide tones, not the melody.
-                {pickup
-                    ? ` Pickup starts on ${pickup.pitch?.replace(/[0-9]/g, '')}.`
-                    : ''}
+                {song.melodySource === 'local' ? (
+                    'The staff is your local melody file. These chords stay on the chart.'
+                ) : (
+                    <>
+                        These are guide tones, not the melody. Add your own
+                        licensed melody file to practice the head.{' '}
+                        <a
+                            href="https://www.sheetmusicdirect.com/se/ID_No/59888/Product.aspx"
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ color: '#f5e6b8' }}
+                        >
+                            Licensed lead sheet
+                        </a>
+                        .
+                    </>
+                )}
             </p>
-            {pickup && (
+            {pickup && song.melodySource !== 'local' && (
                 <p style={{ margin: '0 0 12px', color: '#f5f5f4' }}>
                     Pickup · {pickup.pitch?.replace(/[0-9]/g, '')} ·{' '}
                     {pickup.lyric}

@@ -20,6 +20,23 @@ Then open [http://localhost:3100](http://localhost:3100). The API is [http://loc
 
 `docker compose up` without `--build` reuses images already built on the machine. Edits under `client/src`, `client/index.html`, and `client/public` are mounted in, so those show up. Backend code and dependency changes do not, until you build again. A longer Windows walkthrough is in [QUICKSTART.md](QUICKSTART.md).
 
+## Your own Four melody
+
+The public site and this repo ship Four as chords and guide tones, not the copyrighted head. To practice a chart you are licensed to use, keep the melody on your machine only.
+
+PowerShell, from this folder:
+
+```powershell
+New-Item -ItemType Directory -Force -Path client\src\songs\local
+Copy-Item client\src\songs\four.melody.example.json client\src\songs\local\four.melody.json
+notepad client\src\songs\local\four.melody.json
+docker compose up --build
+```
+
+Then open http://localhost:3100/#four. The file `client/src/songs/local/four.melody.json` is gitignored. Docker mounts that folder into the UI container. GitHub Pages never receives it. Do not commit the file, and do not put the real tune in `four.melody.example.json`.
+
+The example is three placeholder notes (`G3`, a rest, `C4`). Replace `notes` with your chart. Each note can set `pitch`, `startTime`, and `duration` in milliseconds (beat 0 starts at 1200, and one beat is 833 before the tempo slider). Or set `beat` and `beats` and leave the times out. `pitch: "rest"` or `"role": "rest"` is a rest. Spell accidentals in the pitch (`Bb3`, `E4`, `F#4`). The lowest violin note is `G3`. If you omit `string` and `finger`, the app fills first-position fingering, including `Bb3` (G string, finger 1.5), `C4` (G string, finger 3), and `D4` (D string, open). The chord chart stays up either way. Without this file, Four still opens and the lesson links to the [licensed lead sheet](https://www.sheetmusicdirect.com/se/ID_No/59888/Product.aspx).
+
 The tutor talks to `POST /api/wiz-hank`. By default that call goes to [Modular Cloud](https://docs.modular.com/quickstart), Modular's hosted OpenAI-compatible API at `https://api.modular.com/v1`.
 
 ## What runs the tutor

@@ -131,3 +131,6 @@ dist
 # Local runtime data
 data/
 
+# Licensed local melody for Four. Never commit this directory.
+client/src/songs/local/
+

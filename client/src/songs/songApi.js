@@ -1,4 +1,23 @@
 import staticSongs from './staticCatalog.json';
+import { applyLocalFourMelody } from './localMelody.js';
+
+// eager:false so a missing gitignored file does not fail the build.
+// The glob only matches client/src/songs/local/four.melody.json.
+const fourMelodyLoaders = import.meta.glob('./local/four.melody.json', {
+    eager: false,
+    import: 'default',
+});
+
+async function withLocalFourMelody(song) {
+    if (!song || song.id !== 'four') return song;
+    const load = Object.values(fourMelodyLoaders)[0];
+    if (!load) return song;
+    try {
+        return applyLocalFourMelody(song, await load());
+    } catch {
+        return song;
+    }
+}
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 const STATIC = import.meta.env.VITE_STATIC === 'true';
@@ -56,7 +75,7 @@ export async function fetchSong(id) {
             );
             if (response.ok) {
                 const data = await readJson(response);
-                if (data && data.id) return data;
+                if (data && data.id) return withLocalFourMelody(data);
             }
         } catch {
             // The studio server is not reachable; use the bundled library.
@@ -64,6 +83,6 @@ export async function fetchSong(id) {
     }
 
     const song = staticSong(id);
-    if (song) return song;
+    if (song) return withLocalFourMelody(song);
     throw new Error('This song needs the full studio server.');
 }
