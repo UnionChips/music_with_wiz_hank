@@ -6,9 +6,7 @@ const HIT_LINE_FRAC = 0.14;
 const HIT_LINE_X = Math.round(STAFF_W * HIT_LINE_FRAC);
 const BASE_TEMPO_BPM = 72;
 
-<<<<<<< Updated upstream
-// Treble Clef Y-Coordinate mapping for 5-line staff
-// Line spacing is 15px. E4 is the bottom line (y=110), F5 is top line (y=50)
+// Listed pitches keep their staff map. Any other pitch uses the letter and octave.
 const PITCH_TO_Y = {
   'G3': 140, 'A3': 132.5, 'B3': 125,
   'C4': 117.5, // Needs ledger line below staff
@@ -29,12 +27,12 @@ const PITCH_TO_Y = {
   'E5': 50,
   'F5': 42.5, 'F#5': 42.5, // Top line
   'G5': 35, 'A5': 27.5
-=======
-// Treble-clef position derived from the pitch letter. Enharmonic spellings
-// (Ab/G#, Bb/A#, Eb/D#, etc.) intentionally share the same staff position.
+};
+
 const STAFF_LETTER_INDEX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
 
 const getPitchY = (pitch) => {
+  if (PITCH_TO_Y[pitch] != null) return PITCH_TO_Y[pitch];
   const match = String(pitch || '').match(/^([A-G])([#b]?)(\d)$/);
   if (!match) return 72.5;
   const [, letter, , octaveText] = match;
@@ -44,7 +42,6 @@ const getPitchY = (pitch) => {
     STAFF_LETTER_INDEX[letter] -
     STAFF_LETTER_INDEX.E;
   return 102.5 - diatonicIndex * 7.5;
->>>>>>> Stashed changes
 };
 
 export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime, startTime, activeNote }) {

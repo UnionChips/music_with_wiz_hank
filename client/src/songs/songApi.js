@@ -1,23 +1,69 @@
+import staticSongs from './staticCatalog.json';
+
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
+const STATIC = import.meta.env.VITE_STATIC === 'true';
+
+function toPublicSong(song) {
+    const { notes, ...metadata } = song;
+    return {
+        ...metadata,
+        noteCount: Array.isArray(notes) ? notes.length : 0,
+    };
+}
+
+function staticList(instrument) {
+    return staticSongs
+        .filter((song) => !instrument || song.instrument === instrument)
+        .map(toPublicSong);
+}
+
+function staticSong(id) {
+    return staticSongs.find((song) => song.id === id) || null;
+}
+
+async function readJson(response) {
+    try {
+        return await response.json();
+    } catch {
+        return null;
+    }
+}
 
 export async function fetchSongs(instrument) {
-    const query = instrument ? `?instrument=${encodeURIComponent(instrument)}` : '';
-    const response = await fetch(`${API_BASE}/songs${query}`);
-
-    if (!response.ok) {
-        throw new Error(`Unable to load songs (${response.status})`);
+    if (!STATIC) {
+        const query = instrument
+            ? `?instrument=${encodeURIComponent(instrument)}`
+            : '';
+        try {
+            const response = await fetch(`${API_BASE}/songs${query}`);
+            if (response.ok) {
+                const data = await readJson(response);
+                if (data && Array.isArray(data.songs)) return data.songs;
+            }
+        } catch {
+            // The studio server is not reachable; use the bundled library.
+        }
     }
 
-    const data = await response.json();
-    return data.songs;
+    return staticList(instrument);
 }
 
 export async function fetchSong(id) {
-    const response = await fetch(`${API_BASE}/songs/${encodeURIComponent(id)}`);
-
-    if (!response.ok) {
-        throw new Error(`Unable to load song (${response.status})`);
+    if (!STATIC) {
+        try {
+            const response = await fetch(
+                `${API_BASE}/songs/${encodeURIComponent(id)}`,
+            );
+            if (response.ok) {
+                const data = await readJson(response);
+                if (data && data.id) return data;
+            }
+        } catch {
+            // The studio server is not reachable; use the bundled library.
+        }
     }
 
-    return response.json();
+    const song = staticSong(id);
+    if (song) return song;
+    throw new Error('This song needs the full studio server.');
 }

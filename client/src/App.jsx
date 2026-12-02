@@ -4,10 +4,24 @@ import SongCatalog from './components/SongCatalog';
 import ViolinGuitarHero from './components/ViolinGuitarHero';
 import { fetchSong } from './songs/songApi';
 
+const songIdFromHash = () => window.location.hash.replace(/^#\/?/, '').trim();
+
 export default function App() {
-    const [selectedSong, setSelectedSong] = useState(null);
+    const [selectedSong, setSelectedSong] = useState(() => songIdFromHash() || null);
     const [songData, setSongData] = useState(null);
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        const onHash = () => {
+            const id = songIdFromHash() || null;
+            setSelectedSong((current) => {
+                if (current !== id) setSongData(null);
+                return id;
+            });
+        };
+        window.addEventListener('hashchange', onHash);
+        return () => window.removeEventListener('hashchange', onHash);
+    }, []);
 
     useEffect(() => {
         if (!selectedSong) return undefined;
@@ -19,7 +33,10 @@ export default function App() {
                 if (active) setSongData(song);
             })
             .catch((requestError) => {
-                if (active) setError(requestError.message);
+                if (active) {
+                    setSongData(null);
+                    setError(requestError.message);
+                }
             });
 
         return () => {
@@ -27,15 +44,29 @@ export default function App() {
         };
     }, [selectedSong]);
 
+    const chooseSong = (id) => {
+        if (id) {
+            window.location.hash = id;
+            return;
+        }
+        if (window.location.hash) {
+            window.history.pushState(
+                null,
+                '',
+                `${window.location.pathname}${window.location.search}`,
+            );
+        }
+        setSongData(null);
+        setSelectedSong(null);
+        setError('');
+    };
+
     if (songData) {
         return (
             <ViolinGuitarHero
                 songName={songData.title}
                 songData={songData}
-                onBack={() => {
-                    setSongData(null);
-                    setSelectedSong(null);
-                }}
+                onBack={() => chooseSong(null)}
             />
         );
     }
@@ -58,10 +89,15 @@ export default function App() {
                     </p>
                 </div>
 
-                {error && <p className="text-center text-danger">{error}</p>}
-                <SongCatalog onSelectSong={setSelectedSong} />
+                {selectedSong && !error ? (
+                    <p className="text-center text-light">Loading song...</p>
+                ) : (
+                    <>
+                        {error && <p className="text-center text-danger">{error}</p>}
+                        <SongCatalog onSelectSong={chooseSong} />
+                    </>
+                )}
             </Container>
         </div>
     );
 }
-

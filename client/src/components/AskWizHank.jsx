@@ -1,10 +1,14 @@
 import { useState } from 'react';
 
+const SERVER_NOTE = "Wiz Hank's tutor needs the full studio server.";
+
 export default function AskWizHank({ song, section }) {
     const [prompt, setPrompt] = useState('');
     const [asking, setAsking] = useState(false);
     const [answer, setAnswer] = useState(null);
-    const [error, setError] = useState('');
+    const [error, setError] = useState(
+        import.meta.env.VITE_STATIC === 'true' ? SERVER_NOTE : '',
+    );
 
     const practicing = song?.title
         ? `${song.title}${section?.title ? ` — ${section.title}` : ''}`
@@ -15,6 +19,12 @@ export default function AskWizHank({ song, section }) {
         event.stopPropagation();
         const question = prompt.trim();
         if (!question || asking) return;
+
+        if (import.meta.env.VITE_STATIC === 'true') {
+            setAnswer(null);
+            setError(SERVER_NOTE);
+            return;
+        }
 
         setAsking(true);
         setError('');
@@ -32,14 +42,20 @@ export default function AskWizHank({ song, section }) {
                     },
                 }),
             });
-            const data = await response.json();
-            if (!response.ok) {
-                throw new Error(data.error || 'Wiz Hank could not answer.');
+            let data = null;
+            try {
+                data = await response.json();
+            } catch {
+                data = null;
+            }
+            if (!response.ok || !data?.wizHank) {
+                throw new Error(data?.error || SERVER_NOTE);
             }
             setAnswer(data.wizHank);
         } catch (requestError) {
             setAnswer(null);
-            setError(requestError.message);
+            const offline = requestError instanceof TypeError;
+            setError(offline ? SERVER_NOTE : requestError.message || SERVER_NOTE);
         } finally {
             setAsking(false);
         }

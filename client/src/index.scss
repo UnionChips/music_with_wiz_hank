@@ -26,7 +26,7 @@ body {
             rgba(12, 28, 52, 0.55) 40%,
             rgba(18, 22, 36, 0.78) 100%
         ),
-        url('/wiz_blue.PNG') !important;
+        var(--wiz-blue) !important;
     background-size: cover !important;
     background-position: center top !important;
     background-repeat: no-repeat !important;
@@ -43,7 +43,7 @@ body {
             rgba(10, 24, 48, 0.48) 45%,
             rgba(16, 18, 30, 0.75) 100%
         ),
-        url('/wiz_blue.PNG');
+        var(--wiz-blue);
     background-size: cover;
     background-position: center top;
     background-repeat: no-repeat;
