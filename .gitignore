@@ -134,3 +134,9 @@ data/
 # Licensed local melody for Four. Never commit this directory.
 client/src/songs/local/
 
+# PlatformIO and native firmware test binaries
+.pio/
+firmware/viotin-esp32/test/test_yin
+firmware/viotin-esp32/test/test_led_map
+firmware/viotin-esp32/test/test_ble_proto
+

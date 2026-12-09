@@ -2,12 +2,16 @@ import React, { useEffect, useState } from 'react';
 import Container from 'react-bootstrap/Container';
 import SongCatalog from './components/SongCatalog';
 import ViolinGuitarHero from './components/ViolinGuitarHero';
+import ViotinTuner from './components/ViotinTuner';
 import { fetchSong } from './songs/songApi';
 
 const songIdFromHash = () => window.location.hash.replace(/^#\/?/, '').trim();
+const isTunerRoute = (id) => id === 'tuner' || id === 'tuner-demo';
 
 export default function App() {
-    const [selectedSong, setSelectedSong] = useState(() => songIdFromHash() || null);
+    const [selectedSong, setSelectedSong] = useState(
+        () => songIdFromHash() || null,
+    );
     const [songData, setSongData] = useState(null);
     const [error, setError] = useState('');
 
@@ -24,7 +28,7 @@ export default function App() {
     }, []);
 
     useEffect(() => {
-        if (!selectedSong) return undefined;
+        if (!selectedSong || isTunerRoute(selectedSong)) return undefined;
 
         let active = true;
         setError('');
@@ -61,6 +65,17 @@ export default function App() {
         setError('');
     };
 
+    if (isTunerRoute(selectedSong)) {
+        return (
+            <div className="studio-page">
+                <ViotinTuner
+                    onBack={() => chooseSong(null)}
+                    autoDemo={selectedSong === 'tuner-demo'}
+                />
+            </div>
+        );
+    }
+
     if (songData) {
         return (
             <ViolinGuitarHero
@@ -79,12 +94,16 @@ export default function App() {
                         className="display-4 fw-bold mb-2"
                         style={{
                             color: '#f5e6b8',
-                            textShadow: '0 2px 18px rgba(0,0,0,0.55), 0 0 40px rgba(212,175,55,0.25)',
+                            textShadow:
+                                '0 2px 18px rgba(0,0,0,0.55), 0 0 40px rgba(212,175,55,0.25)',
                         }}
                     >
                         Hieronymus&apos;s studio
                     </h1>
-                    <p className="lead" style={{ color: 'rgba(230, 236, 245, 0.85)' }}>
+                    <p
+                        className="lead"
+                        style={{ color: 'rgba(230, 236, 245, 0.85)' }}
+                    >
                         Choose a song, then practice with Wiz Hank
                     </p>
                 </div>
@@ -93,8 +112,13 @@ export default function App() {
                     <p className="text-center text-light">Loading song...</p>
                 ) : (
                     <>
-                        {error && <p className="text-center text-danger">{error}</p>}
-                        <SongCatalog onSelectSong={chooseSong} />
+                        {error && (
+                            <p className="text-center text-danger">{error}</p>
+                        )}
+                        <SongCatalog
+                            onSelectSong={chooseSong}
+                            onOpenTuner={() => chooseSong('tuner')}
+                        />
                     </>
                 )}
             </Container>

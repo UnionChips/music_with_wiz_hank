@@ -156,6 +156,42 @@ test('modular_cloud sends the song section to the OpenAI-compatible chat API', a
     expect(answer.speech).toMatch(/guide tone/);
 });
 
+test('a live Viotin reading is passed to the tutor with the lesson', async () => {
+    process.env.AI_PROVIDER = 'modular_cloud';
+    process.env.MODULAR_API_KEY = 'sk-test-not-a-real-key';
+    let seen;
+    await callWizHank(
+        'Am I in tune?',
+        {
+            instrument: 'viotin',
+            viotin: {
+                source: 'mock',
+                playedNote: {
+                    note: 'A4',
+                    frequencyHz: 443.2,
+                    cents: 12,
+                    confidence: 96,
+                    inTune: false,
+                },
+                targetNote: 'A4',
+            },
+        },
+        {
+            songId: 'take-five',
+            sectionId: 'head',
+            chatCreate: async (request) => {
+                seen = request;
+                return { choices: [{ message: { content: tutorJson } }] };
+            },
+        },
+    );
+    expect(seen.messages[0].content).toMatch(/Hank's Viotin/);
+    expect(seen.messages[0].content).toMatch(/within 5 cents/);
+    expect(seen.messages[1].content).toMatch(/"note":"A4"/);
+    expect(seen.messages[1].content).toMatch(/"cents":12/);
+    expect(seen.messages[1].content).toMatch(/"targetNote":"A4"/);
+});
+
 test('max uses the local OpenAI-compatible server and a small model', async () => {
     process.env.AI_PROVIDER = 'max';
     let seen;
