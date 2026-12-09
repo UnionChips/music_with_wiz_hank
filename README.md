@@ -99,6 +99,21 @@ Notes in the lesson are played by the JavaScript synth in the browser. `POST /ap
 
 The song catalog is unchanged, including Four and Take Five. Guitar lessons still use `POST /api/robotiar-wizard`.
 
+## Hank's Viotin
+
+The violin can connect to this studio over Bluetooth LE. The page has **Connect Viotin**, a tuner (needle and strobe), and it sends the current lesson note to the fingerboard LEDs. Chrome or Edge on a computer, or Chrome on Android, can open the Bluetooth device. iPhone and iPad browsers cannot; the page says so and still offers a demo.
+
+Nothing here is on the public GitHub Pages site until this branch is merged. To try the tuner on your machine, from `client/`:
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000/#tuner . **Try demo mode** runs the needle, the strobe, and the fingerboard preview with no violin attached. http://localhost:3000/#tuner-demo starts that demo immediately. **Use microphone** is a fallback pitch input. A lesson still sends its current note as the LED target while a demo, a microphone, or a real violin is connected, and Ask Wiz Hank is told the note that was just heard.
+
+The ESP32-S3 firmware, wiring, parts list, and BLE byte layout are in [firmware/viotin-esp32](firmware/viotin-esp32/README.md).
+
 ## Tests
 
 From `backend/`:

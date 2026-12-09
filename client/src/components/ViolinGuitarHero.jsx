@@ -4,6 +4,7 @@ import ViolinFingerboard from './ViolinFingerboard';
 import MusicScoreDisplay from './MusicScoreDisplay';
 import ChordChart from './ChordChart';
 import AskWizHank from './AskWizHank';
+import ViotinLessonBridge from './ViotinLessonBridge';
 import SongTutorialGuide from './SongTutorialGuide';
 
 const CANVAS_W = 1680;
@@ -422,6 +423,8 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
       </div>
 
       <AskWizHank song={songData} section={sectionAtPlayhead(songData, playhead)} />
+
+      <ViotinLessonBridge activeNote={activeNote} nextNote={nextNote} />
 
       <SongTutorialGuide tutorial={songData?.tutorial} />
 

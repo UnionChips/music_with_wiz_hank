@@ -1,0 +1,243 @@
+.viotin-tuner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 28px 20px 48px;
+    color: #f7f5f2;
+}
+
+.viotin-tuner-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.viotin-tuner h1 {
+    margin: 0;
+    color: #f5e6b8;
+    font-size: 2.2rem;
+}
+
+.viotin-tuner-lead {
+    margin: 4px 0 0;
+    color: rgba(230, 236, 245, 0.85);
+}
+
+.viotin-back,
+.viotin-mode,
+.viotin-demo button {
+    font: inherit;
+    font-weight: 800;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.viotin-back {
+    padding: 10px 16px;
+    background: #198754;
+    color: white;
+}
+
+.viotin-face {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.7fr);
+    gap: 18px;
+    align-items: stretch;
+}
+
+.viotin-meter,
+.viotin-side,
+.viotin-demo {
+    background: rgba(12, 18, 32, 0.78);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+
+.viotin-meter {
+    padding: 18px 18px 22px;
+    text-align: center;
+}
+
+.viotin-note {
+    margin: 0;
+    font-size: 6rem;
+    line-height: 0.95;
+    color: #f5e6b8;
+    font-variant-numeric: tabular-nums;
+}
+
+.viotin-note.is-green { color: #4ade80; }
+.viotin-note.is-red { color: #f87171; }
+.viotin-note.is-blue { color: #60a5fa; }
+
+.viotin-readout {
+    margin: 8px 0 0;
+    color: #d6e4f0;
+    font-variant-numeric: tabular-nums;
+}
+
+.viotin-needle {
+    width: min(100%, 460px);
+    height: auto;
+    margin-top: 4px;
+}
+
+.viotin-strobe {
+    height: 92px;
+    margin: 8px auto 0;
+    max-width: 460px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #070b14;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    position: relative;
+}
+
+.viotin-strobe-bands {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -28px;
+    height: 160px;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(148, 163, 184, 0.55) 0 10px,
+        rgba(7, 11, 20, 0.2) 10px 22px
+    );
+}
+
+.viotin-strobe.is-flat .viotin-strobe-bands {
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(248, 113, 113, 0.95) 0 10px,
+        rgba(7, 11, 20, 0.2) 10px 22px
+    );
+}
+
+.viotin-strobe.is-sharp .viotin-strobe-bands {
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(96, 165, 250, 0.95) 0 10px,
+        rgba(7, 11, 20, 0.2) 10px 22px
+    );
+}
+
+.viotin-strobe.is-in-tune .viotin-strobe-bands {
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(74, 222, 128, 0.95) 0 10px,
+        rgba(7, 11, 20, 0.2) 10px 22px
+    );
+}
+
+.viotin-side {
+    padding: 16px;
+}
+
+.viotin-modes,
+.viotin-demo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 16px;
+}
+
+.viotin-mode {
+    padding: 8px 14px;
+    background: #1f2937;
+    color: white;
+}
+
+.viotin-mode.is-on {
+    background: #eab308;
+    color: #1c1408;
+}
+
+.viotin-demo {
+    padding: 14px 16px;
+}
+
+.viotin-demo label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: #f5e6b8;
+}
+
+.viotin-board {
+    position: relative;
+    height: 280px;
+    margin-top: 8px;
+    border-radius: 12px 12px 18px 18px;
+    background: linear-gradient(#3a3a3a, #141414);
+    border: 3px solid #505050;
+    overflow: hidden;
+}
+
+.viotin-board-nut {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 10px;
+    background: #e4e4e7;
+}
+
+.viotin-board-string {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #e2e8f0;
+    transform: translateX(-50%);
+}
+
+.viotin-board-string span {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #111;
+    background: #f5e6b8;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+}
+
+.viotin-board-tick {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.viotin-board-led {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 16px 6px currentColor;
+    border: 2px solid white;
+}
+
+.viotin-board-led.is-green { color: #4ade80; }
+.viotin-board-led.is-red { color: #f87171; }
+.viotin-board-led.is-blue { color: #60a5fa; }
+.viotin-board-led.is-amber { color: #fbbf24; }
+
+@media (max-width: 800px) {
+    .viotin-face {
+        grid-template-columns: 1fr;
+    }
+
+    .viotin-note {
+        font-size: 4.4rem;
+    }
+}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useViotin } from '../viotin/useViotin.js';
 
 const SERVER_NOTE = "Wiz Hank's tutor needs the full studio server.";
 
@@ -9,6 +10,10 @@ export default function AskWizHank({ song, section }) {
     const [error, setError] = useState(
         import.meta.env.VITE_STATIC === 'true' ? SERVER_NOTE : '',
     );
+    const viotin = useViotin();
+    const heard = viotin.pitch?.valid
+        ? `${viotin.pitch.note} (${viotin.pitch.cents > 0 ? '+' : ''}${viotin.pitch.cents} cents)`
+        : '';
 
     const practicing = song?.title
         ? `${song.title}${section?.title ? ` — ${section.title}` : ''}`
@@ -39,6 +44,21 @@ export default function AskWizHank({ song, section }) {
                     learnerContext: {
                         instrument: song?.instrument || 'viotin',
                         skill_level: 'beginner',
+                        viotin: {
+                            source: viotin.source,
+                            playedNote: viotin.pitch?.valid
+                                ? {
+                                      note: viotin.pitch.note,
+                                      frequencyHz: Number(
+                                          viotin.pitch.frequencyHz.toFixed(2),
+                                      ),
+                                      cents: viotin.pitch.cents,
+                                      confidence: viotin.pitch.confidence,
+                                      inTune: viotin.pitch.inTune,
+                                  }
+                                : null,
+                            targetNote: viotin.target?.pitch || null,
+                        },
                     },
                 }),
             });
@@ -55,7 +75,9 @@ export default function AskWizHank({ song, section }) {
         } catch (requestError) {
             setAnswer(null);
             const offline = requestError instanceof TypeError;
-            setError(offline ? SERVER_NOTE : requestError.message || SERVER_NOTE);
+            setError(
+                offline ? SERVER_NOTE : requestError.message || SERVER_NOTE,
+            );
         } finally {
             setAsking(false);
         }
@@ -74,12 +96,37 @@ export default function AskWizHank({ song, section }) {
                 boxShadow: '0 10px 30px -16px rgba(0,0,0,0.45)',
             }}
         >
-            <form onSubmit={ask} style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <form
+                onSubmit={ask}
+                style={{
+                    display: 'flex',
+                    gap: '12px',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                }}
+            >
                 <div style={{ minWidth: '180px' }}>
-                    <div style={{ fontWeight: 800, letterSpacing: '0.04em' }}>Ask Wiz Hank</div>
-                    <div style={{ fontSize: '13px', color: '#6b4e2e' }}>Practicing: {practicing}</div>
+                    <div style={{ fontWeight: 800, letterSpacing: '0.04em' }}>
+                        Ask Wiz Hank
+                    </div>
+                    <div style={{ fontSize: '13px', color: '#6b4e2e' }}>
+                        Practicing: {practicing}
+                    </div>
+                    {heard && (
+                        <div style={{ fontSize: '13px', color: '#6b4e2e' }}>
+                            Viotin hears {heard}
+                        </div>
+                    )}
                 </div>
-                <label htmlFor="ask-wiz-hank" style={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden' }}>
+                <label
+                    htmlFor="ask-wiz-hank"
+                    style={{
+                        position: 'absolute',
+                        width: '1px',
+                        height: '1px',
+                        overflow: 'hidden',
+                    }}
+                >
                     Question for Wiz Hank
                 </label>
                 <input
@@ -112,13 +159,18 @@ export default function AskWizHank({ song, section }) {
                     {asking ? 'Asking...' : 'Ask'}
                 </button>
             </form>
-            {error && <p style={{ margin: '10px 0 0', color: '#9b1c1c' }}>{error}</p>}
+            {error && (
+                <p style={{ margin: '10px 0 0', color: '#9b1c1c' }}>{error}</p>
+            )}
             {answer && (
                 <div style={{ marginTop: '12px' }}>
-                    <p style={{ margin: '0 0 8px', fontSize: '17px' }}>{answer.speech}</p>
+                    <p style={{ margin: '0 0 8px', fontSize: '17px' }}>
+                        {answer.speech}
+                    </p>
                     {answer.exercise && (
                         <p style={{ margin: '0 0 8px', fontSize: '14px' }}>
-                            <strong>{answer.exercise.title}.</strong> {answer.exercise.description}{' '}
+                            <strong>{answer.exercise.title}.</strong>{' '}
+                            {answer.exercise.description}{' '}
                             {answer.exercise.fingering
                                 ? `Fingering: ${String(answer.exercise.fingering).replace(/[.]+$/, '')}. `
                                 : ''}
@@ -128,7 +180,15 @@ export default function AskWizHank({ song, section }) {
                         </p>
                     )}
                     {answer.encouragement && (
-                        <p style={{ margin: 0, fontWeight: 700, color: '#6b4e2e' }}>{answer.encouragement}</p>
+                        <p
+                            style={{
+                                margin: 0,
+                                fontWeight: 700,
+                                color: '#6b4e2e',
+                            }}
+                        >
+                            {answer.encouragement}
+                        </p>
                     )}
                 </div>
             )}
