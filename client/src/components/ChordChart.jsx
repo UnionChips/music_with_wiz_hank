@@ -38,8 +38,14 @@ function barLabel(notes) {
     if (!notes || notes.length === 0) return 'TODO';
     if (notes.every((note) => note.role === 'melody-todo'))
         return notes.map((note) => note.lyric).join(' ');
+    const chords = [];
+    for (const note of notes) {
+        if (!note.chord) continue;
+        if (chords[chords.length - 1] !== note.chord) chords.push(note.chord);
+    }
+    if (chords.length > 0) return chords.join('  ');
     return notes
-        .map((note) => note.chord || note.lyric)
+        .map((note) => note.lyric)
         .filter(Boolean)
         .join('  ');
 }
@@ -89,12 +95,16 @@ export default function ChordChart({ song }) {
                         fontSize: '13px',
                     }}
                 >
-                    {song.melodySource === 'local' ? 'LOCAL MELODY' : 'CHORDS'}
+                    {song.melodySource === 'local'
+                        ? 'LOCAL MELODY'
+                        : song.chartBlurb
+                          ? 'LEAD SHEET'
+                          : 'CHORDS'}
                 </span>
             </div>
             <p style={{ margin: '0 0 4px', color: '#d6d3d1' }}>
-                {song.key} · {song.timeSignature} · medium/up swing · ABAC · 32
-                bars · concert pitch
+                {song.chartSummary ||
+                    `${song.key} · ${song.timeSignature} · medium/up swing · ABAC · 32 bars · concert pitch`}
             </p>
             <p
                 style={{
@@ -105,6 +115,8 @@ export default function ChordChart({ song }) {
             >
                 {song.melodySource === 'local' ? (
                     'The staff is your local melody file. These chords stay on the chart.'
+                ) : song.chartBlurb ? (
+                    song.chartBlurb
                 ) : (
                     <>
                         These are guide tones, not the melody. Add your own
@@ -121,7 +133,7 @@ export default function ChordChart({ song }) {
                     </>
                 )}
             </p>
-            {pickup && song.melodySource !== 'local' && (
+            {pickup && song.melodySource !== 'local' && !song.chartBlurb && (
                 <p style={{ margin: '0 0 12px', color: '#f5f5f4' }}>
                     Pickup · {pickup.pitch?.replace(/[0-9]/g, '')} ·{' '}
                     {pickup.lyric}

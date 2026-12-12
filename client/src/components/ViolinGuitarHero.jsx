@@ -5,6 +5,7 @@ import MusicScoreDisplay from './MusicScoreDisplay';
 import ChordChart from './ChordChart';
 import AskWizHank from './AskWizHank';
 import SongTutorialGuide from './SongTutorialGuide';
+import { rangeForStep } from '../songs/lessonPractice';
 
 const CANVAS_W = 1680;
 const CANVAS_H = 620;
@@ -138,12 +139,16 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   
   const [pausedTime, setPausedTime] = useState(0);
   const [playhead, setPlayhead] = useState(0);
+  const [loopOn, setLoopOn] = useState(false);
+  const [activeStepId, setActiveStepId] = useState(null);
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
   const startTimeRef = useRef(null);
   const playedNotesRef = useRef(new Set());
   const lastPlayheadUpdateRef = useRef(0);
   const isScrubbingRef = useRef(false);
+  const loopRef = useRef(null);
+  const stepRangeRef = useRef(null);
 
   const notesForTimeline = normalizeNotes(songData?.notes || DEFAULT_SONG.notes);
   const timelineDuration = Math.max(1, ...notesForTimeline.map((note) => (note.startTime || 0) + (note.duration || 0)));
@@ -179,8 +184,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     setActiveNote(null);
   };
 
-  const handleTempoChange = (event) => {
-    const nextBpm = Number(event.target.value);
+  const setTempo = (nextBpm) => {
     if (isPlaying && startTimeRef.current !== null) {
       const now = performance.now();
       const elapsed = ((now - startTimeRef.current) * bpm) / BASE_TEMPO_BPM;
@@ -188,6 +192,47 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
       setPausedTime(elapsed);
     }
     setBpm(nextBpm);
+  };
+
+  const handleTempoChange = (event) => {
+    setTempo(Number(event.target.value));
+  };
+
+  const toggleLoop = () => {
+    setLoopOn((on) => {
+      const next = !on;
+      loopRef.current = next
+        ? stepRangeRef.current || { startTime: 0, endTime: timelineDuration }
+        : null;
+      return next;
+    });
+  };
+
+  const beginStep = async (step) => {
+    const range = rangeForStep(notesForTimeline, step);
+    if (!range) return;
+    const nextBpm = step.tempo || bpm;
+    stepRangeRef.current = range;
+    loopRef.current = range;
+    setLoopOn(true);
+    setActiveStepId(step.id);
+    setBpm(nextBpm);
+    setPausedTime(range.startTime);
+    setPlayhead(range.startTime);
+    playedNotesRef.current = new Set(
+      notesForTimeline
+        .filter((note) => note.startTime < range.startTime)
+        .map((note) => note.id),
+    );
+    setActiveNote(null);
+    try {
+      await resumeAudio();
+    } catch {
+      // The lesson clock still starts if the synth cannot.
+    }
+    startTimeRef.current =
+      performance.now() - (range.startTime * BASE_TEMPO_BPM) / nextBpm;
+    setIsPlaying(true);
   };
 
   const handleTogglePlay = async () => {
@@ -218,10 +263,22 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     const notesList = normalizeNotes(songData?.notes || DEFAULT_SONG.notes);
 
     const render = (now) => {
-      const elapsed = isPlaying
+      let elapsed = isPlaying
         ? ((now - startTimeRef.current) * bpm) / BASE_TEMPO_BPM
         : pausedTime;
-      if (isPlaying && elapsed >= timelineDuration + 250) {
+      const loop = loopRef.current;
+      if (isPlaying && loop && elapsed >= loop.endTime) {
+        elapsed = loop.startTime;
+        startTimeRef.current =
+          now - (elapsed * BASE_TEMPO_BPM) / bpm;
+        playedNotesRef.current = new Set(
+          notesList
+            .filter((note) => note.startTime < loop.startTime)
+            .map((note) => note.id),
+        );
+        setActiveNote(null);
+      }
+      if (isPlaying && !loop && elapsed >= timelineDuration + 250) {
         setPausedTime(timelineDuration);
         setPlayhead(timelineDuration);
         setIsPlaying(false);
@@ -422,6 +479,68 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
       </div>
 
       <AskWizHank song={songData} section={sectionAtPlayhead(songData, playhead)} />
+
+      {songData?.lesson?.steps?.length > 0 && (
+        <div
+          aria-label="Lesson practice"
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '10px',
+            alignItems: 'center',
+            backgroundColor: '#2a2a35',
+            padding: '12px 14px',
+            borderRadius: '8px',
+            border: '1px solid rgba(255,255,255,0.1)',
+          }}
+        >
+          {songData.lesson.steps.map((step) => (
+            <button
+              key={step.id}
+              type="button"
+              aria-pressed={activeStepId === step.id}
+              onClick={() => beginStep(step)}
+              style={{
+                ...styles.buttonSecondary,
+                padding: '8px 14px',
+                fontSize: '16px',
+                backgroundColor: activeStepId === step.id ? '#b45309' : '#198754',
+              }}
+            >
+              {step.title}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setTempo(songData.lesson.slowTempo)}
+            style={{ ...styles.buttonSecondary, padding: '8px 14px', fontSize: '16px' }}
+          >
+            Slow practice {songData.lesson.slowTempo} BPM
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setTempo(songData.lesson.balladTempo || songData.defaultTempo || 72)
+            }
+            style={{ ...styles.buttonSecondary, padding: '8px 14px', fontSize: '16px' }}
+          >
+            Ballad tempo {songData.lesson.balladTempo || songData.defaultTempo} BPM
+          </button>
+          <button
+            type="button"
+            aria-pressed={loopOn}
+            onClick={toggleLoop}
+            style={{
+              ...styles.buttonSecondary,
+              padding: '8px 14px',
+              fontSize: '16px',
+              backgroundColor: loopOn ? '#b45309' : '#198754',
+            }}
+          >
+            Loop {loopOn ? 'on' : 'off'}
+          </button>
+        </div>
+      )}
 
       <SongTutorialGuide tutorial={songData?.tutorial} />
 
