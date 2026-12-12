@@ -136,4 +136,27 @@ test('Someone to Watch Over Me is the public-domain refrain in Eb', () => {
     );
     const phraseEnd = song.notes.filter((note) => note.bar <= 8).at(-1);
     expect(song.lesson.steps[1].endNote).toBe(phraseEnd.id);
+
+    // "I" in "I hope that he", and the same note in each A repeat.
+    const hopeNote = song.notes.find(
+        (note) => note.lyric === 'I' && note.chord === 'Ebdim',
+    );
+    expect(hopeNote).toMatchObject({
+        pitch: 'Eb5',
+        string: '1',
+        finger: 3.5,
+        bar: 3,
+    });
+    const samePhrase = [3, 11, 27].map((bar) =>
+        song.notes.find((note) => note.bar === bar && note.chord === 'Ebdim'),
+    );
+    expect(samePhrase.map((note) => note.lyric)).toEqual(['I', 'I', 'Fol-']);
+    expect(
+        samePhrase.every(
+            (note) =>
+                note.pitch === 'Eb5' &&
+                note.string === '1' &&
+                note.finger === 3.5,
+        ),
+    ).toBe(true);
 });

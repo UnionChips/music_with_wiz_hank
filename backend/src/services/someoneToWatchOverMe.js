@@ -40,7 +40,7 @@ const A_BODY = [
     ['F5', 1, 'ing'],
     ['Eb5', 1, 'to', 'Eb'],
     ['D5', 1, 'see,'],
-    ['C5', 1, 'I', 'Ebdim'],
+    ['Eb5', 1, 'I', 'Ebdim'],
     ['Bb4', 1, 'hope'],
     ['Ab4', 1, 'that', 'Bb7'],
     ['G4', 1, 'he'],
