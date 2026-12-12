@@ -1,4 +1,5 @@
 const { takeFiveSong } = require('./takeFive');
+const { gameOfThronesTheme } = require('./gameOfThronesTheme');
 
 const Q = 833;
 
@@ -654,6 +655,7 @@ const SONGS = [
         timeSignature: '4/4', techniques: ['swing', 'guide tones', 'concert pitch', 'first position', 'draft'], sections: FOUR.sections, notes: FOUR.notes,
     },
     takeFiveSong,
+    gameOfThronesTheme,
     {
         id: 'robotiar-blues-lick', instrument: 'guitar', title: 'Robotiar Blues Lick', shortTitle: 'Blues Lick', composer: 'Wiz Hank', key: 'E minor pentatonic', defaultTempo: 100,
         description: 'A four-note electric-guitar exercise for LED fret guidance.', timeSignature: '4/4', techniques: ['alternate picking', 'fret accuracy', 'timing'], sections: [{ id: 'lick', title: 'Low E lick', startNote: 1 }],
@@ -669,6 +671,7 @@ const SONGS = [
 ];
 
 function listSongs(instrument) { return SONGS.filter((song) => !instrument || song.instrument === instrument).map(({ notes, ...song }) => ({ ...song, noteCount: notes.length })); }
+function listPublicSongs(instrument) { return listSongs(instrument).filter((song) => !song.privateDemo); }
 function getSong(id) { return SONGS.find((song) => song.id === id); }
 function findSong(query, instrument) {
     const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -680,4 +683,4 @@ function findSong(query, instrument) {
     });
 }
 
-module.exports = { listSongs, getSong, findSong };
+module.exports = { listSongs, listPublicSongs, getSong, findSong };

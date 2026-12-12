@@ -22,9 +22,12 @@ function refreshStaticCatalog() {
         if (!fs.existsSync(candidate)) continue;
         try {
             const { listSongs, getSong } = require(candidate);
+            // privateDemo songs (the copyrighted Game of Thrones theme) stay
+            // on the full studio. Pages and the committed static catalog
+            // only receive the public list.
             const songs = listSongs()
                 .map((song) => getSong(song.id))
-                .filter(Boolean);
+                .filter((song) => song && !song.privateDemo);
             if (!songs.some((song) => song.id === 'four')) continue;
             fs.writeFileSync(catalogOut, `${JSON.stringify(songs)}\n`);
             return;
