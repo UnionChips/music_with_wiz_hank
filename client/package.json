@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "format": "prettier --write \"**/*.jsx\"",
     "format-check": "prettier --check \"**/*.js\"",
-    "test": "node --test src/viotin/*.test.js src/audio/noteToFreq.test.js src/songs/localMelody.test.js src/songs/passacaglia.test.js"
+    "test": "node --test src/viotin/*.test.js src/audio/noteToFreq.test.js src/songs/localMelody.test.js src/songs/passacaglia.test.js src/songs/lessonPractice.test.js"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free-regular": "^5.0.13",

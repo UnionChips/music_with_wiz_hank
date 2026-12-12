@@ -47,6 +47,13 @@ jobs:
           VITE_STATIC: "true"
         run: npm run build
 
+      - name: Refuse the private Game of Thrones demo
+        run: |
+          if grep -R -q "game-of-thrones-theme" client/dist; then
+            echo "Refusing to publish the copyrighted Game of Thrones theme"
+            exit 1
+          fi
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
