@@ -524,7 +524,8 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
             }
             style={{ ...styles.buttonSecondary, padding: '8px 14px', fontSize: '16px' }}
           >
-            Ballad tempo {songData.lesson.balladTempo || songData.defaultTempo} BPM
+            {songData.lesson.fullTempoLabel || 'Ballad tempo'}{' '}
+            {songData.lesson.balladTempo || songData.defaultTempo} BPM
           </button>
           <button
             type="button"
