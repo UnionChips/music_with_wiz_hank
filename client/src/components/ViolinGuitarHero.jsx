@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { playViolinNote, resumeAudio, setMasterVolume, stopAllNotes } from '../audio/SoundEngine';
 import ViolinFingerboard from './ViolinFingerboard';
 import MusicScoreDisplay from './MusicScoreDisplay';
-import ChordChart from './ChordChart';
 import AskWizHank from './AskWizHank';
 import SongTutorialGuide from './SongTutorialGuide';
 import { rangeForStep } from '../songs/lessonPractice';
@@ -543,8 +542,6 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
       )}
 
       <SongTutorialGuide tutorial={songData?.tutorial} />
-
-      {songData?.sections?.some((section) => Array.isArray(section.bars)) && <ChordChart song={songData} />}
 
       <div style={styles.mainSplit} onClick={handleTogglePlay}>
         <div style={styles.canvasWrapper}>
