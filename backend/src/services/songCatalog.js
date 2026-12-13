@@ -300,10 +300,16 @@ const buildPassacaglia = () => {
 
 const PASSACAGLIA = buildPassacaglia();
 
-// Chorus of "Take Me Out to the Ball Game", transposed down a major second
-// into C from the 1908 York Music Co. vocal (original key D major, 3/4,
-// Tempo di Valse). Each bar is three quarter-note beats.
-// The chromatic G# of the D-major "peanuts" climb is F# here.
+// Chorus in C, 3/4. Sounding pitches and rhythms taken from three ABC lead
+// sheets that agree after transposition into C:
+// - Wikifonia / Albert von Tilzer, Jack Norworth (K:C)
+//   https://github.com/oriolcolomefont/The-Sound-of-AI-workshop/blob/138a0d35ab47782acc1da8abce4ad83057904961/wikifonia-dataset/original-abc/AlbertvonTilzerJackNorworthTakeMeOuttotheBallGame.abc
+// - John Chambers, 2006 (K:F, transposed down a fourth)
+//   https://github.com/syntithenai/abc2book/blob/962838a1ea292019bb8ab220d6da372333a51c77/abcresources/jc/abc_tune_jc_201342978.abc
+// - folk-songs/take-me-out-to-the-ball-game.abc (K:C, an octave higher, transposed down)
+//   https://github.com/SBurrell23/Sheets/blob/d2d881cb1987ed846d19c5688d8fa64d01c2f8b2/songs/folk-songs/take-me-out-to-the-ball-game.abc
+// Where only the first bar's rhythm differs, the quarter-rest form is used
+// (Chambers and Wikifonia): "Take" on beat 1, "me" the high C on beat 3.
 const BALL_FINGER = {
     C4: ['3', 3],
     D4: ['2', 0],
@@ -311,9 +317,11 @@ const BALL_FINGER = {
     F4: ['2', 1.5],
     'F#4': ['2', 2.5],
     G4: ['2', 3],
+    'G#4': ['2', 3.5],
     A4: ['1', 0],
     B4: ['1', 1],
     C5: ['1', 2],
+    D5: ['1', 3],
 };
 
 const BALL_LYRIC_LINES = [
@@ -327,47 +335,40 @@ const BALL_LYRIC_LINES = [
     'At the old ball game',
 ];
 
-// [pitch, beats, lyric] per bar. A bar sums to 3.
+// [pitch, quarter-beats, lyric] per bar. A bar sums to 3.
+// Sounding notes of the opening: C4 C5 A4 G4 E4 G4 D4.
 const BALL_BARS = [
-    // Take me out to the ball game — C E G, not a high C on "me"
-    [['C4', 1, 'Take'], ['E4', 1, 'me'], ['G4', 1, 'out']],
-    [['A4', 1, 'to'], ['G4', 1, 'the'], ['E4', 1, 'ball']],
-    [['G4', 3, 'game']],
-    [['rest', 3, '']],
-    // Take me out with the crowd
-    [['C4', 1, 'Take'], ['E4', 1, 'me'], ['G4', 1, 'out']],
-    [['A4', 1, 'with'], ['G4', 1, 'the'], ['E4', 1, 'crowd']],
-    [['E4', 3, '']],
-    [['rest', 3, '']],
-    // Buy me some — F# is the chromatic note (G# in the original D)
-    [['E4', 1, 'Buy'], ['F4', 1, 'me'], ['F#4', 1, 'some']],
-    [['G4', 1, 'pea-'], ['F4', 1, 'nuts'], ['E4', 1, 'and']],
-    [['D4', 1, 'Crack-'], ['E4', 1, 'er'], ['F4', 1, 'Jack']],
-    [['F4', 3, '']],
-    // I don't care if I never get back — C is the cadence on "back"
-    [['G4', 1, 'I'], ['G4', 1, "don't"], ['G4', 1, 'care']],
-    [['A4', 1, 'if'], ['G4', 1, 'I'], ['F4', 1, 'nev-']],
-    [['E4', 1, 'er'], ['D4', 1, 'get'], ['C4', 1, 'back']],
-    [['C4', 3, '']],
-    // Let me root, root, root for the home team
-    [['C4', 1, 'Let'], ['E4', 1, 'me'], ['G4', 1, 'root,']],
-    [['A4', 1, 'root,'], ['G4', 1, 'root'], ['E4', 1, 'for']],
-    [['G4', 1, 'the'], ['A4', 2, 'home']],
-    [['G4', 3, 'team']],
-    // If they don't win it's a shame
-    [['G4', 1, 'If'], ['G4', 1, 'they'], ['G4', 1, "don't"]],
-    [['A4', 1, 'win'], ['G4', 1, "it's"], ['F4', 1, 'a']],
-    [['E4', 3, 'shame']],
-    [['rest', 3, '']],
-    // one, two, three — C is on "it's", F# is the chromatic on "strikes"
-    [['C4', 1, 'For'], ['D4', 1, "it's"], ['E4', 1, 'one,']],
-    [['F4', 1, 'two,'], ['F#4', 1, 'three'], ['G4', 1, 'strikes,']],
-    [['A4', 1, "you're"], ['G4', 2, 'out']],
-    [['rest', 3, '']],
-    // At the old ball game — F# in the descent, C on "game"
-    [['A4', 1, 'At'], ['G4', 1, 'the'], ['F#4', 1, 'old']],
-    [['E4', 3, 'ball']],
-    [['C4', 3, 'game']],
+    [['C4', 1, 'Take'], ['rest', 1, ''], ['C5', 1, 'me']],
+    [['A4', 1, 'out'], ['G4', 1, 'to'], ['E4', 1, 'the']],
+    [['G4', 3, 'ball']],
+    [['D4', 3, 'game']],
+    [['C4', 1, 'Take'], ['rest', 1, ''], ['C5', 1, 'me']],
+    [['A4', 1, 'out'], ['G4', 1, 'with'], ['E4', 1, 'the']],
+    [['G4', 3, 'crowd']],
+    [['G4', 2, ''], ['rest', 1, '']],
+    [['A4', 1, 'Buy'], ['G#4', 1, 'me'], ['A4', 1, 'some']],
+    [['E4', 1, 'pea-'], ['F4', 1, 'nuts'], ['G4', 1, 'and']],
+    [['A4', 2, 'Crack-'], ['F4', 1, 'er']],
+    [['D4', 3, 'Jack']],
+    [['A4', 2, 'I'], ['A4', 1, "don't"]],
+    [['A4', 1, 'care'], ['B4', 1, 'if'], ['C5', 1, 'I']],
+    [['D5', 1, 'nev-'], ['B4', 1, 'er'], ['A4', 1, 'get']],
+    [['G4', 1, 'back,'], ['E4', 1, 'let'], ['D4', 1, 'me']],
+    [['C4', 1, 'root,'], ['rest', 1, ''], ['C5', 1, 'root,']],
+    [['A4', 1, 'root'], ['G4', 1, 'for'], ['E4', 1, 'the']],
+    [['G4', 3, 'home']],
+    [['D4', 2, 'team,'], ['E4', 1, 'If']],
+    [['C4', 2, 'they'], ['D4', 1, "don't"]],
+    [['E4', 1, 'win'], ['F4', 1, "it's"], ['G4', 1, 'a']],
+    [['A4', 3, 'shame.']],
+    [['A4', 1, ''], ['A4', 1, 'For'], ['B4', 1, "it's"]],
+    [['C5', 3, 'one,']],
+    [['C5', 3, 'two,']],
+    [['C5', 1, 'three'], ['B4', 1, 'strikes,'], ['A4', 1, "you're"]],
+    [['G4', 1, 'out'], ['F#4', 1, 'at'], ['G4', 1, 'the']],
+    [['A4', 3, 'old']],
+    [['B4', 3, 'ball']],
+    [['C5', 3, 'game']],
     [['rest', 3, '']],
 ];
 
@@ -674,10 +675,10 @@ const SONGS = [
         ]),
     },
     {
-        id: 'take-me-out', instrument: 'viotin', title: 'Take Me Out to the Ball Game', shortTitle: 'Baseball Song', composer: 'Jack Norworth / Albert Von Tilzer', key: 'C major', defaultTempo: 108,
-        description: 'Public-domain chorus from the 1908 York Music Co. edition (D major, Tempo di Valse), transposed down a major second into C. First position. The chromatic note is F#.', timeSignature: '3/4', techniques: ['first position', 'string crossing', 'half finger', 'waltz'],
-        chartSummary: 'C major · 3/4 · waltz · chorus · transposed from the 1908 D major vocal',
-        chartBlurb: 'Melody of the chorus from the 1908 York Music Co. print, down a major second. F# is the chromatic note (G# in the original). Chord symbols are not on that page.',
+        id: 'take-me-out', instrument: 'viotin', title: 'Take Me Out to the Ball Game', shortTitle: 'Baseball Song', composer: 'Jack Norworth / Albert Von Tilzer', key: 'C major', defaultTempo: 132,
+        description: 'Public-domain chorus in C, 3/4. The octave leap on "me" is C5. Peanuts is the A–G#–A neighbor. F# is the G–F#–G neighbor in "out at the".', timeSignature: '3/4', techniques: ['first position', 'string crossing', 'half finger', 'waltz'],
+        chartSummary: 'C major · 3/4 · waltz · chorus',
+        chartBlurb: 'Chorus melody from the Wikifonia, John Chambers, and Sheets ABC lead sheets, in C. "me" is the high C. F# is in "out at the".',
         sections: TAKE_ME_OUT_SECTIONS, notes: TAKE_ME_OUT_NOTES,
     },
     {

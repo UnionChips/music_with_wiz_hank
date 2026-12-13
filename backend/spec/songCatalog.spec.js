@@ -7,30 +7,28 @@ describe('public-domain song catalog entries', () => {
         expect(song.sections).toHaveLength(8);
         expect(song.key).toBe('C major');
         expect(song.timeSignature).toBe('3/4');
-        expect(song.notes.slice(0, 7).map(({ pitch, lyric }) => [pitch, lyric])).toEqual([
-            ['C4', 'Take'],
-            ['E4', 'me'],
-            ['G4', 'out'],
-            ['A4', 'to'],
-            ['G4', 'the'],
-            ['E4', 'ball'],
-            ['G4', 'game'],
-        ]);
-        expect(song.notes.some((note) => note.pitch === 'C5' && note.lyric === 'me')).toBe(false);
+        expect(
+            song.notes
+                .filter((note) => note.bar <= 4 && note.role !== 'rest')
+                .map(({ pitch }) => pitch),
+        ).toEqual(['C4', 'C5', 'A4', 'G4', 'E4', 'G4', 'D4']);
+        expect(song.notes.find((note) => note.lyric === 'me')).toMatchObject({
+            pitch: 'C5',
+            string: '1',
+            finger: 2,
+        });
         const some = song.notes.find((note) => note.lyric === 'some');
-        expect(some).toMatchObject({ pitch: 'F#4', string: '2', finger: 2.5 });
-        const strikes = song.notes.find((note) => note.lyric === 'strikes,');
-        expect(strikes).toMatchObject({ pitch: 'G4' });
+        expect(some).toMatchObject({ pitch: 'A4', string: '1', finger: 0 });
+        const neighbor = song.notes.find((note) => note.lyric === 'me' && note.bar === 9);
+        expect(neighbor).toMatchObject({ pitch: 'G#4', string: '2', finger: 3.5 });
+        const at = song.notes.find((note) => note.lyric === 'at');
+        expect(at).toMatchObject({ pitch: 'F#4', string: '2', finger: 2.5 });
         const three = song.notes.find((note) => note.lyric === 'three');
-        expect(three).toMatchObject({ pitch: 'F#4', string: '2', finger: 2.5 });
-        const its = song.notes.find((note) => note.lyric === "it's" && note.bar < 26);
-        expect(its.pitch).not.toBe('C4');
-        const one = song.notes.find((note) => note.lyric === 'one,');
-        expect(one).toMatchObject({ pitch: 'E4' });
-        const back = song.notes.find((note) => note.lyric === 'back');
-        expect(back).toMatchObject({ pitch: 'C4', string: '3', finger: 3 });
+        expect(three).toMatchObject({ pitch: 'C5', string: '1', finger: 2 });
+        const back = song.notes.find((note) => note.lyric === 'back,');
+        expect(back).toMatchObject({ pitch: 'G4' });
         const game = song.notes.filter((note) => note.lyric === 'game');
-        expect(game[game.length - 1]).toMatchObject({ pitch: 'C4' });
+        expect(game.at(-1)).toMatchObject({ pitch: 'C5', string: '1', finger: 2 });
         const dStringFNotes = song.notes.filter(
             (note) => note.pitch === 'F4' && note.string === '2',
         );
