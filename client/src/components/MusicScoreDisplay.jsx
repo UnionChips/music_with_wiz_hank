@@ -105,13 +105,6 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
         const noteY = getPitchY(note.pitch);
 
         if (noteX > -50 && noteX < STAFF_W + 50) {
-          if (note.chord) {
-            ctx.fillStyle = '#7c5a12';
-            ctx.font = 'bold 14px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'alphabetic';
-            ctx.fillText(note.chord, noteX, 18);
-          }
           if (note.role === 'rest' || note.pitch === 'rest') {
             ctx.fillStyle = '#333333';
             ctx.font = 'bold 18px serif';

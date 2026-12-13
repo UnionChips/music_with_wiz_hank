@@ -42,7 +42,7 @@ test('Someone to Watch Over Me is the public-domain refrain in Eb', () => {
     expect(song.privateDemo).toBeUndefined();
     expect(song.instrument).toBe('viotin');
     expect(song.key).toBe('Eb major');
-    expect(song.timeSignature).toBe('4/4');
+    expect(song.timeSignature).toBe('2/2');
     expect(song.defaultTempo).toBe(66);
     expect(song.composer).toMatch(/Gershwin/);
     expect(song.description).toMatch(/Public-domain/);
@@ -50,39 +50,42 @@ test('Someone to Watch Over Me is the public-domain refrain in Eb', () => {
     expect(findSong('watch over me', 'viotin').id).toBe(song.id);
     expect(listSongs('viotin').some((item) => item.id === song.id)).toBe(true);
 
-    expect(song.notes.slice(0, 5).map((note) => note.pitch)).toEqual([
-        'G4',
-        'Bb4',
-        'C5',
-        'Bb4',
-        'G4',
+    expect(song.notes.slice(0, 5).map((note) => [note.pitch, note.lyric, note.lyric2])).toEqual([
+        ['C5', "There's", 'Look-'],
+        ['Bb4', 'a', 'ing'],
+        ['C5', 'say-', 'ev-'],
+        ['Bb4', 'ing', "'ry-"],
+        ['G4', 'old', 'where,'],
     ]);
-    expect(song.notes.slice(0, 5).map((note) => note.lyric)).toEqual([
-        "There's",
-        'a',
-        'some-',
-        'bod-',
-        'y',
+    const refrain = song.notes.filter((note) => note.bar === 19 && note.role !== 'rest');
+    expect(refrain.map((note) => [note.pitch, note.lyric])).toEqual([
+        ['Eb4', "There's"],
+        ['F4', 'a'],
+        ['G4', 'some-'],
+        ['Bb4', 'bod-'],
+        ['C5', 'y'],
+        ['Eb5', "I'm"],
     ]);
+    expect(song.notes.some((note) => note.chord)).toBe(false);
 
-    expect(song.sections.map((section) => section.bars)).toEqual([
-        [1, 8],
-        [9, 16],
-        [17, 24],
-        [25, 32],
+    expect(song.sections.map((section) => section.id)).toEqual([
+        'verse',
+        'a',
+        'a-repeat',
+        'bridge',
+        'c',
     ]);
-    expect(chordsInBar(song, 1)).toEqual(['Eb']);
-    expect(chordsInBar(song, 3)).toEqual(['Ab']);
-    expect(chordsInBar(song, 4)).toEqual(['Bb7']);
-    expect(chordsInBar(song, 17)).toEqual(['Ab']);
-    expect(chordsInBar(song, 21)).toEqual(['D7']);
-    expect(chordsInBar(song, 32)).toEqual(['Eb']);
 
     const beats = song.notes.reduce(
         (sum, note) => sum + note.duration / 833,
         0,
     );
-    expect(beats).toBeCloseTo(128, 1);
+    expect(beats).toBeCloseTo(100, 1);
+    for (let i = 1; i < song.notes.length; i += 1) {
+        const prev = song.notes[i - 1];
+        const next = song.notes[i];
+        expect(next.startTime).toBe(prev.startTime + prev.duration);
+    }
     expect(song.notes.filter((note) => note.role === 'rest').length).toBeGreaterThan(
         0,
     );
@@ -117,11 +120,9 @@ test('Someone to Watch Over Me is the public-domain refrain in Eb', () => {
     expect(f5.every((note) => note.string === '0' && note.finger === 0.5)).toBe(
         true,
     );
-    const lowBb = song.notes.filter((note) => note.pitch === 'Bb3');
-    expect(lowBb.length).toBeGreaterThan(0);
-    expect(
-        lowBb.every((note) => note.string === '3' && note.finger === 1.5),
-    ).toBe(true);
+    const openA = song.notes.filter((note) => note.pitch === 'A4');
+    expect(openA.length).toBeGreaterThan(0);
+    expect(openA.every((note) => note.string === '1' && note.finger === 0)).toBe(true);
 
     expect(song.lesson.slowTempo).toBe(48);
     expect(song.lesson.balladTempo).toBe(66);
@@ -130,43 +131,38 @@ test('Someone to Watch Over Me is the public-domain refrain in Eb', () => {
         'phrase',
         'refrain',
     ]);
-    expect(song.lesson.steps[0]).toMatchObject({
-        startNote: 1,
-        endNote: 5,
-        tempo: 48,
+    expect(song.lesson.steps[0].tempo).toBe(48);
+    expect(song.notes.find((note) => note.id === song.lesson.steps[0].startNote)).toMatchObject({
+        pitch: 'Eb4',
+        lyric: "There's",
     });
+    expect(song.notes.find((note) => note.id === song.lesson.steps[0].endNote).lyric).toBe(
+        "I'm",
+    );
     expect(song.lesson.steps[1].tempo).toBe(56);
     expect(song.lesson.steps[2].tempo).toBe(66);
     expect(song.lesson.steps[2].endNote).toBe(
         song.notes[song.notes.length - 1].id,
     );
-    const phraseEnd = song.notes.filter((note) => note.bar <= 8).at(-1);
-    expect(song.lesson.steps[1].endNote).toBe(phraseEnd.id);
 
-    const hope = song.notes.find(
-        (note) => note.bar === 3 && note.lyric === 'I',
-    );
+    const hope = song.notes.find((note) => note.lyric === 'hope');
     expect(hope).toMatchObject({
+        bar: 21,
         pitch: 'Eb5',
         string: '1',
         finger: 3.5,
     });
-    const know = song.notes.find(
-        (note) => note.bar === 11 && note.lyric === 'I',
-    );
-    expect(know).toMatchObject({
-        pitch: 'Eb5',
-        string: '1',
-        finger: 3.5,
-    });
+    const iHope = song.notes.find((note) => note.bar === 21 && note.lyric === 'I');
+    expect(iHope).toMatchObject({ pitch: 'Eb5', string: '1', finger: 3.5 });
     const follow = song.notes.find((note) => note.lyric === 'Fol-');
     expect(follow).toMatchObject({
-        bar: 27,
+        bar: 45,
         pitch: 'Eb5',
         string: '1',
         finger: 3.5,
     });
-    const he = song.notes.find((note) => note.lyric === 'he' && note.bar === 4);
-    expect(he).toMatchObject({ pitch: 'Ab4', string: '2', finger: 3.5 });
-    expect(he.duration).toBe(1666);
+    const firstMe = song.notes.find((note) => note.lyric === 'me.' && note.bar === 25);
+    expect(firstMe).toMatchObject({ pitch: 'G4', string: '2', finger: 3 });
+    const although = song.notes.find((note) => note.bar === 34 && note.lyric === 'Al-');
+    expect(although).toMatchObject({ pitch: 'F4', string: '2', finger: 1.5 });
 });
