@@ -13,30 +13,42 @@ export default function ViotinFingerboard({
     { name: 'E', color: '#e6c27a' }, 
   ];
 
-  const tapes = [
-    { label: '1st finger', pos: '22%' },
-    { label: '2nd finger', pos: '38%' },
-    { label: '3rd finger', pos: '53%' }, 
-    { label: '4th finger', pos: '62%' },
-  ];
+  const secondPosition = activeNote?.position === 2 || nextNote?.position === 2;
+  const tapes = secondPosition
+    ? [
+        { label: '1st finger', pos: '36%' },
+        { label: '2nd finger', pos: '50%' },
+        { label: '3rd finger', pos: '62%' },
+        { label: '4th finger', pos: '74%' },
+      ]
+    : [
+        { label: '1st finger', pos: '22%' },
+        { label: '2nd finger', pos: '38%' },
+        { label: '3rd finger', pos: '53%' },
+        { label: '4th finger', pos: '62%' },
+      ];
 
   const getDotX = (stringIndex) => {
     const visualIndex = 3 - stringIndex;
     return `${(visualIndex * 25) + 12.5}%`;
   };
 
-  const getDotY = (finger, pitch, stringIndex) => {
+  const getDotY = (finger, pitch, stringIndex, position) => {
     if (finger === 0) return '8%';
     const numericStringIndex = Number(stringIndex);
     // Keep markers just beyond the lower edge of each tape so they remain visible.
     // Low and high finger placements sit on opposite sides of their tape.
-    if (numericStringIndex === 1 && ['A#4', 'Bb4'].includes(pitch)) return '18%';
-    if (numericStringIndex === 1 && pitch === 'B4') return '26%';
-    if (numericStringIndex === 1 && pitch === 'C5') return '30%';
-    if (numericStringIndex === 1 && pitch === 'C#5') return '46%';
+    // Second position sits about one finger higher than these first-position tapes.
+    if (position !== 2) {
+      if (numericStringIndex === 1 && ['A#4', 'Bb4'].includes(pitch)) return '18%';
+      if (numericStringIndex === 1 && pitch === 'B4') return '26%';
+      if (numericStringIndex === 1 && pitch === 'C5') return '30%';
+      if (numericStringIndex === 1 && pitch === 'C#5') return '46%';
+    }
 
     // Interpolate fractional fingers (such as F# half-finger) between tape edges.
-    const markerPositions = [6, 26, 42, 57, 66];
+    // Second position: finger 1 sits where first-position finger 2 sat.
+    const markerPositions = position === 2 ? [6, 40, 55, 68, 78] : [6, 26, 42, 57, 66];
     const lowerFinger = Math.floor(finger);
     const upperFinger = Math.ceil(finger);
     if (lowerFinger >= 0 && upperFinger < markerPositions.length) {
@@ -111,6 +123,16 @@ export default function ViotinFingerboard({
           </div>
         ))}
 
+        {secondPosition && (
+          <div style={{
+            position: 'absolute', top: '12%', left: '50%', transform: 'translateX(-50%)',
+            color: '#f8fafc', fontWeight: '800', fontSize: '18px', letterSpacing: '0.04em',
+            zIndex: 6, whiteSpace: 'nowrap',
+          }}>
+            2nd position
+          </div>
+        )}
+
         {/* Tapes and Labels */}
         {tapes.map((tape, idx) => (
           <React.Fragment key={idx}>
@@ -130,7 +152,7 @@ export default function ViotinFingerboard({
 
         {showNextNote && nextNote && nextNote.finger !== undefined && (
           <div style={{
-            position: 'absolute', left: getDotX(nextNote.string), top: getDotY(nextNote.finger, nextNote.pitch, nextNote.string),
+            position: 'absolute', left: getDotX(nextNote.string), top: getDotY(nextNote.finger, nextNote.pitch, nextNote.string, nextNote.position),
             width: '42px', height: '42px', backgroundColor: '#22c55e', borderRadius: '50%',
             transform: 'translate(-50%, -50%)', boxShadow: '0 0 24px 8px rgba(34, 197, 94, 0.8)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -167,7 +189,7 @@ export default function ViotinFingerboard({
         {/* Scaled Up Glowing Dot */}
         {showActiveNote && activeNote && activeNote.finger !== undefined && (
           <div style={{
-            position: 'absolute', left: getDotX(activeNote.string), top: getDotY(activeNote.finger, activeNote.pitch, activeNote.string),
+            position: 'absolute', left: getDotX(activeNote.string), top: getDotY(activeNote.finger, activeNote.pitch, activeNote.string, activeNote.position),
             width: '48px', height: '48px', backgroundColor: '#ef4444', borderRadius: '50%',
             transform: 'translate(-50%, -50%)', boxShadow: '0 0 30px 12px rgba(239, 68, 68, 0.9)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
