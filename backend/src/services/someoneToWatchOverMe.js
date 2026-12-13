@@ -45,50 +45,46 @@ const FINGER = {
 // Each bar is [chord, [pitch, writtenQuarters, lyric], ...].
 // The builder stores beats as half notes (written quarters / 2).
 const BARS = [
-    // Quarter-lengths. Both lead sheets agree except where a comment says so.
-    // A — "There's a somebody I'm longing to see"
-    ['Eb', ['rest', 1, ''], ['Eb4', 0.5, "There's"], ['F4', 0.5, 'a'], ['G4', 0.5, 'some-'], ['Bb4', 0.5, 'bod-'], ['C5', 0.5, 'y'], ['Eb5', 0.5, "I'm"]],
-    // "see" is D. Chambers has C.
-    ['Eb', ['F5', 0.5, 'long-'], ['F5', 1, 'ing'], ['Eb5', 0.5, 'to'], ['D5', 2, 'see.']],
-    ['Ab', ['Eb5', 0.5, 'I'], ['Eb5', 1, 'hope'], ['D5', 0.5, 'that'], ['C5', 2, 'he']],
-    ['Bb7', ['D5', 0.5, 'Turns'], ['D5', 1, 'out'], ['C5', 0.5, 'to'], ['Bb4', 2, 'be']],
-    ['Eb', ['rest', 1, ''], ['C5', 1, 'Some-'], ['Bb4', 1, 'one'], ['Ab4', 1, "who'll"]],
-    // "ver" is a dotted quarter. Chambers splits it into two quarters.
-    ['Fm', ['Eb5', 2, 'watch'], ['Eb4', 0.5, 'o-'], ['F4', 1.5, 'ver']],
-    // First "me" is G, held a whole bar, then G and F.
-    ['Bb7', ['G4', 4, 'me.']],
-    ['Eb', ['G4', 2, ''], ['F4', 2, '']],
+    // Standard refrain (the dotted "some-"), in written quarters.
+    // The Wikifonia MusicXML, Chambers ABC, and Sheets MusicXML agree with
+    // each other on a different, stepwise refrain (Eb F G Bb C Eb). That
+    // reading is not the refrain this lesson teaches. Half-note beats are
+    // applied in the builder.
+    ['Eb', ['G4', 0.5, "There's"], ['Bb4', 0.5, 'a'], ['C5', 1.5, 'some-'], ['Bb4', 0.5, 'bod-'], ['G4', 1, 'y']],
+    ['Eb', ['F4', 1, "I'm"], ['Eb4', 1, 'long-'], ['D4', 1, 'ing'], ['C4', 1, 'to']],
+    ['Ab', ['Bb3', 1, 'see.'], ['Eb5', 1, 'I'], ['D5', 1, 'hope'], ['C5', 1, 'that']],
+    ['Bb7', ['Ab4', 2, 'he'], ['D5', 1, 'Turns'], ['C5', 1, 'out']],
+    ['Eb', ['Bb4', 1, 'to'], ['Ab4', 1, 'be'], ['rest', 1, ''], ['C5', 1, 'Some-']],
+    ['Fm', ['Ab4', 1, 'one'], ['F4', 1, "who'll"], ['Eb4', 1, 'watch'], ['D4', 1, 'o-']],
+    ['Bb7', ['Eb4', 0.5, 'ver'], ['G4', 2, 'me.'], ['G4', 1.5, '']],
+    ['Eb', ['G4', 2, ''], ['rest', 2, '']],
 
-    // A — "I'm a little lamb who's lost in the wood"
-    ['Eb', ['rest', 1, ''], ['Eb4', 0.5, "I'm"], ['F4', 0.5, 'a'], ['G4', 0.5, 'lit-'], ['Bb4', 0.5, 'tle'], ['C5', 0.5, 'lamb'], ['Eb5', 0.5, "who's"]],
-    // "wood" is D. Chambers has C.
-    ['Eb', ['F5', 0.5, 'lost'], ['F5', 1, 'in'], ['Eb5', 0.5, 'the'], ['D5', 2, 'wood.']],
-    ['Ab', ['Eb5', 0.5, 'I'], ['Eb5', 1, 'know'], ['D5', 0.5, 'I'], ['C5', 2, 'could']],
-    ['Eb', ['D5', 0.5, 'Al-'], ['D5', 1, 'ways'], ['C5', 0.5, 'be'], ['Bb4', 2, 'good']],
-    ['Eb', ['rest', 1, ''], ['C5', 1, 'To'], ['Bb4', 1, 'one'], ['Ab4', 1, "who'll"]],
-    ['Fm', ['Eb5', 2, 'watch'], ['Eb4', 0.5, 'o-'], ['F4', 1.5, 'ver']],
-    // Second "me" resolves to Eb.
-    ['Bb7', ['Eb4', 4, 'me.']],
-    ['Eb', ['Eb4', 1, ''], ['F4', 1, 'Al-'], ['G4', 1, 'though'], ['Bb4', 1, 'he']],
+    ['Eb', ['G4', 0.5, "I'm"], ['Bb4', 0.5, 'a'], ['C5', 1.5, 'lit-'], ['Bb4', 0.5, 'tle'], ['G4', 1, 'lamb']],
+    ['Eb', ['F4', 1, "who's"], ['Eb4', 1, 'lost'], ['D4', 1, 'in'], ['C4', 1, 'the']],
+    ['Ab', ['Bb3', 1, 'wood.'], ['Eb5', 1, 'I'], ['D5', 1, 'know'], ['C5', 1, 'I']],
+    ['Eb', ['Bb4', 1, 'could'], ['C5', 1, 'Al-'], ['C5', 1, 'ways'], ['Bb4', 1, 'be']],
+    // "good" holds across the beat that used to be a rest; "To" is the last quarter.
+    ['Eb', ['Bb4', 3, 'good'], ['C5', 1, 'To']],
+    ['Fm', ['Ab4', 1, 'one'], ['F4', 1, "who'll"], ['Eb4', 1, 'watch'], ['D4', 1, 'o-']],
+    ['Bb7', ['Eb4', 0.5, 'ver'], ['Eb4', 3.5, 'me.']],
+    ['Eb', ['Eb4', 2, ''], ['rest', 2, '']],
 
-    // B — "may not be the man some girls think of as handsome"
-    ['Ab', ['D5', 1, 'may'], ['Eb5', 1, 'not'], ['D5', 1, 'be'], ['Eb5', 1, 'the']],
-    ['Ab', ['F5', 1, 'man'], ['Eb5', 2, 'some'], ['D5', 1, 'girls']],
-    ['Eb', ['F5', 1, 'think'], ['Eb5', 2, 'of'], ['D5', 1, 'as']],
-    ['Eb', ['F5', 1, 'hand-'], ['Eb5', 2, 'some,'], ['C5', 1, 'To']],
-    ['D7', ['Eb5', 1, 'my'], ['D5', 2, 'heart'], ['C5', 1, 'he']],
-    ['G7', ['Eb5', 1, 'car-'], ['D5', 2, 'ries'], ['B4', 1, 'the']],
-    ['C7', ['G4', 4, 'key.']],
-    ['F7', ['G4', 2, ''], ['F4', 2, '']],
+    ['Ab', ['Eb5', 1, 'Al-'], ['F5', 1, 'though'], ['D5', 1, 'he'], ['C5', 1, 'may']],
+    ['Ab', ['D5', 1, 'not'], ['Eb5', 1, 'be'], ['F5', 1, 'the'], ['Eb5', 1, 'man']],
+    ['Eb', ['D5', 1, 'some'], ['F5', 1, 'Girls'], ['Eb5', 1, 'think'], ['D5', 1, 'of']],
+    ['Eb', ['D5', 1, 'as'], ['F4', 1, 'hand-'], ['Eb4', 2, 'some.']],
+    ['D7', ['F4', 1, 'To'], ['Eb4', 1, 'my'], ['D4', 1, 'heart'], ['C4', 1, 'he']],
+    ['G7', ['Eb4', 1, 'car-'], ['D4', 1, 'ries'], ['C4', 1, 'the'], ['Bb4', 1, 'key.']],
+    ['C7', ['Bb4', 2, ''], ['rest', 2, '']],
+    ['F7', ['rest', 4, '']],
 
-    // A — "Won't you tell him please to put on some speed"
-    ['Eb', ['rest', 1, ''], ['Eb4', 0.5, "Won't"], ['F4', 0.5, 'you'], ['G4', 0.5, 'tell'], ['Bb4', 0.5, 'him'], ['C5', 0.5, 'please'], ['Eb5', 0.5, 'to']],
-    ['Eb', ['F5', 0.5, 'put'], ['F5', 1, 'on'], ['Eb5', 0.5, 'some'], ['D5', 2, 'speed,']],
-    ['Ab', ['Eb5', 0.5, 'Fol-'], ['Eb5', 1, 'low'], ['D5', 0.5, 'my'], ['C5', 2, 'lead,']],
-    ['Eb', ['D5', 0.5, 'Oh,'], ['D5', 1, 'how'], ['C5', 0.5, 'I'], ['Bb4', 2, 'need']],
-    ['Eb', ['rest', 1, ''], ['C5', 1, 'Some-'], ['Bb4', 1, 'one'], ['Ab4', 1, 'to']],
-    ['Fm', ['Eb5', 2, 'watch'], ['Eb4', 0.5, 'o-'], ['F4', 1.5, 'ver']],
-    ['Bb7', ['Eb4', 4, 'me.']],
+    ['Eb', ['G4', 0.5, "Won't"], ['Bb4', 0.5, 'you'], ['C5', 1.5, 'tell'], ['Bb4', 0.5, 'him'], ['G4', 1, 'please']],
+    ['Eb', ['F4', 1, 'to'], ['Eb4', 1, 'put'], ['D4', 1, 'on'], ['C4', 1, 'some']],
+    ['Ab', ['Bb3', 1, 'speed,'], ['Eb5', 1, 'Fol-'], ['D5', 1, 'low'], ['C5', 1, 'my']],
+    ['Eb', ['Bb4', 1, 'lead,'], ['D5', 1, 'Oh,'], ['C5', 1, 'how'], ['Bb4', 1, 'I']],
+    ['Eb', ['Ab4', 1, 'need'], ['rest', 1, ''], ['C5', 1, 'Some-'], ['Ab4', 1, 'one']],
+    ['Fm', ['F4', 1, 'to'], ['Eb4', 1, 'watch'], ['D4', 1.5, 'o-'], ['Eb4', 0.5, 'ver']],
+    ['Bb7', ['Eb4', 2, 'me.'], ['rest', 0.5, ''], ['rest', 1.5, '']],
     ['Eb', ['Eb4', 2, ''], ['rest', 2, '']],
 ];
 
@@ -128,19 +124,21 @@ function buildSomeoneToWatchOverMe() {
             const fingering = isRest ? ['1', 0] : FINGER[pitch];
             if (!fingering) throw new Error(`Missing fingering for ${pitch}`);
             const [string, finger] = fingering;
+            const startTime = Math.round(LEAD_IN + beat * Q);
+            beat += beats;
+            const endTime = Math.round(LEAD_IN + beat * Q);
             notes.push({
                 id: id++,
                 string,
                 pitch: isRest ? 'rest' : pitch,
                 finger,
-                startTime: Math.round(LEAD_IN + beat * Q),
-                duration: Math.round(beats * Q),
+                startTime,
+                duration: endTime - startTime,
                 lyric: lyric || '',
                 bar,
                 ...(eventIndex === 0 ? { chord } : {}),
                 role: isRest ? 'rest' : 'melody',
             });
-            beat += beats;
         });
         if (Math.abs(sum - 4) > 1e-6) {
             throw new Error(`Bar ${bar} sums to ${sum} written quarters, not 4`);
@@ -160,7 +158,7 @@ function buildSomeoneToWatchOverMe() {
         key: 'Eb major',
         defaultTempo: 66,
         description:
-            'Public-domain refrain in Eb, cut time. The half note is the beat at 66. The opening is the eighth-note climb Eb F G Bb C Eb. The first "me" is G; the later ones resolve to Eb.',
+            'Public-domain refrain in Eb, cut time. The half note is the beat at 66. The hook is the dotted "some-". The first "me" is G; the later ones resolve to Eb. "good" is a dotted half.',
         timeSignature: '2/2',
         techniques: [
             'first position',
@@ -205,9 +203,9 @@ function buildSomeoneToWatchOverMe() {
             sectionTitle: 'Refrain from the 1926 Harms sheet',
             level: 'Beginner ballad · Eb major · cut time · half note = 66',
             steps: [
-                'Count the half note. "There\'s a somebody I\'m" is eight even eighths after a quarter rest: Eb F G Bb C Eb. Eb is low 1 on D, F is low 2 on D, G is 3 on D, Bb is low 1 on A, C is 2 on A, the last Eb is high 3 on A.',
-                '"I" in "I hope" is Eb5, high 3 on A, and "hope" stays on that Eb. The first "me" is G, 3 on D, held. "good" is a half note, Bb, low 1 on A. The later "me" resolves to Eb.',
-                'The bridge keeps the same rhythm: "man some girls" is F, then Eb for a half, then D. "the" before "key" is B natural, 1 on A. Play the refrain at 66 to the half note.',
+                'Count the half note, not the written quarter. "There\'s a" are two eighths, then the dotted "some-". G is 3 on D, Bb is low 1 on A, C is 2 on A.',
+                '"I" in "I hope" is Eb5, high 3 on A. The first "me" is G, 3 on D, held. "good" is a dotted half, Bb, low 1 on A, and "To" comes in on the last quarter. The later "me" resolves to Eb.',
+                'Play the refrain at 66 to the half note. The bridge reaches F on the E string, low 1. The last "me" is Eb, low 1 on D.',
             ],
             attribution:
                 'Music by George Gershwin, lyrics by Ira Gershwin, from Oh, Kay! Vocal line from New York: Harms Inc., 1926, plate 7851-5.',

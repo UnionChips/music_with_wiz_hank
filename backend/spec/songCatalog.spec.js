@@ -25,8 +25,20 @@ describe('public-domain song catalog entries', () => {
         expect(at).toMatchObject({ pitch: 'F#4', string: '2', finger: 2.5 });
         const three = song.notes.find((note) => note.lyric === 'three');
         expect(three).toMatchObject({ pitch: 'C5', string: '1', finger: 2 });
-        const back = song.notes.find((note) => note.lyric === 'back,');
+        const back = song.notes.find((note) => note.lyric === 'back');
         expect(back).toMatchObject({ pitch: 'G4' });
+        const letMe = song.notes.find((note) => note.lyric === 'Let');
+        expect(letMe).toMatchObject({ pitch: 'C4' });
+        const rootMe = song.notes.find((note) => note.bar === letMe.bar && note.lyric === 'me');
+        expect(rootMe).toMatchObject({ pitch: 'C5', string: '1', finger: 2 });
+        const ifThey = song.notes.find((note) => note.lyric === 'If');
+        expect(ifThey).toMatchObject({ pitch: 'C4' });
+        expect(ifThey.duration).toBe(2 * 833);
+        for (let i = 1; i < song.notes.length; i += 1) {
+            expect(song.notes[i].startTime).toBe(
+                song.notes[i - 1].startTime + song.notes[i - 1].duration,
+            );
+        }
         const game = song.notes.filter((note) => note.lyric === 'game');
         expect(game.at(-1)).toMatchObject({ pitch: 'C5', string: '1', finger: 2 });
         const dStringFNotes = song.notes.filter(
