@@ -1,5 +1,8 @@
+const fs = require('fs');
+const path = require('path');
 const { takeFiveSong } = require('./takeFive');
 const { someoneToWatchOverMe } = require('./someoneToWatchOverMe');
+const { parseMusicXml } = require('./musicxml');
 
 const Q = 833;
 
@@ -335,45 +338,22 @@ const BALL_LYRIC_LINES = [
     'At the old ball game',
 ];
 
+// Melody and lyrics come from songs/take-me-out-to-the-ball-game.musicxml.
 // [pitch, quarter-beats, lyric] per bar. A bar sums to 3.
 // Sounding notes of the opening: C4 C5 A4 G4 E4 G4 D4.
-const BALL_BARS = [
-    [['C4', 1, 'Take'], ['rest', 1, ''], ['C5', 1, 'me']],
-    [['A4', 1, 'out'], ['G4', 1, 'to'], ['E4', 1, 'the']],
-    [['G4', 3, 'ball']],
-    [['D4', 3, 'game']],
-    [['C4', 1, 'Take'], ['rest', 1, ''], ['C5', 1, 'me']],
-    [['A4', 1, 'out'], ['G4', 1, 'with'], ['E4', 1, 'the']],
-    [['G4', 3, 'crowd']],
-    [['G4', 2, ''], ['rest', 1, '']],
-    [['A4', 1, 'Buy'], ['G#4', 1, 'me'], ['A4', 1, 'some']],
-    [['E4', 1, 'pea-'], ['F4', 1, 'nuts'], ['G4', 1, 'and']],
-    [['A4', 2, 'Crack-'], ['F4', 1, 'er']],
-    [['D4', 3, 'Jack']],
-    [['A4', 2, 'I'], ['A4', 1, "don't"]],
-    [['A4', 1, 'care'], ['B4', 1, 'if'], ['C5', 1, 'I']],
-    [['D5', 1, 'nev-'], ['B4', 1, 'er'], ['A4', 1, 'get']],
-    // "back" ends on the descent. "Let me" takes the same octave leap as "Take me".
-    [['G4', 1, 'back'], ['E4', 1, ''], ['D4', 1, '']],
-    [['C4', 1, 'Let'], ['rest', 1, ''], ['C5', 1, 'me']],
-    [['A4', 1, 'root,'], ['G4', 1, 'root,'], ['E4', 1, 'root']],
-    [['G4', 3, 'for the home']],
-    // Sources add a quarter here (Wikifonia D, Chambers and Sheets E). "team" matches "game": a dotted half.
-    [['D4', 3, 'team']],
-    // "If" is the downbeat, then the line rises. A long C on "they" was the collapse.
-    [['C4', 2, 'If'], ['D4', 1, 'they']],
-    [['E4', 1, "don't"], ['F4', 1, 'win'], ['G4', 1, "it's"]],
-    [['A4', 3, 'a shame']],
-    [['A4', 1, ''], ['A4', 1, 'For'], ['B4', 1, "it's"]],
-    [['C5', 3, 'one,']],
-    [['C5', 3, 'two,']],
-    [['C5', 1, 'three'], ['B4', 1, 'strikes,'], ['A4', 1, "you're"]],
-    [['G4', 1, 'out'], ['F#4', 1, 'at'], ['G4', 1, 'the']],
-    [['A4', 3, 'old']],
-    [['B4', 3, 'ball']],
-    [['C5', 3, 'game']],
-    [['rest', 3, '']],
-];
+// "Let me" is the octave leap after "back". "team" is a dotted half.
+// "If" is the downbeat, then the line rises.
+const BALL_SCORE = parseMusicXml(
+    fs.readFileSync(
+        path.join(__dirname, '../../../songs/take-me-out-to-the-ball-game.musicxml'),
+        'utf8',
+    ),
+);
+const BALL_BARS = [];
+for (const event of BALL_SCORE.events) {
+    if (!BALL_BARS[event.bar - 1]) BALL_BARS[event.bar - 1] = [];
+    BALL_BARS[event.bar - 1].push([event.pitch, event.quarters, event.lyric]);
+}
 
 const buildTakeMeOut = () => {
     const notes = [];
