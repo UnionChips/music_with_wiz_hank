@@ -300,84 +300,115 @@ const buildPassacaglia = () => {
 
 const PASSACAGLIA = buildPassacaglia();
 
-// Full score transcription from the supplied image. The final 3/4 cadence is
-// included as its own section so the song does not stop after the first chorus.
-const TAKE_ME_OUT_PATTERNS = [
-    [
-        ['3', 'C4', 3, 1, 'Take'], ['1', 'C5', 2, 1, 'me'], ['1', 'A4', 0, 1, 'out'],
-        ['2', 'G4', 3, 1, 'to'], ['2', 'E4', 1, 1, 'the'], ['2', 'G4', 3, 1, 'ball'],
-        ['2', 'D4', 0, 2, 'game'],
-    ],
-    [
-        ['3', 'C4', 3, 1, 'Take'], ['1', 'C5', 2, 1, 'me'], ['1', 'A4', 0, 1, 'out'],
-        ['2', 'G4', 3, 1, 'with'], ['2', 'E4', 1, 1, 'the'], ['2', 'G4', 3, 2, 'crowd'],
-        ['2', 'G4', 3, 2, ''],
-    ],
-    [
-        ['3', 'A3', 1, 1, 'Buy'], ['3', 'G#3', 0.5, 1, 'me'], ['3', 'A3', 1, 1, 'some'],
-        ['2', 'E4', 1, 1, 'pea-nuts'], ['2', 'F4', 1.5, 1, 'and'], ['2', 'G4', 3, 1, 'Crack'],
-        ['1', 'A4', 0, 1, 'er'], ['2', 'F4', 1.5, 1, 'Jack'], ['2', 'D4', 0, 2, ''],
-    ],
-    [
-        ['1', 'A4', 0, 2, 'I'], ['1', 'A4', 0, 1, "don't"], ['1', 'A4', 0, 1, 'care'],
-        ['1', 'B4', 1, 1, 'if'], ['1', 'C5', 2, 1, 'I'], ['1', 'D5', 3, 1, 'ne-ver'],
-        ['1', 'B4', 1, 1, 'get'], ['1', 'A4', 0, 1, 'back'], ['2', 'G4', 3, 1, 'Let'],
-        ['2', 'E4', 1, 1, 'me'], ['2', 'D4', 0, 1, ''],
-    ],
-    [
-        ['3', 'C4', 3, 1, 'root'], ['1', 'C5', 2, 1, 'root'], ['1', 'A4', 0, 1, 'root'],
-        ['2', 'G4', 3, 1, 'for'], ['2', 'E4', 1, 1, 'the'], ['2', 'G4', 3, 1, 'home'],
-        ['2', 'D4', 0, 2, 'team'], ['2', 'D4', 0, 1, 'If'],
-    ],
-    [
-        ['3', 'C4', 3, 1, 'they'], ['3', 'C4', 3, 1, "don't"], ['2', 'D4', 0, 1, 'win'],
-        ['2', 'E4', 1, 1, "it's"], ['2', 'F4', 1.5, 1, 'a'], ['2', 'F4', 1.5, 2, 'shame'],
-        ['2', 'F4', 1.5, 1, 'For'], ['2', 'E4', 1, 1, "it's"],
-    ],
-    [
-        ['2', 'D4', 0, 1, 'one'], ['2', 'D4', 0, 1, 'two'], ['3', 'C4', 3, 1, 'three'],
-        ['2', 'E4', 1, 1, 'strikes'], ['2', 'F4', 1.5, 1, "you're"], ['2', 'G4', 3, 1, 'out'],
-        ['2', 'E4', 1, 1, 'in'], ['2', 'D4', 0, 1, 'the'],
-    ],
-    [
-        ['2', 'D4', 0, 2, 'old'], ['2', 'G4', 3, 2, 'ball'], ['3', 'C4', 3, 3, 'game'],
-        ['2', 'D4', 0, 2, ''], ['3', 'G3', 0, 2, ''],
-    ],
-];
-
-const buildSections = (patterns) => {
-    const notes = [];
-    let id = 1;
-    let beat = 0;
-    const starts = [];
-    for (const pattern of patterns) {
-        starts.push(id);
-        for (const item of pattern) {
-            const [string, pitch, finger, durationBeats = 1, lyric = ''] = item;
-            notes.push(makeNote(id++, string, pitch, finger, beat, durationBeats, lyric));
-            beat += durationBeats;
-        }
-    }
-    return { notes, starts };
+// Chorus of "Take Me Out to the Ball Game", transposed down a major second
+// into C from the 1908 York Music Co. vocal (original key D major, 3/4,
+// Tempo di Valse). Each bar is three quarter-note beats.
+// The chromatic G# of the D-major "peanuts" climb is F# here.
+const BALL_FINGER = {
+    C4: ['3', 3],
+    D4: ['2', 0],
+    E4: ['2', 1],
+    F4: ['2', 1.5],
+    'F#4': ['2', 2.5],
+    G4: ['2', 3],
+    A4: ['1', 0],
+    B4: ['1', 1],
+    C5: ['1', 2],
 };
 
-const TAKE_ME_OUT = buildSections(TAKE_ME_OUT_PATTERNS);
+const BALL_LYRIC_LINES = [
+    'Take me out to the ball game',
+    'Take me out with the crowd',
+    'Buy me some peanuts and Cracker Jack',
+    "I don't care if I never get back",
+    'Let me root, root, root for the home team',
+    "If they don't win it's a shame",
+    "For it's one, two, three strikes, you're out",
+    'At the old ball game',
+];
+
+// [pitch, beats, lyric] per bar. A bar sums to 3.
+const BALL_BARS = [
+    // Take me out to the ball game — C E G, not a high C on "me"
+    [['C4', 1, 'Take'], ['E4', 1, 'me'], ['G4', 1, 'out']],
+    [['A4', 1, 'to'], ['G4', 1, 'the'], ['E4', 1, 'ball']],
+    [['G4', 3, 'game']],
+    [['rest', 3, '']],
+    // Take me out with the crowd
+    [['C4', 1, 'Take'], ['E4', 1, 'me'], ['G4', 1, 'out']],
+    [['A4', 1, 'with'], ['G4', 1, 'the'], ['E4', 1, 'crowd']],
+    [['E4', 3, '']],
+    [['rest', 3, '']],
+    // Buy me some — F# is the chromatic note (G# in the original D)
+    [['E4', 1, 'Buy'], ['F4', 1, 'me'], ['F#4', 1, 'some']],
+    [['G4', 1, 'pea-'], ['F4', 1, 'nuts'], ['E4', 1, 'and']],
+    [['D4', 1, 'Crack-'], ['E4', 1, 'er'], ['F4', 1, 'Jack']],
+    [['F4', 3, '']],
+    // I don't care if I never get back — C is the cadence on "back"
+    [['G4', 1, 'I'], ['G4', 1, "don't"], ['G4', 1, 'care']],
+    [['A4', 1, 'if'], ['G4', 1, 'I'], ['F4', 1, 'nev-']],
+    [['E4', 1, 'er'], ['D4', 1, 'get'], ['C4', 1, 'back']],
+    [['C4', 3, '']],
+    // Let me root, root, root for the home team
+    [['C4', 1, 'Let'], ['E4', 1, 'me'], ['G4', 1, 'root,']],
+    [['A4', 1, 'root,'], ['G4', 1, 'root'], ['E4', 1, 'for']],
+    [['G4', 1, 'the'], ['A4', 2, 'home']],
+    [['G4', 3, 'team']],
+    // If they don't win it's a shame
+    [['G4', 1, 'If'], ['G4', 1, 'they'], ['G4', 1, "don't"]],
+    [['A4', 1, 'win'], ['G4', 1, "it's"], ['F4', 1, 'a']],
+    [['E4', 3, 'shame']],
+    [['rest', 3, '']],
+    // one, two, three — C is on "it's", F# is the chromatic on "strikes"
+    [['C4', 1, 'For'], ['D4', 1, "it's"], ['E4', 1, 'one,']],
+    [['F4', 1, 'two,'], ['F#4', 1, 'three'], ['G4', 1, 'strikes,']],
+    [['A4', 1, "you're"], ['G4', 2, 'out']],
+    [['rest', 3, '']],
+    // At the old ball game — F# in the descent, C on "game"
+    [['A4', 1, 'At'], ['G4', 1, 'the'], ['F#4', 1, 'old']],
+    [['E4', 3, 'ball']],
+    [['C4', 3, 'game']],
+    [['rest', 3, '']],
+];
+
+const buildTakeMeOut = () => {
+    const notes = [];
+    const sections = [];
+    let id = 1;
+    let beat = 0;
+    BALL_BARS.forEach((events, index) => {
+        const bar = index + 1;
+        if ((bar - 1) % 4 === 0) {
+            const line = (bar - 1) / 4;
+            sections.push({
+                id: `chorus-line-${line + 1}`,
+                title: BALL_LYRIC_LINES[line],
+                startNote: id,
+                startTime: Math.round(1200 + beat * Q),
+                bars: [bar, bar + 3],
+            });
+        }
+        let sum = 0;
+        events.forEach(([pitch, beats, lyric]) => {
+            sum += beats;
+            const isRest = pitch === 'rest';
+            const fingering = isRest ? ['1', 0] : BALL_FINGER[pitch];
+            if (!fingering) throw new Error(`Missing ball-game fingering for ${pitch}`);
+            notes.push({
+                ...makeNote(id++, fingering[0], isRest ? 'rest' : pitch, fingering[1], beat, beats, lyric),
+                bar,
+                role: isRest ? 'rest' : 'melody',
+            });
+            beat += beats;
+        });
+        if (Math.abs(sum - 3) > 1e-6) throw new Error(`Ball game bar ${bar} sums to ${sum}`);
+    });
+    return { notes, sections };
+};
+
+const TAKE_ME_OUT = buildTakeMeOut();
 const TAKE_ME_OUT_NOTES = TAKE_ME_OUT.notes;
-const TAKE_ME_OUT_SECTIONS = TAKE_ME_OUT.starts.map((startNote, index) => ({
-    id: `chorus-line-${index + 1}`,
-    title: [
-        'Take me out to the ball game',
-        'Take me out with the crowd',
-        'Buy me some peanuts and Cracker Jack',
-        "I don't care if I never get back",
-        'Let me root, root, root for the home team',
-        "If they don't win it's a shame",
-        "For it's one, two, three strikes, you're out",
-        'At the old ball game',
-    ][index],
-    startNote,
-    startTime: TAKE_ME_OUT_NOTES[startNote - 1].startTime,
-}));
+const TAKE_ME_OUT_SECTIONS = TAKE_ME_OUT.sections;
 
 // Treble-clef melody transcribed from the user-provided My Girl score image.
 // Rests preserve the printed spacing; bass-clef notes, chords, and lyrics are omitted.
@@ -643,8 +674,11 @@ const SONGS = [
         ]),
     },
     {
-        id: 'take-me-out', instrument: 'viotin', title: 'Take Me Out to the Ball Game', shortTitle: 'Baseball Song', composer: 'Jack Norworth / Albert Von Tilzer', key: 'C major', defaultTempo: 100,
-        description: 'Complete 63-note chorus and ending in a beginner-friendly first-position arrangement.', timeSignature: '3/4', techniques: ['first position', 'string crossing', 'steady rhythm'], sections: TAKE_ME_OUT_SECTIONS, notes: TAKE_ME_OUT_NOTES,
+        id: 'take-me-out', instrument: 'viotin', title: 'Take Me Out to the Ball Game', shortTitle: 'Baseball Song', composer: 'Jack Norworth / Albert Von Tilzer', key: 'C major', defaultTempo: 108,
+        description: 'Public-domain chorus from the 1908 York Music Co. edition (D major, Tempo di Valse), transposed down a major second into C. First position. The chromatic note is F#.', timeSignature: '3/4', techniques: ['first position', 'string crossing', 'half finger', 'waltz'],
+        chartSummary: 'C major · 3/4 · waltz · chorus · transposed from the 1908 D major vocal',
+        chartBlurb: 'Melody of the chorus from the 1908 York Music Co. print, down a major second. F# is the chromatic note (G# in the original). Chord symbols are not on that page.',
+        sections: TAKE_ME_OUT_SECTIONS, notes: TAKE_ME_OUT_NOTES,
     },
     {
         id: 'my-girl', instrument: 'viotin', title: 'My Girl', shortTitle: 'My Girl', composer: 'William “Smokey” Robinson / Ronald White', key: 'G major', defaultTempo: 96,

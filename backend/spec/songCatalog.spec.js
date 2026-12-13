@@ -1,42 +1,43 @@
 const { findSong, getSong, listSongs } = require('../src/services/songCatalog');
 
 describe('public-domain song catalog entries', () => {
-    test('Take Me Out is seeded with the full playable chorus and ending', () => {
+    test('Take Me Out is the 1908 chorus in C, with F# and C in place', () => {
         const song = getSong('take-me-out');
 
-        expect(song.notes).toHaveLength(63);
         expect(song.sections).toHaveLength(8);
-        expect(song.notes.slice(0, 7).map(({ pitch }) => pitch)).toEqual([
-            'C4',
-            'C5',
-            'A4',
-            'G4',
-            'E4',
-            'G4',
-            'D4',
+        expect(song.key).toBe('C major');
+        expect(song.timeSignature).toBe('3/4');
+        expect(song.notes.slice(0, 7).map(({ pitch, lyric }) => [pitch, lyric])).toEqual([
+            ['C4', 'Take'],
+            ['E4', 'me'],
+            ['G4', 'out'],
+            ['A4', 'to'],
+            ['G4', 'the'],
+            ['E4', 'ball'],
+            ['G4', 'game'],
         ]);
-        expect(song.sections.map(({ startNote }) => startNote)).toEqual([
-            1, 8, 15, 24, 35, 43, 51, 59,
-        ]);
-        expect(song.sections.map(({ startTime }) => startTime)).toEqual([
-            1200, 7864, 15361, 23691, 33687, 41184, 48681, 55345,
-        ]);
-        const gSharp = song.notes.find(({ pitch }) => pitch === 'G#3');
-        expect(gSharp).toMatchObject({
-            string: '3',
-            finger: 0.5,
-            startTime: 16194,
-        });
-        expect(Math.max(...song.notes.map((note) => note.startTime + note.duration))).toBe(
-            64508,
-        );
+        expect(song.notes.some((note) => note.pitch === 'C5' && note.lyric === 'me')).toBe(false);
+        const some = song.notes.find((note) => note.lyric === 'some');
+        expect(some).toMatchObject({ pitch: 'F#4', string: '2', finger: 2.5 });
+        const strikes = song.notes.find((note) => note.lyric === 'strikes,');
+        expect(strikes).toMatchObject({ pitch: 'G4' });
+        const three = song.notes.find((note) => note.lyric === 'three');
+        expect(three).toMatchObject({ pitch: 'F#4', string: '2', finger: 2.5 });
+        const its = song.notes.find((note) => note.lyric === "it's" && note.bar < 26);
+        expect(its.pitch).not.toBe('C4');
+        const one = song.notes.find((note) => note.lyric === 'one,');
+        expect(one).toMatchObject({ pitch: 'E4' });
+        const back = song.notes.find((note) => note.lyric === 'back');
+        expect(back).toMatchObject({ pitch: 'C4', string: '3', finger: 3 });
+        const game = song.notes.filter((note) => note.lyric === 'game');
+        expect(game[game.length - 1]).toMatchObject({ pitch: 'C4' });
         const dStringFNotes = song.notes.filter(
             (note) => note.pitch === 'F4' && note.string === '2',
         );
         expect(dStringFNotes.length).toBeGreaterThan(0);
-        expect(
-            dStringFNotes.every((note) => note.finger === 1.5),
-        ).toBe(true);
+        expect(dStringFNotes.every((note) => note.finger === 1.5)).toBe(true);
+        const bars = new Set(song.notes.map((note) => note.bar));
+        expect(bars.size).toBe(32);
     });
 
     test('Passacaglia includes its full theme, variations, reprise, and cadence', () => {

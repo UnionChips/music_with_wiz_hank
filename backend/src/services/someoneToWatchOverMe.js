@@ -8,8 +8,9 @@
  * https://commons.wikimedia.org/wiki/File:Someone_to_watch_over_me_(1926)_sheet_music.pdf
  *
  * The print is in Eb major and cut time. This lesson keeps that key and
- * counts the written quarter note as one beat of a slow 4/4 (66 BPM), so a
- * bar of the sheet is still four beats here. There is no pickup before the
+ * counts the written half note as the beat (66 BPM). A bar is two beats.
+ * A written quarter is half a beat, so the dotted "some-" feels like the
+ * song and the pulse is not twice as slow. There is no pickup before the
  * refrain barline; "There's a" are the two eighths on the downbeat.
  *
  * Fingerings stay in first position on G3 D4 A4 E5. The 1926 page has a
@@ -35,7 +36,8 @@ const FINGER = {
     F5: ['0', 0.5],
 };
 
-// Each bar is [chord, [pitch, beats, lyric], ...]. Beats are written quarters.
+// Each bar is [chord, [pitch, writtenQuarters, lyric], ...].
+// The builder stores beats as half notes (written quarters / 2).
 const BARS = [
     // A — "There's a somebody I'm longing to see"
     ['Eb', ['G4', 0.5, "There's"], ['Bb4', 0.5, 'a'], ['C5', 1.5, 'some-'], ['Bb4', 0.5, 'bod-'], ['G4', 1, 'y']],
@@ -44,15 +46,17 @@ const BARS = [
     ['Bb7', ['Ab4', 2, 'he'], ['D5', 1, 'Turns'], ['C5', 1, 'out']],
     ['Eb', ['Bb4', 1, 'to'], ['Ab4', 1, 'be'], ['rest', 1, ''], ['C5', 1, 'Some-']],
     ['Fm', ['Ab4', 1, 'one'], ['F4', 1, "who'll"], ['Eb4', 1, 'watch'], ['D4', 1, 'o-']],
-    ['Bb7', ['Eb4', 0.5, 'ver'], ['G4', 2, 'me.'], ['G4', 1.5, '']],
-    ['Eb', ['G4', 2, ''], ['rest', 2, '']],
+    // First "me" is Eb, the tonic, not G. It fills the rest of the bar.
+    ['Bb7', ['Eb4', 0.5, 'ver'], ['Eb4', 3.5, 'me.']],
+    ['Eb', ['rest', 4, '']],
 
     // A — "I'm a little lamb who's lost in the wood"
     ['Eb', ['G4', 0.5, "I'm"], ['Bb4', 0.5, 'a'], ['C5', 1.5, 'lit-'], ['Bb4', 0.5, 'tle'], ['G4', 1, 'lamb']],
     ['Eb', ['F4', 1, "who's"], ['Eb4', 1, 'lost'], ['D4', 1, 'in'], ['C4', 1, 'the']],
     ['Ab', ['Bb3', 1, 'wood.'], ['Eb5', 1, 'I'], ['D5', 1, 'know'], ['C5', 1, 'I']],
     ['Eb', ['Bb4', 1, 'could'], ['C5', 1, 'Al-'], ['C5', 1, 'ways'], ['Bb4', 1, 'be']],
-    ['Eb', ['Bb4', 2, 'good'], ['rest', 1, ''], ['C5', 1, 'To']],
+    // "good" is a dotted half; "To" enters on the last quarter.
+    ['Eb', ['Bb4', 3, 'good'], ['C5', 1, 'To']],
     ['Fm', ['Ab4', 1, 'one'], ['F4', 1, "who'll"], ['Eb4', 1, 'watch'], ['D4', 1, 'o-']],
     ['Bb7', ['Eb4', 0.5, 'ver'], ['Eb4', 3.5, 'me.']],
     ['Eb', ['Eb4', 2, ''], ['rest', 2, '']],
@@ -107,8 +111,9 @@ function buildSomeoneToWatchOverMe() {
         }
         const [chord, ...events] = barEvents;
         let sum = 0;
-        events.forEach(([pitch, beats, lyric], eventIndex) => {
-            sum += beats;
+        events.forEach(([pitch, writtenQuarters, lyric], eventIndex) => {
+            sum += writtenQuarters;
+            const beats = writtenQuarters / 2;
             const isRest = pitch === 'rest';
             const fingering = isRest ? ['1', 0] : FINGER[pitch];
             if (!fingering) throw new Error(`Missing fingering for ${pitch}`);
@@ -128,7 +133,7 @@ function buildSomeoneToWatchOverMe() {
             beat += beats;
         });
         if (Math.abs(sum - 4) > 1e-6) {
-            throw new Error(`Bar ${bar} sums to ${sum}, not 4`);
+            throw new Error(`Bar ${bar} sums to ${sum} written quarters, not 4`);
         }
     });
 
@@ -145,8 +150,8 @@ function buildSomeoneToWatchOverMe() {
         key: 'Eb major',
         defaultTempo: 66,
         description:
-            'Public-domain refrain from the 1926 Harms edition (plate 7851-5), Eb major, counted from the written quarters at 66 BPM. First position. "I" in "I hope" is Eb5, high 3 on A.',
-        timeSignature: '4/4',
+            'Public-domain refrain from the 1926 Harms edition (plate 7851-5), Eb major, cut time. The half note is the beat at 66 BPM. First position. The first "me" is Eb.',
+        timeSignature: '2/2',
         techniques: [
             'first position',
             'string crossing',
@@ -154,7 +159,7 @@ function buildSomeoneToWatchOverMe() {
             'slow ballad',
         ],
         chartSummary:
-            'Eb major · written quarters · slow ballad · AABA refrain · 32 bars',
+            'Eb major · cut time · half note = 66 · AABA refrain · 32 bars',
         chartBlurb:
             'Lead sheet of the refrain from the 1926 Harms vocal line. Chord symbols are a practice frame; the print has a piano part and no chord symbols.',
         sections,
@@ -188,11 +193,11 @@ function buildSomeoneToWatchOverMe() {
         },
         tutorial: {
             sectionTitle: 'Refrain from the 1926 Harms sheet',
-            level: 'Beginner ballad · Eb major · 66 BPM',
+            level: 'Beginner ballad · Eb major · cut time · half note = 66',
             steps: [
-                'The refrain starts on the downbeat, two eighths: G then Bb, "There\'s a", then the dotted "some-". G is 3 on D, Bb is low 1 on A, C is 2 on A.',
-                '"I" in "I hope that he" is Eb5, high 3 on the A string, over the leap up from Bb. "he" is a longer Ab, high 3 on D. The same Eb5 comes back on "I know" and on "Fol-".',
-                'Play the whole refrain at 66. The bridge reaches F on the E string, low 1. The last "me" resolves to Eb, low 1 on D.',
+                'Count the half note. "There\'s a" are two eighths, then the dotted "some-" — that long-short is one beat plus a bit, not two slow quarters. G is 3 on D, Bb is low 1 on A, C is 2 on A.',
+                '"I" in "I hope that he" is Eb5, high 3 on A. The first "me" is Eb, low 1 on D, not G. "good" is a dotted half, and "To" comes in on the last quarter of that bar.',
+                'Play the refrain at 66 to the half note. The bridge reaches F on the E string, low 1. The last "me" resolves to Eb, low 1 on D.',
             ],
             attribution:
                 'Music by George Gershwin, lyrics by Ira Gershwin, from Oh, Kay! Vocal line from New York: Harms Inc., 1926, plate 7851-5.',
@@ -204,7 +209,7 @@ function buildSomeoneToWatchOverMe() {
             licenseUrl:
                 'https://imslp.org/wiki/Someone_to_Watch_Over_Me_(Gershwin,_George)',
             changes:
-                'Refrain only, fingered in first position for G3 D4 A4 E5. Written quarters are the lesson beat. Chord symbols are a practice frame, not printed in the 1926 edition.',
+                'Refrain only, fingered in first position for G3 D4 A4 E5. The half note is the lesson beat. The first "me" is Eb and "good" is a dotted half. Chord symbols are a practice frame, not printed in the 1926 edition.',
         },
     };
 }

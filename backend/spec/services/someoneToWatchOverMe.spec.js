@@ -42,7 +42,7 @@ test('Someone to Watch Over Me is the public-domain refrain in Eb', () => {
     expect(song.privateDemo).toBeUndefined();
     expect(song.instrument).toBe('viotin');
     expect(song.key).toBe('Eb major');
-    expect(song.timeSignature).toBe('4/4');
+    expect(song.timeSignature).toBe('2/2');
     expect(song.defaultTempo).toBe(66);
     expect(song.composer).toMatch(/Gershwin/);
     expect(song.description).toMatch(/Public-domain/);
@@ -82,7 +82,7 @@ test('Someone to Watch Over Me is the public-domain refrain in Eb', () => {
         (sum, note) => sum + note.duration / 833,
         0,
     );
-    expect(beats).toBeCloseTo(128, 1);
+    expect(beats).toBeCloseTo(64, 1);
     expect(song.notes.filter((note) => note.role === 'rest').length).toBeGreaterThan(
         0,
     );
@@ -168,5 +168,11 @@ test('Someone to Watch Over Me is the public-domain refrain in Eb', () => {
     });
     const he = song.notes.find((note) => note.lyric === 'he' && note.bar === 4);
     expect(he).toMatchObject({ pitch: 'Ab4', string: '2', finger: 3.5 });
-    expect(he.duration).toBe(1666);
+    expect(he.duration).toBe(833);
+    const firstMe = song.notes.find((note) => note.lyric === 'me.' && note.bar === 7);
+    expect(firstMe).toMatchObject({ pitch: 'Eb4', string: '2', finger: 0.5 });
+    expect(firstMe.duration).toBe(Math.round(1.75 * 833));
+    const good = song.notes.find((note) => note.lyric === 'good');
+    expect(good).toMatchObject({ pitch: 'Bb4', bar: 13 });
+    expect(good.duration).toBe(Math.round(1.5 * 833));
 });
