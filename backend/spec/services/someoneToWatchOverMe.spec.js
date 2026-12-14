@@ -140,6 +140,8 @@ test('Someone to Watch Over Me is the public-domain refrain in Eb', () => {
         "I'm",
     );
     expect(song.lesson.steps[1].tempo).toBe(56);
+    expect(song.lesson.steps[1].title).toBe('2. First A (bars 1-8)');
+    expect(song.lesson.steps[1].hint).toBe('A is the first section of the refrain.');
     expect(song.lesson.steps[2].tempo).toBe(66);
     expect(song.lesson.steps[2].endNote).toBe(
         song.notes[song.notes.length - 1].id,
