@@ -9,6 +9,8 @@
  * second copy of the pitches.
  *
  * Notes still worth a look on the sheet:
+ *   Bar 1 — four middle-line B4 quarters. A slur follows them.
+ *   Bar 3 — "ba- by boy" sits on G. The moving line is bar 2.
  *   Bar 4 and bar 28 — which of the middle notes are eighths.
  *   Bar 8 — read as a rest bar after the whole-note Lorraine.
  *   Bar 10, bar 12, bar 17, bar 19, bar 26 — the eighth-note runs.
@@ -171,7 +173,7 @@ function buildSweetLorraine() {
             sectionTitle: 'Melody from the lead sheet',
             level: 'G major · 4/4 · quarter = 96',
             steps: [
-                "Count the quarter. Bar 1 is I've (B, 1 on A), just (B), then found joy held on C (2 on A).",
+                "Count the quarter. Bar 1 stays on B (1 on A): I've, just, found, joy. Bar 2 steps up: A, B, C, D, then B, A.",
                 'Bar 5, choo-choo toy: E, E, then F# held. Bar 30, when I marry: E, E, F#, G, A, then B held on Lor-, and Lorraine is a whole note on G.',
                 'The G major scale sits under the lesson as its own loop: G3 up to G4 and back, first position.',
             ],

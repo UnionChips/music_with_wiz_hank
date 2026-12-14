@@ -56,11 +56,20 @@ test('Sweet Lorraine matches the MusicXML note for note', () => {
     Object.values(sums).forEach((sum) => expect(sum).toBe(4));
 
     const bar1 = song.notes.filter((note) => note.bar === 1);
-    expect(bar1.map((note) => note.pitch)).toEqual(['B4', 'B4', 'C5']);
-    expect(bar1.map((note) => note.lyric)).toEqual([
-        "I've",
-        'just',
-        'found joy',
+    expect(bar1.map((note) => `${note.pitch}:${note.lyric}`)).toEqual([
+        "B4:I've",
+        'B4:just',
+        'B4:found',
+        'B4:joy',
+    ]);
+    const bar2 = song.notes.filter((note) => note.bar === 2);
+    expect(bar2.map((note) => note.pitch)).toEqual([
+        'A4',
+        'B4',
+        'C5',
+        'D5',
+        'B4',
+        'A4',
     ]);
 
     const bar30 = song.notes.filter((note) => note.bar === 30);
