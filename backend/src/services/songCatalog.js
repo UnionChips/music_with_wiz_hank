@@ -1,6 +1,7 @@
 const { takeFiveSong } = require('./takeFive');
 const { someoneToWatchOverMe } = require('./someoneToWatchOverMe');
 const { clairDeLune } = require('./clairDeLune');
+const { sweetLorraine } = require('./sweetLorraine');
 
 const Q = 833;
 
@@ -625,6 +626,7 @@ const FOUR = buildFour();
 const SONGS = [
     someoneToWatchOverMe,
     clairDeLune,
+    sweetLorraine,
     {
         id: 'passacaglia', instrument: 'viotin', title: 'Passacaglia (Handel) — Full Song', shortTitle: 'Passacaglia', composer: 'G. F. Handel', key: 'G minor', defaultTempo: 72,
         description: 'First-position tutorial with theme, variations, and reprise.', timeSignature: '3/4', techniques: ['first position', 'string crossing', 'arpeggios', 'scale runs'],
