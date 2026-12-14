@@ -56,23 +56,21 @@ test('Sweet Lorraine matches the MusicXML note for note', () => {
     Object.values(sums).forEach((sum) => expect(sum).toBe(4));
 
     const bar1 = song.notes.filter((note) => note.bar === 1);
-    expect(bar1.map((note) => note.pitch)).toEqual(['B4', 'B4', 'C5', 'D5']);
+    expect(bar1.map((note) => note.pitch)).toEqual(['B4', 'B4', 'C5']);
     expect(bar1.map((note) => note.lyric)).toEqual([
         "I've",
         'just',
-        'found',
-        'joy',
+        'found joy',
     ]);
 
-    const bar12 = song.notes.filter((note) => note.bar === 12);
-    expect(bar12.map((note) => `${note.pitch}:${note.lyric}`)).toEqual([
-        'G4:when',
-        'F#4:you',
-        'G4:see',
-        'A4:them',
-        'B4:you',
-        'F#4:will',
-        'rest:',
+    const bar30 = song.notes.filter((note) => note.bar === 30);
+    expect(bar30.map((note) => `${note.pitch}:${note.lyric}`)).toEqual([
+        'E4:when',
+        'E4:I',
+        'F#4:mar-',
+        'G4:-ry',
+        'A4:sweet',
+        'B4:Lor-',
     ]);
 
     const hank = song.tutorial.hankNotes;
@@ -80,7 +78,7 @@ test('Sweet Lorraine matches the MusicXML note for note', () => {
     expect(hank.practiceTempo).toBeLessThan(song.defaultTempo);
     expect(hank.why).toMatch(/eighth/i);
     expect(hank.why).toMatch(/bar 12/);
-    expect(hank.why).toMatch(/bar 5/);
+    expect(hank.why).toMatch(/Bar 5/);
     const hankNotes = song.notes.filter(
         (note) => note.id >= hank.startNote && note.id <= hank.endNote,
     );

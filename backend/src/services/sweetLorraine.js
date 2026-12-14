@@ -8,20 +8,15 @@
  * This file turns that score into Viotin notes. It does not keep a
  * second copy of the pitches.
  *
- * Notes to check against the sheet, because the image is small:
- *   Bar 1 — "found" / "joy" are two quarters, C5 then D5. A slur joins them.
- *   Bars 3–4 — lyric syllables are grouped onto the noteheads that were measured.
- *     "an-oth-er" is one note and "brand new" is one note.
- *   Bar 5 — "toy" is a half note on E4.
- *   Bar 7 — the held "-raine" is C5. The oval sits high in the staff and
- *     could be read a step either way.
- *   Bar 12 — the pink bar. Six eighths (G4 F#4 G4 A4 B4 F#4) and a quarter rest.
- *   Bar 14 and bar 30 — the eighths under the beam follow the measured heads.
- *   Bar 15 — "-raine" is a whole note on A4.
- *   Bar 18 and bar 20 — "sun" and "smile" are dotted halves.
- *   Bar 19 — three E5s in a row; the middle one may be F#5.
- *   Bar 22 — "one" is a half note, then a half rest.
- *   Bar 32 — three F#5 quarters. Confirm them; they sit at the end of the last system.
+ * Notes still worth a look on the sheet:
+ *   Bar 4 and bar 28 — which of the middle notes are eighths.
+ *   Bar 8 — read as a rest bar after the whole-note Lorraine.
+ *   Bar 10, bar 12, bar 17, bar 19, bar 26 — the eighth-note runs.
+ *   Bar 12 — six eighths, then a quarter rest.
+ *   Bar 21 — the sixth eighth has no new syllable.
+ *   Bar 24 — "each" may be an eighth pickup, not a quarter.
+ *   Bar 30 — "Lor-" may be an eighth and "-raine" may share that bar.
+ *   Bar 32 — three E5 quarters. They may be a turnaround, or not notes.
  *
  * No metronome mark on the sheet. 96 is a practice tempo for the quarter.
  * Viotin G3 D4 A4 E5, first position. Fingering matches the fretboard map.
@@ -36,6 +31,7 @@ const LEAD_IN = 1200;
 const SCORE = path.join(__dirname, '../../../songs/sweet-lorraine.musicxml');
 
 const FINGER = {
+    D4: ['2', 0],
     E4: ['2', 1],
     'F#4': ['2', 2.5],
     G4: ['2', 3],
@@ -175,8 +171,8 @@ function buildSweetLorraine() {
             sectionTitle: 'Melody from the lead sheet',
             level: 'G major · 4/4 · quarter = 96',
             steps: [
-                "Count the quarter. Bar 1 is I've (B, 1 on A), just (B), found (C, 2 on A), joy (D, 3 on A).",
-                'Bar 5, choo-choo toy, is E on the D string: low 1, low 1, then a half note. The pink bar (bar 12) is eighth notes: G, F#, G, A, B, F#.',
+                "Count the quarter. Bar 1 is I've (B, 1 on A), just (B), then found joy held on C (2 on A).",
+                'Bar 5, choo-choo toy: E, E, then F# held. Bar 30, when I marry: E, E, F#, G, A, then B held on Lor-, and Lorraine is a whole note on G.',
                 'The G major scale sits under the lesson as its own loop: G3 up to G4 and back, first position.',
             ],
             hankNotes: {
@@ -186,7 +182,7 @@ function buildSweetLorraine() {
                 endNote: bridgeEnd.id,
                 tempo: 80,
                 practiceTempo: 66,
-                why: "Hardest passage on the sheet. Bar 17 is eight eighths, when it's raining I don't miss the, climbing C D E F# and turning back to C. The F# is 1 on the open E, so the run crosses off the A string. Bar 18 holds sun. Stum also marked bar 5 (choo-choo toy, a tie onto a half note) and the pink bar 12 (when you see them you will, six eighths). Those are shorter. This loop is the long eighth-note run.",
+                why: "Hardest passage on the sheet. Bar 17 is the bridge run, when it's raining I don't: eighths B C D E, then I and don't held. The E is the open E string, so the run leaves the A string. Bar 18 is miss the sun, two C quarters and a C half. Bar 5 (choo-choo toy) and the pink bar 12 are shorter eighth or tie spots, so they are named here and not the loop.",
             },
             attribution:
                 'Music by Cliff Burwell, lyrics by Mitchell Parish. Melody and lyrics read from the G-major lead sheet Stum supplied.',
