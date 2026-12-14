@@ -178,7 +178,8 @@ function buildSomeoneToWatchOverMe() {
                 },
                 {
                     id: 'phrase',
-                    title: '2. First A',
+                    title: '2. First A (bars 1-8)',
+                    hint: 'A is the first section of the refrain.',
                     startNote: refrain.id,
                     endNote: firstPhraseEnd.id,
                     tempo: 56,

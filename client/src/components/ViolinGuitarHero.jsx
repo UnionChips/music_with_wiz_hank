@@ -1,16 +1,18 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { playViolinNote, resumeAudio, setMasterVolume, stopAllNotes } from '../audio/SoundEngine';
 import ViolinFingerboard from './ViolinFingerboard';
 import MusicScoreDisplay from './MusicScoreDisplay';
 import AskWizHank from './AskWizHank';
 import SongTutorialGuide from './SongTutorialGuide';
 import { rangeForStep } from '../songs/lessonPractice';
+import { buildScaleNotes } from '../songs/scaleLoop';
 
 const CANVAS_W = 1680;
 const CANVAS_H = 620;
 const HIT_LINE_FRAC = 0.14;
 const HIT_LINE_X = Math.round(CANVAS_W * HIT_LINE_FRAC);
 const BASE_TEMPO_BPM = 72;
+const NOTE_PX_PER_MS = 0.3;
 
 const PITCH_MAP = {
   'G3': { string: 3, finger: 0 },
@@ -140,6 +142,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const [playhead, setPlayhead] = useState(0);
   const [loopOn, setLoopOn] = useState(false);
   const [activeStepId, setActiveStepId] = useState(null);
+  const [scaleOn, setScaleOn] = useState(false);
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
   const startTimeRef = useRef(null);
@@ -148,9 +151,25 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const isScrubbingRef = useRef(false);
   const loopRef = useRef(null);
   const stepRangeRef = useRef(null);
+  const elapsedRef = useRef(0);
+  const highwayDragRef = useRef(null);
+  const suppressClickRef = useRef(false);
+  const resumeAfterScaleRef = useRef(null);
 
-  const notesForTimeline = normalizeNotes(songData?.notes || DEFAULT_SONG.notes);
+  const songNotes = useMemo(
+    () => normalizeNotes(songData?.notes || DEFAULT_SONG.notes),
+    [songData],
+  );
+  const scaleNotes = useMemo(
+    () => buildScaleNotes(songData?.key, (pitch) => PITCH_MAP[pitch]),
+    [songData?.key],
+  );
+  const notesForTimeline = scaleOn ? scaleNotes : songNotes;
   const timelineDuration = Math.max(1, ...notesForTimeline.map((note) => (note.startTime || 0) + (note.duration || 0)));
+  const displaySong = useMemo(
+    () => (scaleOn ? { ...songData, notes: scaleNotes } : songData),
+    [scaleOn, songData, scaleNotes],
+  );
   const nextNote = [...notesForTimeline]
     .sort((left, right) => left.startTime - right.startTime)
     .find((note) => !playedNotesRef.current.has(note.id));
@@ -172,15 +191,78 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     };
   }, []);
 
-  const handleSeek = (event) => {
-    const nextTime = Number(event.target.value);
-    setPausedTime(nextTime);
+  const seekTo = (rawTime) => {
+    const nextTime = Math.min(Math.max(0, rawTime), timelineDuration);
+    elapsedRef.current = nextTime;
     setPlayhead(nextTime);
-    startTimeRef.current = isPlaying
-      ? performance.now() - (nextTime * BASE_TEMPO_BPM) / bpm
-      : startTimeRef.current;
-    playedNotesRef.current = new Set(notesForTimeline.filter((note) => note.startTime <= nextTime).map((note) => note.id));
-    setActiveNote(null);
+    if (isPlaying) {
+      startTimeRef.current = performance.now() - (nextTime * BASE_TEMPO_BPM) / bpm;
+    } else {
+      setPausedTime(nextTime);
+    }
+    playedNotesRef.current = new Set(
+      notesForTimeline.filter((note) => note.startTime <= nextTime).map((note) => note.id),
+    );
+    const sounding = [...notesForTimeline].reverse().find((note) => (
+      note.pitch !== 'rest'
+      && note.role !== 'rest'
+      && note.startTime <= nextTime
+      && note.startTime + (note.duration || 0) > nextTime
+    ));
+    setActiveNote(sounding || null);
+    const lyricNote = [...notesForTimeline].reverse().find((note) => (
+      note.startTime <= nextTime && (note.lyric || note.lyric2)
+    ));
+    if (lyricNote) {
+      setCurrentLyric([lyricNote.lyric, lyricNote.lyric2].filter(Boolean).join(' / '));
+    }
+  };
+
+  const handleSeek = (event) => {
+    seekTo(Number(event.target.value));
+  };
+
+  const currentElapsed = () => (
+    isPlaying && startTimeRef.current != null
+      ? ((performance.now() - startTimeRef.current) * bpm) / BASE_TEMPO_BPM
+      : elapsedRef.current
+  );
+
+  const onHighwayPointerDown = (event) => {
+    if (event.button != null && event.button !== 0) return;
+    highwayDragRef.current = {
+      pointerId: event.pointerId,
+      originX: event.clientX,
+      lastX: event.clientX,
+      moved: false,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onHighwayPointerMove = (event) => {
+    const drag = highwayDragRef.current;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const travel = event.clientX - drag.originX;
+    if (!drag.moved && Math.abs(travel) < 6) return;
+    drag.moved = true;
+    suppressClickRef.current = true;
+    isScrubbingRef.current = true;
+    const canvas = canvasRef.current;
+    const rect = canvas ? canvas.getBoundingClientRect() : null;
+    const scale = rect && rect.width > 0 ? CANVAS_W / rect.width : 1;
+    const dx = event.clientX - drag.lastX;
+    drag.lastX = event.clientX;
+    seekTo(currentElapsed() + (-(dx * scale) / NOTE_PX_PER_MS));
+  };
+
+  const onHighwayPointerUp = (event) => {
+    const drag = highwayDragRef.current;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    highwayDragRef.current = null;
+    if (drag.moved) {
+      isScrubbingRef.current = false;
+      setPausedTime(elapsedRef.current);
+    }
   };
 
   const setTempo = (nextBpm) => {
@@ -208,7 +290,11 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   };
 
   const beginStep = async (step) => {
-    const range = rangeForStep(notesForTimeline, step);
+    if (scaleOn) {
+      setScaleOn(false);
+      stopAllNotes();
+    }
+    const range = rangeForStep(songNotes, step);
     if (!range) return;
     const nextBpm = step.tempo || bpm;
     stepRangeRef.current = range;
@@ -218,8 +304,9 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     setBpm(nextBpm);
     setPausedTime(range.startTime);
     setPlayhead(range.startTime);
+    elapsedRef.current = range.startTime;
     playedNotesRef.current = new Set(
-      notesForTimeline
+      songNotes
         .filter((note) => note.startTime < range.startTime)
         .map((note) => note.id),
     );
@@ -234,7 +321,59 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     setIsPlaying(true);
   };
 
+  const toggleScale = async () => {
+    if (scaleOn) {
+      const saved = resumeAfterScaleRef.current;
+      stopAllNotes();
+      setScaleOn(false);
+      setIsPlaying(false);
+      loopRef.current = saved?.loop ?? null;
+      stepRangeRef.current = saved?.stepRange ?? null;
+      setLoopOn(Boolean(saved?.loop));
+      setActiveStepId(saved?.stepId ?? null);
+      const time = saved?.time ?? 0;
+      elapsedRef.current = time;
+      playedNotesRef.current = new Set(
+        songNotes.filter((note) => note.startTime <= time).map((note) => note.id),
+      );
+      setPausedTime(time);
+      setPlayhead(time);
+      setActiveNote(null);
+      return;
+    }
+    if (!scaleNotes.length) return;
+    resumeAfterScaleRef.current = {
+      time: currentElapsed(),
+      loop: loopRef.current,
+      stepRange: stepRangeRef.current,
+      stepId: activeStepId,
+    };
+    const end = scaleNotes[scaleNotes.length - 1].startTime + scaleNotes[scaleNotes.length - 1].duration;
+    loopRef.current = { startTime: 0, endTime: end };
+    stepRangeRef.current = null;
+    playedNotesRef.current = new Set();
+    elapsedRef.current = 0;
+    startTimeRef.current = performance.now();
+    setLoopOn(true);
+    setActiveStepId(null);
+    setPausedTime(0);
+    setPlayhead(0);
+    setActiveNote(null);
+    setCurrentLyric(scaleNotes[0].lyric || '');
+    setScaleOn(true);
+    setIsPlaying(true);
+    try {
+      await resumeAudio();
+    } catch {
+      // The scale clock still runs if the synth cannot.
+    }
+  };
+
   const handleTogglePlay = async () => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
     if (!isPlaying) {
       const resumeAt = pausedTime >= timelineDuration ? 0 : pausedTime;
       await resumeAudio();
@@ -259,12 +398,17 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     
-    const notesList = normalizeNotes(songData?.notes || DEFAULT_SONG.notes);
+    const notesList = notesForTimeline;
 
     const render = (now) => {
       let elapsed = isPlaying
         ? ((now - startTimeRef.current) * bpm) / BASE_TEMPO_BPM
         : pausedTime;
+      if (isScrubbingRef.current && !isPlaying) {
+        elapsed = elapsedRef.current;
+      } else {
+        elapsedRef.current = elapsed;
+      }
       const loop = loopRef.current;
       if (isPlaying && loop && elapsed >= loop.endTime) {
         elapsed = loop.startTime;
@@ -332,7 +476,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
       ctx.shadowColor = 'transparent';
 
       // Render Notes
-      const speed = 0.3;
+      const speed = NOTE_PX_PER_MS;
 
       notesList.forEach((note) => {
         const noteX = HIT_LINE_X + (note.startTime - elapsed) * speed;
@@ -385,7 +529,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         }
 
         // Trigger when crossing the hit line
-        if (isPlaying && noteX <= HIT_LINE_X && !playedNotesRef.current.has(note.id)) {
+        if (isPlaying && !isScrubbingRef.current && noteX <= HIT_LINE_X && !playedNotesRef.current.has(note.id)) {
           playedNotesRef.current.add(note.id);
           if (!isRest) {
             playViolinNote(
@@ -404,14 +548,14 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
 
     animFrameRef.current = requestAnimationFrame(render);
     return () => cancelAnimationFrame(animFrameRef.current);
-  }, [isPlaying, bpm, songData, pausedTime, timelineDuration]);
+  }, [isPlaying, bpm, notesForTimeline, pausedTime, timelineDuration]);
 
   const styles = {
     container: { display: 'flex', flexDirection: 'column', gap: '20px', padding: '20px', backgroundColor: '#1e1e24', minHeight: '100vh', color: 'white', fontFamily: 'sans-serif' },
-    header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#e7c996', backgroundImage: 'repeating-linear-gradient(4deg, rgba(132, 82, 35, 0.10) 0px, rgba(132, 82, 35, 0.10) 1px, transparent 2px, transparent 9px), linear-gradient(110deg, #f1dfbd, #d9b77f 48%, #eed8ae)', padding: '15px 20px', borderRadius: '8px', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)', border: '1px solid #b58b55' },
+    header: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', backgroundColor: '#e7c996', backgroundImage: 'repeating-linear-gradient(4deg, rgba(132, 82, 35, 0.10) 0px, rgba(132, 82, 35, 0.10) 1px, transparent 2px, transparent 9px), linear-gradient(110deg, #f1dfbd, #d9b77f 48%, #eed8ae)', padding: '15px 20px', borderRadius: '8px', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)', border: '1px solid #b58b55' },
     titleGroup: { display: 'flex', alignItems: 'center', gap: '18px', minWidth: '370px' },
     timeline: { display: 'flex', alignItems: 'center', gap: '8px', color: '#513719', fontSize: '12px', fontVariantNumeric: 'tabular-nums' },
-    controlsGroup: { display: 'flex', alignItems: 'center', gap: '25px' },
+    controlsGroup: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px' },
     buttonPrimary: { padding: '12px 30px', backgroundColor: '#198754', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 'bold', fontSize: '20px', accentColor: '#059669' },
     buttonSecondary: { padding: '12px 22px', backgroundColor: '#198754', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 'bold', fontSize: '20px', accentColor: '#059669' },
     mainSplit: { display: 'flex', gap: '20px', alignItems: 'stretch' },
@@ -472,6 +616,26 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
             Vol: <input aria-label="Volume" type="range" min="0" max="100" value={volume} onChange={(e) => setVolume(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {volume}%
           </label>
+          {songData?.key && (
+            <button
+              type="button"
+              aria-pressed={scaleOn}
+              title={`Play the ${songData.key} scale up and down, one octave. Click again to stop.`}
+              onClick={(event) => {
+                event.stopPropagation();
+                toggleScale();
+              }}
+              style={{
+                ...styles.buttonSecondary,
+                padding: '8px 14px',
+                fontSize: '16px',
+                backgroundColor: scaleOn ? '#b45309' : '#0f766e',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Scale: {songData.key} {scaleOn ? '■' : '▶'}
+            </button>
+          )}
         </div>
         
         <button style={styles.buttonSecondary} onClick={() => document.documentElement.requestFullscreen()}>Fullscreen</button>
@@ -498,6 +662,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
               key={step.id}
               type="button"
               aria-pressed={activeStepId === step.id}
+              title={step.hint || undefined}
               onClick={() => beginStep(step)}
               style={{
                 ...styles.buttonSecondary,
@@ -541,8 +706,37 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         </div>
       )}
 
+      <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <span style={{ color: '#a1a1aa', fontSize: '12px', letterSpacing: '0.04em' }}>Seek</span>
+        <input
+          className="song-seek"
+          aria-label="Song position"
+          type="range"
+          min="0"
+          max={timelineDuration}
+          step="20"
+          value={Math.min(playhead, timelineDuration)}
+          onPointerDown={() => { isScrubbingRef.current = true; }}
+          onChange={handleSeek}
+          style={{ flex: 1, cursor: 'pointer', touchAction: 'none' }}
+        />
+      </label>
+      <style>{`
+        input.song-seek { -webkit-appearance: none; appearance: none; height: 18px; background: transparent; margin: 0; }
+        input.song-seek::-webkit-slider-runnable-track { height: 4px; background: #3f3f46; border-radius: 999px; }
+        input.song-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #eab308; border: 2px solid #fff8df; }
+        input.song-seek::-moz-range-track { height: 4px; background: #3f3f46; border-radius: 999px; }
+        input.song-seek::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #eab308; border: 2px solid #fff8df; }
+      `}</style>
+
       <div style={styles.mainSplit} onClick={handleTogglePlay}>
-        <div style={styles.canvasWrapper}>
+        <div
+          style={{ ...styles.canvasWrapper, cursor: 'grab', touchAction: 'none' }}
+          onPointerDown={onHighwayPointerDown}
+          onPointerMove={onHighwayPointerMove}
+          onPointerUp={onHighwayPointerUp}
+          onPointerCancel={onHighwayPointerUp}
+        >
           <style>{`@keyframes notePopupPulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 4px 12px rgba(0,0,0,0.45), 0 0 0 0 rgba(234,179,8,0.35); } 50% { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 4px 12px rgba(0,0,0,0.45), 0 0 18px 5px rgba(234,179,8,0.3); } }`}</style>
           <canvas ref={canvasRef} width={CANVAS_W} height={CANVAS_H} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           {activeNote?.pitch && (
@@ -643,7 +837,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
       <div style={styles.bottomSection}>
         <div style={{ backgroundColor: '#fdf6e3', borderRadius: '4px', padding: '10px', boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.1)' }}>
           <MusicScoreDisplay 
-            songData={songData} 
+            songData={displaySong} 
             isPlaying={isPlaying}
             bpm={bpm}
             pausedTime={pausedTime}
