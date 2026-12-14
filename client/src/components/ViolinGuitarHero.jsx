@@ -321,6 +321,28 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     setIsPlaying(true);
   };
 
+  const toggleHank = async (tempo) => {
+    const hank = songData?.tutorial?.hankNotes;
+    if (!hank) return;
+    const forced = typeof tempo === 'number';
+    const nextTempo = forced ? tempo : (hank.tempo || songData.defaultTempo || bpm);
+    if (activeStepId === 'hank' && (!forced || bpm === nextTempo)) {
+      stopAllNotes();
+      setIsPlaying(false);
+      setLoopOn(false);
+      loopRef.current = null;
+      stepRangeRef.current = null;
+      setActiveStepId(null);
+      return;
+    }
+    await beginStep({
+      id: 'hank',
+      startNote: hank.startNote,
+      endNote: hank.endNote,
+      tempo: nextTempo,
+    });
+  };
+
   const toggleScale = async () => {
     if (scaleOn) {
       const saved = resumeAfterScaleRef.current;
@@ -688,7 +710,8 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
             }
             style={{ ...styles.buttonSecondary, padding: '8px 14px', fontSize: '16px' }}
           >
-            Ballad tempo {songData.lesson.balladTempo || songData.defaultTempo} BPM
+            {songData.lesson.fullTempoLabel || 'Ballad tempo'}{' '}
+            {songData.lesson.balladTempo || songData.defaultTempo} BPM
           </button>
           <button
             type="button"
@@ -856,7 +879,18 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         </div>
       </div>
 
-      <SongTutorialGuide tutorial={songData?.tutorial} />
+      <SongTutorialGuide
+        tutorial={songData?.tutorial}
+        hankActive={activeStepId === 'hank'}
+        onToggleHank={(event) => {
+          event.stopPropagation();
+          toggleHank();
+        }}
+        onHankSlow={(event) => {
+          event.stopPropagation();
+          toggleHank(songData?.tutorial?.hankNotes?.practiceTempo);
+        }}
+      />
     </div>
   );
 }

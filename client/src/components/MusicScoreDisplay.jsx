@@ -2,6 +2,8 @@ import React, { useEffect, useRef } from 'react';
 
 const STAFF_W = 1600;
 const STAFF_H = 180;
+const STAFF_TOP = 42.5;
+const STAFF_BOTTOM = 102.5;
 const HIT_LINE_FRAC = 0.14;
 const HIT_LINE_X = Math.round(STAFF_W * HIT_LINE_FRAC);
 const BASE_TEMPO_BPM = 72;
@@ -44,6 +46,21 @@ const getPitchY = (pitch) => {
   return 102.5 - diatonicIndex * 7.5;
 };
 
+function staffLayout(notes) {
+  let minY = STAFF_TOP;
+  let maxY = STAFF_BOTTOM;
+  for (const note of notes) {
+    if (!note?.pitch || note.pitch === 'rest' || note.role === 'rest') continue;
+    const y = getPitchY(note.pitch);
+    minY = Math.min(minY, y);
+    maxY = Math.max(maxY, y);
+  }
+  const shift = minY < 18 ? 18 - minY : 0;
+  const lyricY = shift > 0 ? Math.max(142 + shift, maxY + shift + 36) : 142;
+  const height = shift > 0 ? Math.ceil(lyricY + 36) : STAFF_H;
+  return { shift, lyricY, height };
+}
+
 export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime, startTime, activeNote }) {
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
@@ -53,6 +70,9 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const notesList = songData?.notes || [];
+    const layout = staffLayout(notesList);
+    const { shift, lyricY } = layout;
+    canvas.height = layout.height;
 
     const render = (now) => {
       const elapsed = isPlaying
@@ -60,12 +80,12 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
         : pausedTime;
       const speed = 0.3;
 
-      ctx.clearRect(0, 0, STAFF_W, STAFF_H);
+      ctx.clearRect(0, 0, STAFF_W, canvas.height);
 
       // Draw standard 5-line Staff
       ctx.strokeStyle = '#000000';
       ctx.lineWidth = 2;
-      const staffLines = [42.5, 57.5, 72.5, 87.5, 102.5]; // Top to bottom (F5 down to E4)
+      const staffLines = [42.5, 57.5, 72.5, 87.5, 102.5].map((y) => y + shift);
       
       staffLines.forEach((y) => {
         ctx.beginPath();
@@ -77,7 +97,7 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
       // Draw Treble Clef Symbol (Simple Text fallback)
       ctx.fillStyle = 'black';
       ctx.font = '60px serif';
-      ctx.fillText('𝄞', 20, 95);
+      ctx.fillText('𝄞', 20, 95 + shift);
 
       // Draw Hit Target Line for the Staff with glow
       // Draw glow gradient behind the hit line
@@ -91,7 +111,7 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
       // Draw the bright hit line
       ctx.beginPath();
       ctx.moveTo(HIT_LINE_X, 20);
-      ctx.lineTo(HIT_LINE_X, 130);
+      ctx.lineTo(HIT_LINE_X, canvas.height - 20);
       ctx.strokeStyle = '#eab308';
       ctx.lineWidth = 3;
       ctx.shadowColor = 'rgba(234, 179, 8, 0.8)';
@@ -102,7 +122,7 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
       // Render scrolling notes and lyrics
       notesList.forEach((note) => {
         const noteX = HIT_LINE_X + (note.startTime - elapsed) * speed;
-        const noteY = getPitchY(note.pitch);
+        const noteY = getPitchY(note.pitch) + shift;
 
         if (noteX > -50 && noteX < STAFF_W + 50) {
           if (note.role === 'rest' || note.pitch === 'rest') {
@@ -112,28 +132,25 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
             ctx.fillText('𝄽', noteX, 100);
             if (note.lyric) {
               ctx.font = 'bold 14px sans-serif';
-              ctx.fillText(note.lyric, noteX, 142);
+              ctx.fillText(note.lyric, noteX, lyricY);
             }
             return;
           }
           // Highlight note if it passes the playhead
           const isPassed = noteX <= HIT_LINE_X;
           
-          // Draw Ledger Lines if note is too low (e.g., C4)
-          if (note.pitch === 'C4' || noteY > 110) {
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = 2;
+          for (let ledger = STAFF_TOP + shift - 15; ledger >= noteY - 1; ledger -= 15) {
             ctx.beginPath();
-            ctx.moveTo(noteX - 15, 117.5);
-            ctx.lineTo(noteX + 15, 117.5);
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = '#000';
+            ctx.moveTo(noteX - 15, ledger);
+            ctx.lineTo(noteX + 15, ledger);
             ctx.stroke();
           }
-          if (note.pitch === 'A5') {
+          for (let ledger = STAFF_BOTTOM + shift + 15; ledger <= noteY + 1; ledger += 15) {
             ctx.beginPath();
-            ctx.moveTo(noteX - 15, noteY);
-            ctx.lineTo(noteX + 15, noteY);
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = '#000';
+            ctx.moveTo(noteX - 15, ledger);
+            ctx.lineTo(noteX + 15, ledger);
             ctx.stroke();
           }
 
@@ -153,7 +170,7 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
 
           // Draw Note Stem (pointing up if below middle line, down if above)
           ctx.beginPath();
-          if (noteY > 72.5) {
+          if (noteY > 72.5 + shift) {
             // Stem goes UP on the right side
             ctx.moveTo(noteX + 8, noteY);
             ctx.lineTo(noteX + 8, noteY - 35);
@@ -171,8 +188,8 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
             ctx.fillStyle = isPassed ? '#eab308' : '#333333';
             ctx.font = 'bold 16px sans-serif';
             ctx.textAlign = 'center';
-            if (note.lyric) ctx.fillText(note.lyric, noteX, 142);
-            if (note.lyric2) ctx.fillText(note.lyric2, noteX, 164);
+            if (note.lyric) ctx.fillText(note.lyric, noteX, lyricY);
+            if (note.lyric2) ctx.fillText(note.lyric2, noteX, lyricY + 22);
           }
         }
       });
@@ -186,6 +203,8 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
     
   }, [isPlaying, bpm, songData, pausedTime, startTime]);
 
+  const layout = staffLayout(songData?.notes || []);
+
   return (
     <div style={{ width: '100%', overflow: 'hidden', backgroundColor: '#fffff8', position: 'relative' }}>
       {activeNote?.pitch && (
@@ -194,7 +213,7 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
           style={{
             position: 'absolute',
             left: `${(HIT_LINE_X / STAFF_W) * 100}%`,
-            top: `${(getPitchY(activeNote.pitch) / STAFF_H) * 100}%`,
+            top: `${((getPitchY(activeNote.pitch) + layout.shift) / layout.height) * 100}%`,
             transform: 'translate(-50%, -50%)',
             minWidth: '30px',
             padding: '4px 8px',
@@ -219,7 +238,7 @@ export default function MusicScoreDisplay({ songData, isPlaying, bpm, pausedTime
       <canvas 
         ref={canvasRef} 
         width={STAFF_W} 
-        height={STAFF_H} 
+        height={layout.height} 
         style={{ width: '100%', height: 'auto', display: 'block' }} 
       />
     </div>

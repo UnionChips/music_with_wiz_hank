@@ -28,6 +28,14 @@ test('Eb major is one octave from Eb4 up and back down', () => {
     assert.equal(end, notes.length * notes[0].duration);
 });
 
+test('Db major is one octave from Db4 up and back down', () => {
+    const notes = buildScaleNotes('Db major');
+    assert.deepEqual(
+        notes.map((note) => note.pitch),
+        ['Db4', 'Eb4', 'F4', 'Gb4', 'Ab4', 'Bb4', 'C5', 'Db5', 'C5', 'Bb4', 'Ab4', 'Gb4', 'F4', 'Eb4'],
+    );
+});
+
 test('other keys stay inside G3 to A5', () => {
     for (const key of ['C major', 'G major', 'G minor', 'A minor', 'Gb major', 'E minor pentatonic', '1 sharp']) {
         const notes = buildScaleNotes(key);
