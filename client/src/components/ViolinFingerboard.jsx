@@ -25,7 +25,11 @@ export default function ViotinFingerboard({
     return `${(visualIndex * 25) + 12.5}%`;
   };
 
-  const getDotY = (finger, pitch, stringIndex) => {
+  const getDotY = (finger, pitch, stringIndex, reach) => {
+    if (Number.isFinite(reach) && reach > 7) {
+      const past = 66 + ((reach - 7) * 26) / 14;
+      return `${Math.min(94, past)}%`;
+    }
     if (finger === 0) return '8%';
     const numericStringIndex = Number(stringIndex);
     // Keep markers just beyond the lower edge of each tape so they remain visible.
@@ -46,7 +50,8 @@ export default function ViotinFingerboard({
     return '0%';
   };
 
-  const getPitchLabelY = (finger) => {
+  const getPitchLabelY = (finger, reach) => {
+    if (Number.isFinite(reach) && reach > 7) return getDotY(finger, '', 0, reach);
     if (finger <= 0) return '64px';
     const lower = Math.floor(finger);
     const upper = Math.ceil(finger);
@@ -130,7 +135,7 @@ export default function ViotinFingerboard({
 
         {showNextNote && nextNote && nextNote.finger !== undefined && (
           <div style={{
-            position: 'absolute', left: getDotX(nextNote.string), top: getDotY(nextNote.finger, nextNote.pitch, nextNote.string),
+            position: 'absolute', left: getDotX(nextNote.string), top: getDotY(nextNote.finger, nextNote.pitch, nextNote.string, nextNote.reach),
             width: '42px', height: '42px', backgroundColor: '#22c55e', borderRadius: '50%',
             transform: 'translate(-50%, -50%)', boxShadow: '0 0 24px 8px rgba(34, 197, 94, 0.8)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -145,7 +150,7 @@ export default function ViotinFingerboard({
           <div style={{
             position: 'absolute',
             left: `calc(${getDotX(nextNote.string)} + 7%)`,
-            top: getPitchLabelY(nextNote.finger),
+            top: getPitchLabelY(nextNote.finger, nextNote.reach),
             transform: 'translate(-50%, -100%)',
             minWidth: '24px',
             padding: '3px 6px',
@@ -167,7 +172,7 @@ export default function ViotinFingerboard({
         {/* Scaled Up Glowing Dot */}
         {showActiveNote && activeNote && activeNote.finger !== undefined && (
           <div style={{
-            position: 'absolute', left: getDotX(activeNote.string), top: getDotY(activeNote.finger, activeNote.pitch, activeNote.string),
+            position: 'absolute', left: getDotX(activeNote.string), top: getDotY(activeNote.finger, activeNote.pitch, activeNote.string, activeNote.reach),
             width: '48px', height: '48px', backgroundColor: '#ef4444', borderRadius: '50%',
             transform: 'translate(-50%, -50%)', boxShadow: '0 0 30px 12px rgba(239, 68, 68, 0.9)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -182,7 +187,7 @@ export default function ViotinFingerboard({
           <div style={{
             position: 'absolute',
             left: `calc(${getDotX(activeNote.string)} + 7%)`,
-            top: getPitchLabelY(activeNote.finger),
+            top: getPitchLabelY(activeNote.finger, activeNote.reach),
             transform: 'translate(-50%, -100%)',
             minWidth: '24px',
             padding: '3px 6px',

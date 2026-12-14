@@ -11,6 +11,7 @@ test('flat spellings match their enharmonic sharps', () => {
     close(noteToFreq('Ab4'), noteToFreq('G#4'));
     close(noteToFreq('Bb4'), noteToFreq('A#4'));
     close(noteToFreq('Db4'), noteToFreq('C#4'));
+    close(noteToFreq('Cb5'), noteToFreq('B4'));
     close(noteToFreq('A4'), 440);
     close(noteToFreq('E4'), 329.63);
     close(noteToFreq('D4'), 293.66);
