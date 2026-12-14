@@ -541,8 +541,6 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         </div>
       )}
 
-      <SongTutorialGuide tutorial={songData?.tutorial} />
-
       <div style={styles.mainSplit} onClick={handleTogglePlay}>
         <div style={styles.canvasWrapper}>
           <style>{`@keyframes notePopupPulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 4px 12px rgba(0,0,0,0.45), 0 0 0 0 rgba(234,179,8,0.35); } 50% { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 4px 12px rgba(0,0,0,0.45), 0 0 18px 5px rgba(234,179,8,0.3); } }`}</style>
@@ -663,6 +661,8 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           </div>
         </div>
       </div>
+
+      <SongTutorialGuide tutorial={songData?.tutorial} />
     </div>
   );
 }
