@@ -155,7 +155,7 @@ function buildSomeoneToWatchOverMe() {
         shortTitle: 'Watch Over Me',
         composer: 'George Gershwin / Ira Gershwin',
         key: 'Eb major',
-        defaultTempo: 66,
+        defaultTempo: 40,
         description:
             'Public-domain verse and refrain from Stum\'s Eb lead sheet, cut time, half note at 66. Melody and lyrics only. "I" in "I hope" is Eb5.',
         timeSignature: '2/2',
@@ -166,7 +166,7 @@ function buildSomeoneToWatchOverMe() {
         sections,
         notes,
         lesson: {
-            slowTempo: 48,
+            slowTempo: 25,
             balladTempo: 66,
             steps: [
                 {
@@ -196,6 +196,10 @@ function buildSomeoneToWatchOverMe() {
         tutorial: {
             sectionTitle: 'Melody from the lead sheet',
             level: 'Eb major · cut time · half note = 66',
+            hankNotes: {
+                title: "Hank's notes",
+                why: 'A forefinger pinky multi-string classic!',
+            },
             steps: [
                 'Count the half note. The refrain starts after a quarter rest: There\'s (Eb), a (F), some- (G), bod- (Bb), y (C), I\'m (Eb). Eb and F are on D, G is 3 on D, Bb is low 1 on A, C is 2 on A, the last Eb is high 3 on A.',
                 '"I" in "I hope that he" is Eb5, high 3 on A, and "hope" stays on that Eb. The first "me" is G, 3 on D. The later "me" resolves to Eb, low 1 on D.',

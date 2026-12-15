@@ -31,7 +31,8 @@ export default function SongTutorialGuide({
                         <div style={{ fontWeight: 800, letterSpacing: '0.04em', marginBottom: '6px' }}>
                             {hank.title || "Hank's notes"}
                         </div>
-                        <p style={{ marginBottom: '10px' }}>{hank.why}</p>
+                        <p style={{ marginBottom: hank.startNote ? '10px' : 0 }}>{hank.why}</p>
+                        {hank.startNote && (
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                             <button
                                 type="button"
@@ -63,6 +64,7 @@ export default function SongTutorialGuide({
                                 Slow practice {hank.practiceTempo} BPM
                             </button>
                         </div>
+                        )}
                     </div>
                 )}
                 <small className="d-block text-secondary">

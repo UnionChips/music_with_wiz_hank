@@ -43,7 +43,7 @@ test('Someone to Watch Over Me is the public-domain refrain in Eb', () => {
     expect(song.instrument).toBe('viotin');
     expect(song.key).toBe('Eb major');
     expect(song.timeSignature).toBe('2/2');
-    expect(song.defaultTempo).toBe(66);
+    expect(song.defaultTempo).toBe(40);
     expect(song.composer).toMatch(/Gershwin/);
     expect(song.description).toMatch(/Public-domain/);
     expect(findSong('Someone to Watch Over Me', 'viotin').id).toBe(song.id);
@@ -124,7 +124,10 @@ test('Someone to Watch Over Me is the public-domain refrain in Eb', () => {
     expect(openA.length).toBeGreaterThan(0);
     expect(openA.every((note) => note.string === '1' && note.finger === 0)).toBe(true);
 
-    expect(song.lesson.slowTempo).toBe(48);
+    expect(song.lesson.slowTempo).toBe(25);
+    expect(song.tutorial.hankNotes.why).toBe(
+        'A forefinger pinky multi-string classic!',
+    );
     expect(song.lesson.balladTempo).toBe(66);
     expect(song.lesson.steps.map((step) => step.id)).toEqual([
         'hook',

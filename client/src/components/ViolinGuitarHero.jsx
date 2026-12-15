@@ -633,7 +633,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           </button>
           
           <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            Tempo: <input aria-label="Tempo" type="range" min="40" max="220" value={bpm} onChange={handleTempoChange} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {bpm} BPM
+            Tempo: <input aria-label="Tempo" type="range" min="25" max="220" value={bpm} onChange={handleTempoChange} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {bpm} BPM
           </label>
           <label style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
             Vol: <input aria-label="Volume" type="range" min="0" max="100" value={volume} onChange={(e) => setVolume(Number(e.target.value))} style={{ accentColor: '#059669', cursor: 'pointer' }} /> {volume}%
