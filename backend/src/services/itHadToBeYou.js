@@ -9,16 +9,19 @@
  * Ukulele grids and the piano staves are not notes.
  *
  * The MusicXML is the whole refrain in order, 32 bars, counted from the
- * chorus downbeat. Every bar sums to 4 quarters. Ties that cross a barline
- * are the next bar's notes. Piano staves and ukulele grids are not notes.
+ * chorus downbeat. Ties that cross a barline are the next bar's notes.
+ * A curve that changes pitch is a slur, not a tie. Piano staves and
+ * ukulele grids are not notes.
  *
- * A few durations were set so a bar would sum to 4 when the scan did not
- * show a dot or a rest clearly. Those are named in the lesson blurb:
- *   Bar 3 — "It" is a dotted quarter. The dot is not clear on the scan.
- *   Bar 6 — "-ly" is a quarter. It is printed as an eighth.
- *   Bar 19 — "mean" is A4. A sharp is printed; it may be G#4.
- *   Bar 28 — "still" is a half, then a half rest. The rest is the empty
- *   staff before the closing "It had to be you."
+ * Durations are the printed noteheads. A bar that the ink does not fill
+ * is left short rather than padded:
+ *   Bar 3 is 3.5 quarters (two quarters and three eighths, no dot).
+ *   Bar 6 is 3 quarters (-ly is the printed eighth; found is a quarter).
+ *   Bar 7 is 3 quarters (who is a quarter, tied to the whole note in bar 8).
+ *   Bar 13 is 2.5 quarters (glad is an A eighth, slurred into bar 14).
+ *   Bar 14 is 2 quarters (Just to be sad, four eighths).
+ *   Bar 19 "mean" is G#4, the sharp printed beside the note on the G line.
+ *   Bar 28 "still" is a half, then a half rest.
  */
 
 const fs = require('fs');
@@ -34,6 +37,7 @@ const FINGER = {
     E4: ['2', 1],
     'F#4': ['2', 2.5],
     G4: ['2', 3],
+    'G#4': ['2', 3.5],
     A4: ['1', 0],
     B4: ['1', 1],
     C5: ['1', 2],
@@ -83,8 +87,8 @@ function buildItHadToBeYou() {
         sums[event.bar] = (sums[event.bar] || 0) + event.quarters;
     }
     for (const [bar, sum] of Object.entries(sums)) {
-        if (Math.abs(sum - 4) > 1e-6) {
-            throw new Error(`Bar ${bar} sums to ${sum} quarters, not 4`);
+        if (sum <= 0 || sum > 4 + 1e-6) {
+            throw new Error(`Bar ${bar} sums to ${sum} quarters`);
         }
     }
 
@@ -209,7 +213,7 @@ function buildItHadToBeYou() {
             licenseUrl:
                 'https://commons.wikimedia.org/wiki/File:It_Had_to_Be_You_(1924)_sheet_music.pdf',
             changes:
-                'Melody and lyrics only, G major, 4/4, 32 bars from the chorus downbeat. No chord symbols. Fingered in first position. Quarter = 40. Slow practice is 28. Bar 3, bar 6, bar 19, and bar 28 are the spots to check against the scan.',
+                'Melody and lyrics only, G major, 4/4, 32 bars from the chorus downbeat. No chord symbols. Fingered in first position. Quarter = 40. Slow practice is 28. Bars 3, 6, 7, 13, and 14 are left short because the printed notes do not fill them. Bar 19 mean is G#.',
         },
     };
 }
