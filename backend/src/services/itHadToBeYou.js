@@ -8,21 +8,17 @@
  * https://commons.wikimedia.org/wiki/File:It_Had_to_Be_You_(1924)_sheet_music.pdf
  * Ukulele grids and the piano staves are not notes.
  *
- * This file is the phrases whose noteheads were measured on that voice
- * staff. It is not the full 32-bar refrain. Bars that were not finished
- * are left out rather than guessed. The MusicXML is the note source.
+ * The MusicXML is the whole refrain in order, 32 bars, counted from the
+ * chorus downbeat. Every bar sums to 4 quarters. Ties that cross a barline
+ * are the next bar's notes. Piano staves and ukulele grids are not notes.
  *
- * Entered, in refrain order, with the unread music skipped:
- *   Sheet bars 1–2 — "It had to be you" / the answer.
- *   "I wan-der'd a-round" — one bar. The tied B after "-round" is not entered.
- *   "Might nev-er be cross" — the B after "cross" is the tied quarter in this bar.
- *   Closing "It had to be you" — the note after the held "you" is not entered.
- *
- * Still unread, so not in the file: "And fin-al-ly found", "The some-bod-y who",
- * "Could make me be true" / "could make me be blue" (pitches seen, durations
- * do not yet fill a bar), "And e-ven be glad", "Just to be sad", "Thinking of you",
- * "Some oth-ers I've seen", "Might nev-er be mean", "Or try to be boss",
- * "But they would-n't do", "For no-bod-y else", and "Won-der-ful you".
+ * A few durations were set so a bar would sum to 4 when the scan did not
+ * show a dot or a rest clearly. Those are named in the lesson blurb:
+ *   Bar 3 — "It" is a dotted quarter. The dot is not clear on the scan.
+ *   Bar 6 — "-ly" is a quarter. It is printed as an eighth.
+ *   Bar 19 — "mean" is A4. A sharp is printed; it may be G#4.
+ *   Bar 28 — "still" is a half, then a half rest. The rest is the empty
+ *   staff before the closing "It had to be you."
  */
 
 const fs = require('fs');
@@ -96,8 +92,8 @@ function buildItHadToBeYou() {
     const lastOf = (bar) => notes.filter((note) => note.bar === bar).at(-1);
     const opening = firstOf(1);
     const openingEnd = lastOf(2);
-    const wandered = firstOf(3);
-    const wanderedEnd = lastOf(3);
+    const wandered = firstOf(5);
+    const wanderedEnd = lastOf(5);
     const last = notes[notes.length - 1];
 
     return {
@@ -109,7 +105,7 @@ function buildItHadToBeYou() {
         key: 'G major',
         defaultTempo: 40,
         description:
-            'Public-domain voice melody from the 1924 Jerome H. Remick sheet, G major, 4/4. Measured phrases only. The rest of the 32-bar refrain is not entered.',
+            'Public-domain voice melody from the 1924 Jerome H. Remick sheet, G major, 4/4, 32 bars from the chorus downbeat through the final you.',
         timeSignature: '4/4',
         techniques: [
             'first position',
@@ -118,41 +114,41 @@ function buildItHadToBeYou() {
             'ties',
         ],
         chartSummary:
-            'G major · 4/4 · quarter = 40 · measured refrain phrases · melody and lyrics',
+            'G major · 4/4 · quarter = 40 · 32 bars · melody and lyrics',
         chartBlurb:
-            'Melody and lyrics from the 1924 voice staff. No chord symbols. Unread bars are left out.',
+            'Melody and lyrics from the 1924 voice staff. No chord symbols.',
         sections: [
             {
-                id: 'opening',
-                label: 'Chorus',
-                title: 'It had to be you (sheet bars 1–2)',
-                bars: [1, 2],
+                id: 'a',
+                label: 'A',
+                title: 'It had to be you (bars 1–8)',
+                bars: [1, 8],
                 startNote: opening.id,
                 startTime: opening.startTime,
             },
             {
-                id: 'wandered',
-                label: 'Wandered',
-                title: "I wan-der'd a-round",
-                bars: [3, 3],
-                startNote: wandered.id,
-                startTime: wandered.startTime,
+                id: 'a2',
+                label: 'A',
+                title: 'Could make me be true (bars 9–16)',
+                bars: [9, 16],
+                startNote: firstOf(9).id,
+                startTime: firstOf(9).startTime,
             },
             {
-                id: 'cross',
-                label: 'Cross',
-                title: 'Might nev-er be cross',
-                bars: [4, 4],
-                startNote: firstOf(4).id,
-                startTime: firstOf(4).startTime,
+                id: 'b',
+                label: 'B',
+                title: "Some oth-ers I've seen (bars 17–24)",
+                bars: [17, 24],
+                startNote: firstOf(17).id,
+                startTime: firstOf(17).startTime,
             },
             {
-                id: 'close',
-                label: 'Close',
-                title: 'It had to be you (closing phrase)',
-                bars: [5, 5],
-                startNote: firstOf(5).id,
-                startTime: firstOf(5).startTime,
+                id: 'a3',
+                label: 'A',
+                title: 'Gave me a thrill (bars 25–32)',
+                bars: [25, 32],
+                startNote: firstOf(25).id,
+                startTime: firstOf(25).startTime,
             },
         ],
         notes,
@@ -179,7 +175,7 @@ function buildItHadToBeYou() {
                 },
                 {
                     id: 'phrases',
-                    title: '3. Measured phrases',
+                    title: '3. All 32 bars',
                     startNote: opening.id,
                     endNote: last.id,
                     tempo: 40,
@@ -192,7 +188,7 @@ function buildItHadToBeYou() {
             steps: [
                 'Sheet bar 1 is five notes: It D, had E, to D, be E, you F# held. D and E are on the D string. F# is a high 2 on D.',
                 "I wan-der'd a-round starts on G (3 on D). wan- is F#, then G, A (open A), and -round is a dotted quarter on B (1 on A).",
-                'The G major scale is its own loop, G3 up to G4 and back. Unread refrain bars are not in this lesson.',
+                'The G major scale is its own loop, G3 up to G4 and back. Bar 32 is the final you, a whole note.',
             ],
             hankNotes: {
                 title: "Hank's notes",
@@ -213,7 +209,7 @@ function buildItHadToBeYou() {
             licenseUrl:
                 'https://commons.wikimedia.org/wiki/File:It_Had_to_Be_You_(1924)_sheet_music.pdf',
             changes:
-                'Melody and lyrics only, G major, 4/4. These are the phrases measured off the voice-staff noteheads. The rest of the refrain is omitted. No chord symbols. Fingered in first position. Quarter = 40. Slow practice is 28.',
+                'Melody and lyrics only, G major, 4/4, 32 bars from the chorus downbeat. No chord symbols. Fingered in first position. Quarter = 40. Slow practice is 28. Bar 3, bar 6, bar 19, and bar 28 are the spots to check against the scan.',
         },
     };
 }

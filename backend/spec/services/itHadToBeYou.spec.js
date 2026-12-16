@@ -55,4 +55,11 @@ test('It Had to Be You matches the measured 1924 voice staff', () => {
     expect(fSharp).toMatchObject({ string: '2', finger: 2.5, bar: 1 });
     expect(song.tutorial.hankNotes.practiceTempo).toBe(28);
     expect(song.tutorial.hankNotes.why).toMatch(/wan-/);
+    expect(Math.max(...song.notes.map((note) => note.bar))).toBe(32);
+    expect(
+        song.notes.filter((note) => note.bar === 5).map((note) => note.lyric),
+    ).toEqual(['I', 'wan-', "-der'd", 'a-', '-round']);
+    expect(
+        song.notes.filter((note) => note.bar === 32).map((note) => note.pitch),
+    ).toEqual(['G4']);
 });
