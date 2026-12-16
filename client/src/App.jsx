@@ -64,6 +64,7 @@ export default function App() {
     if (songData) {
         return (
             <ViolinGuitarHero
+                key={songData.id}
                 songName={songData.title}
                 songData={songData}
                 onBack={() => chooseSong(null)}
