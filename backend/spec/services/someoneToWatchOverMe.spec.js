@@ -124,7 +124,7 @@ test('Someone to Watch Over Me is the public-domain refrain in Eb', () => {
     expect(openA.length).toBeGreaterThan(0);
     expect(openA.every((note) => note.string === '1' && note.finger === 0)).toBe(true);
 
-    expect(song.lesson.slowTempo).toBe(25);
+    expect(song.lesson.slowTempo).toBe(28);
     expect(song.tutorial.hankNotes.why).toBe(
         'A forefinger pinky multi-string classic!',
     );

@@ -166,7 +166,7 @@ function buildSomeoneToWatchOverMe() {
         sections,
         notes,
         lesson: {
-            slowTempo: 25,
+            slowTempo: 28,
             balladTempo: 66,
             steps: [
                 {

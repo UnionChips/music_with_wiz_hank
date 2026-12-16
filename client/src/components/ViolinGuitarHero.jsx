@@ -127,7 +127,15 @@ const drawGhostTail = (ctx, x, y, tailWidth, timestamp) => {
 
 export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [bpm, setBpm] = useState(songData?.defaultTempo || 72);
+  const [bpm, setBpm] = useState(() => {
+    const tempo = Number(songData?.defaultTempo);
+    return Number.isFinite(tempo) && tempo > 0 ? tempo : 72;
+  });
+  const songId = songData?.id;
+  const songTempo = Number(songData?.defaultTempo);
+  useEffect(() => {
+    if (Number.isFinite(songTempo) && songTempo > 0) setBpm(songTempo);
+  }, [songId, songTempo]);
   const [volume, setVolume] = useState(80);
   const [activeNote, setActiveNote] = useState(null);
   const [showLiveFingerboardNote, setShowLiveFingerboardNote] = useState(true);
