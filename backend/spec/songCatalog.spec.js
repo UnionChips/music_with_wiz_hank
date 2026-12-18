@@ -266,7 +266,7 @@ describe('public-domain song catalog entries', () => {
         expect(gStringBbNotes.length).toBeGreaterThan(0);
         expect(
             gStringBbNotes.every(
-                (note) => note.string === '3' && note.finger === 1.5,
+                (note) => note.string === '3' && note.finger === 2,
             ),
         ).toBe(true);
         expect(aStringBbNotes.length).toBeGreaterThan(0);

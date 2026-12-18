@@ -49,7 +49,7 @@ export const PASSACAGLIA_NOTES = (() => {
     push('D', 'Eb', 0.5, 1);
     push('D', 'D', 0, 1);
     push('G', 'C', 3, 1);
-    push('G', 'Bb', 1.5, 1);
+    push('G', 'Bb', 2, 1);
     push('G', 'A', 1, 1);
     push('D', 'D', 0, 1);
   };
@@ -69,10 +69,10 @@ export const PASSACAGLIA_NOTES = (() => {
     ['D', 'E', 1],
     ['G', 'C', 3],
     ['D', 'D', 0],
-    ['G', 'Bb', 1.5],
+    ['G', 'Bb', 2],
     ['G', 'C', 3],
     ['G', 'A', 1],
-    ['G', 'Bb', 1.5],
+    ['G', 'Bb', 2],
     ['D', 'D', 0],
     ['D', 'E', 1],
   ];
@@ -117,7 +117,7 @@ export const PASSACAGLIA_NOTES = (() => {
     ['D', 'D', 0],
     ['A', 'A', 0],
     ['D', 'D', 0],
-    ['G', 'Bb', 1.5],
+    ['G', 'Bb', 2],
     ['D', 'D', 0],
     ['A', 'C', 2],
     ['D', 'D', 0],
@@ -145,7 +145,7 @@ export const PASSACAGLIA_NOTES = (() => {
   const scaleUp = [
     ['G', 'G', 0],
     ['G', 'A', 1],
-    ['G', 'Bb', 1.5],
+    ['G', 'Bb', 2],
     ['G', 'C', 3],
     ['D', 'D', 0],
     ['D', 'E', 1],
