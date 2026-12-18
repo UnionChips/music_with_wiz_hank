@@ -53,6 +53,15 @@ test('Take Five is the Violin Republic sheet in 5/4 with the repeat and endings'
     const beats = song.notes.reduce((sum, note) => sum + note.beats, 0);
     expect(beats).toBe(175);
 
+    const fingerOf = (pitch) =>
+        song.notes.find((note) => note.pitch === pitch && note.role !== 'rest');
+    expect(fingerOf('A#4')).toMatchObject({ string: '1', finger: 0.5 });
+    expect(fingerOf('C#5')).toMatchObject({ string: '1', finger: 2.5 });
+    expect(fingerOf('F#4')).toMatchObject({ string: '2', finger: 2.5 });
+    expect(fingerOf('C#4')).toMatchObject({ string: '3', finger: 3.5 });
+    expect(fingerOf('D#5')).toMatchObject({ string: '1', finger: 3.5 });
+    expect(fingerOf('B3')).toMatchObject({ string: '3', finger: 2 });
+
     expect(listSongs('viotin').map((item) => item.id)).toEqual(
         expect.arrayContaining([
             'passacaglia',

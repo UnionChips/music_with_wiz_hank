@@ -203,13 +203,13 @@ const PASSACAGLIA_PITCH_MAP = {
 };
 
 const PASSACAGLIA_THEME = [
-    ['G', 'G', 0], ['D', 'F', 1.5], ['D', 'Eb', 0.5], ['D', 'D', 0],
+    ['G', 'G', 0], ['D', 'F', 2], ['D', 'Eb', 0.5], ['D', 'D', 0],
     ['G', 'C', 3], ['G', 'Bb', 1.5], ['G', 'A', 1], ['D', 'D', 0],
 ];
 
 const PASSACAGLIA_VARIATION_I = [
-    ['G', 'G', 0], ['G', 'A', 1], ['D', 'F', 1.5], ['D', 'G', 3],
-    ['D', 'Eb', 0.5], ['D', 'F', 1.5], ['D', 'D', 0], ['D', 'E', 1],
+    ['G', 'G', 0], ['G', 'A', 1], ['D', 'F', 2], ['D', 'G', 3],
+    ['D', 'Eb', 0.5], ['D', 'F', 2], ['D', 'D', 0], ['D', 'E', 1],
     ['G', 'C', 3], ['D', 'D', 0], ['G', 'Bb', 1.5], ['G', 'C', 3],
     ['G', 'A', 1], ['G', 'Bb', 1.5], ['D', 'D', 0], ['D', 'E', 1],
 ];
@@ -222,7 +222,7 @@ const PASSACAGLIA_VARIATION_II = [
     ['E', 'E', 0, 1],
     ['A', 'E', 4, 0.5], ['A', 'D', 3, 0.5], ['A', 'C', 2, 0.5],
     ['A', 'B', 1, 0.5], ['A', 'A', 0, 1],
-    ['D', 'A', 4, 0.5], ['D', 'G', 3, 0.5], ['D', 'F', 1.5, 0.5],
+    ['D', 'A', 4, 0.5], ['D', 'G', 3, 0.5], ['D', 'F', 2, 0.5],
     ['D', 'E', 1, 0.5], ['D', 'D', 0, 1],
 ];
 
@@ -235,13 +235,13 @@ const PASSACAGLIA_VARIATION_III = [
 
 const PASSACAGLIA_VARIATION_IV = [
     ['A', 'D', 3, 2], ['A', 'C', 2, 2], ['A', 'Bb', 0.5, 2],
-    ['A', 'A', 0, 2], ['D', 'G', 3, 2], ['D', 'F', 1.5, 2],
+    ['A', 'A', 0, 2], ['D', 'G', 3, 2], ['D', 'F', 2, 2],
     ['D', 'Eb', 0.5, 2], ['D', 'D', 0, 2],
 ];
 
 const PASSACAGLIA_VARIATION_V_ASCENDING = [
     ['G', 'G', 0], ['G', 'A', 1], ['G', 'Bb', 1.5], ['G', 'C', 3],
-    ['D', 'D', 0], ['D', 'E', 1], ['D', 'F', 1.5], ['D', 'G', 3],
+    ['D', 'D', 0], ['D', 'E', 1], ['D', 'F', 2], ['D', 'G', 3],
     ['A', 'A', 0], ['A', 'Bb', 0.5], ['A', 'C', 2], ['A', 'D', 3],
     ['A', 'E', 4], ['E', 'E', 0], ['E', 'F', 0.5], ['E', 'G', 2],
 ];
@@ -316,7 +316,7 @@ const BALL_FINGER = {
     C4: ['3', 3],
     D4: ['2', 0],
     E4: ['2', 1],
-    F4: ['2', 1.5],
+    F4: ['2', 2],
     'F#4': ['2', 2.5],
     G4: ['2', 3],
     'G#4': ['2', 3.5],
@@ -499,13 +499,13 @@ const MY_GIRL = buildMyGirl();
 const FOUR_GUIDE_LABEL = 'guide tones, not the melody';
 
 const FOUR_GUIDE_FINGERING = {
-    Db4: ['3', 4],
+    Db4: ['3', 3.5],
     D4: ['2', 0],
     E4: ['2', 1],
-    Gb4: ['2', 2],
-    Ab4: ['2', 4],
+    Gb4: ['2', 2.5],
+    Ab4: ['2', 3.5],
     A4: ['1', 0],
-    Bb4: ['1', 1],
+    Bb4: ['1', 0.5],
     B4: ['1', 1],
 };
 
@@ -568,10 +568,11 @@ const buildFour = () => {
         bars: [0, 0],
     });
     // Owner-specified anacrusis pitch only. The head rhythm is not filled in.
+    const [pickupString, pickupFinger] = FOUR_GUIDE_FINGERING.Db4;
     pushNote({
-        string: '3',
+        string: pickupString,
         pitch: 'Db4',
-        finger: 4,
+        finger: pickupFinger,
         lyric: 'TODO melody',
         lyric2: 'pickup Db — melody TODO',
         bar: 0,

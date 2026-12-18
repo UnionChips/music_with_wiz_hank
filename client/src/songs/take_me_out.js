@@ -37,7 +37,7 @@ function n(id, string, note, finger, beat, durationBeats = 1) {
 function noteToPitch(stringName, noteName) {
   const pitchMap = {
     'G': { 'G': 'G3', 'A': 'A3', 'B': 'B3', 'C': 'C4' },
-    'D': { 'D': 'D4', 'E': 'E4', 'F#': 'F#4', 'G': 'G4', 'A': 'A4' },
+    'D': { 'D': 'D4', 'E': 'E4', 'F': 'F4', 'F#': 'F#4', 'G': 'G4', 'A': 'A4' },
     'A': { 'A': 'A4', 'B': 'B4', 'C': 'C5', 'D': 'D5' },
     'E': { 'E': 'E5', 'F#': 'F#5', 'G': 'G5', 'A': 'A5' },
   };

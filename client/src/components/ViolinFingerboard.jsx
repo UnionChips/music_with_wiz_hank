@@ -1,4 +1,5 @@
 import React from 'react';
+import { semitonesAboveOpen } from '../songs/violinFingering';
 
 export default function ViotinFingerboard({
   activeNote,
@@ -25,22 +26,37 @@ export default function ViotinFingerboard({
     return `${(visualIndex * 25) + 12.5}%`;
   };
 
+  // Physical spots for semitones 0–7. Same place on every string, so A-string
+  // C# and D-string F# (both 4 semitones, finger 2.5) share one light.
+  // 1 and 3 sit just before their tapes; 2 and 4 sit just after.
+  const semitoneY = {
+    0: 8,
+    1: 18,
+    2: 26,
+    3: 30,
+    4: 46,
+    5: 57,
+    6: 61.5,
+    7: 66,
+  };
+
+  const yForSemitone = (semi) => {
+    if (semitoneY[semi] != null) return semitoneY[semi];
+    if (semi > 7) return Math.min(94, 66 + ((semi - 7) * 26) / 14);
+    return null;
+  };
+
   const getDotY = (finger, pitch, stringIndex, reach) => {
     if (Number.isFinite(reach) && reach > 7) {
-      const past = 66 + ((reach - 7) * 26) / 14;
-      return `${Math.min(94, past)}%`;
+      return `${yForSemitone(reach)}%`;
     }
+    const semi = semitonesAboveOpen(stringIndex, pitch);
+    const fromPitch = semi == null ? null : yForSemitone(semi);
+    if (fromPitch != null) return `${fromPitch}%`;
     if (finger === 0) return '8%';
-    const numericStringIndex = Number(stringIndex);
-    // Keep markers just beyond the lower edge of each tape so they remain visible.
-    // Low and high finger placements sit on opposite sides of their tape.
-    if (numericStringIndex === 1 && ['A#4', 'Bb4'].includes(pitch)) return '18%';
-    if (numericStringIndex === 1 && pitch === 'B4') return '26%';
-    if (numericStringIndex === 1 && pitch === 'C5') return '30%';
-    if (numericStringIndex === 1 && pitch === 'C#5') return '46%';
 
-    // Interpolate fractional fingers (such as F# half-finger) between tape edges.
-    const markerPositions = [6, 26, 42, 57, 66];
+    // No pitch to measure: interpolate between the whole-step tapes.
+    const markerPositions = [8, 26, 30, 57, 66];
     const lowerFinger = Math.floor(finger);
     const upperFinger = Math.ceil(finger);
     if (lowerFinger >= 0 && upperFinger < markerPositions.length) {
@@ -50,14 +66,14 @@ export default function ViotinFingerboard({
     return '0%';
   };
 
-  const getPitchLabelY = (finger, reach) => {
-    if (Number.isFinite(reach) && reach > 7) return getDotY(finger, '', 0, reach);
-    if (finger <= 0) return '64px';
-    const lower = Math.floor(finger);
-    const upper = Math.ceil(finger);
-    const lowerPos = parseFloat(tapes[Math.min(lower, 4) - 1]?.pos || '0');
-    const upperPos = parseFloat(tapes[Math.min(upper, 4) - 1]?.pos || `${lowerPos}%`);
-    return `${lowerPos + (upperPos - lowerPos) * (finger - lower)}%`;
+  // Keep the pitch name beside the light so it does not cover a half-finger label.
+  const pitchBadgePosition = (note) => {
+    const onHighString = Number(note.string) === 0;
+    return {
+      left: `calc(${getDotX(note.string)} + ${onHighString ? -8 : 30}px)`,
+      top: getDotY(note.finger, note.pitch, note.string, note.reach),
+      transform: onHighString ? 'translate(-100%, -50%)' : 'translate(0, -50%)',
+    };
   };
 
   return (
@@ -139,7 +155,7 @@ export default function ViotinFingerboard({
             width: '42px', height: '42px', backgroundColor: '#22c55e', borderRadius: '50%',
             transform: 'translate(-50%, -50%)', boxShadow: '0 0 24px 8px rgba(34, 197, 94, 0.8)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: 'white', fontWeight: '900', fontSize: '24px', border: '3px solid white',
+            color: 'white', fontWeight: '900', fontSize: String(nextNote.finger).length > 1 ? '15px' : '24px', border: '3px solid white',
             transition: 'all 0.1s ease-in-out', zIndex: 9
           }}>
             {nextNote.finger}
@@ -149,9 +165,7 @@ export default function ViotinFingerboard({
         {showNextNote && nextNote && nextNote.finger !== undefined && (
           <div style={{
             position: 'absolute',
-            left: `calc(${getDotX(nextNote.string)} + 7%)`,
-            top: getPitchLabelY(nextNote.finger, nextNote.reach),
-            transform: 'translate(-50%, -100%)',
+            ...pitchBadgePosition(nextNote),
             minWidth: '24px',
             padding: '3px 6px',
             borderRadius: '12px',
@@ -176,7 +190,7 @@ export default function ViotinFingerboard({
             width: '48px', height: '48px', backgroundColor: '#ef4444', borderRadius: '50%',
             transform: 'translate(-50%, -50%)', boxShadow: '0 0 30px 12px rgba(239, 68, 68, 0.9)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: 'black', fontWeight: '900', fontSize: '26px', border: '4px solid white',
+            color: 'black', fontWeight: '900', fontSize: String(activeNote.finger).length > 1 ? '16px' : '26px', border: '4px solid white',
             transition: 'all 0.1s ease-in-out', zIndex: 10
           }}>
             {activeNote.finger}
@@ -186,9 +200,7 @@ export default function ViotinFingerboard({
         {showActiveNote && activeNote && activeNote.finger !== undefined && (
           <div style={{
             position: 'absolute',
-            left: `calc(${getDotX(activeNote.string)} + 7%)`,
-            top: getPitchLabelY(activeNote.finger, activeNote.reach),
-            transform: 'translate(-50%, -100%)',
+            ...pitchBadgePosition(activeNote),
             minWidth: '24px',
             padding: '3px 6px',
             borderRadius: '12px',

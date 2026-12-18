@@ -21,22 +21,8 @@ const Q = 833;
 const LEAD_IN = 1200;
 const EIGHTH = Q / 3;
 
-const OPEN = [
-    [76, '0'],
-    [69, '1'],
-    [62, '2'],
-    [55, '3'],
-];
-const FINGER_AT = {
-    0: 0,
-    1: 0.5,
-    2: 1,
-    3: 2,
-    4: 2.5,
-    5: 3,
-    6: 3.5,
-    7: 4,
-};
+const { preferredFingering } = require('./violinFingering');
+
 // Past the 4th finger. [string, finger, semitones above open E]
 const SHIFTED = {
     Db6: ['0', 1, 9],
@@ -64,14 +50,9 @@ function fingerFor(pitch) {
     const shifted = SHIFTED[pitch];
     if (shifted)
         return { string: shifted[0], finger: shifted[1], reach: shifted[2] };
-    const midi = midiOf(pitch);
-    for (const [open, string] of OPEN) {
-        const semi = midi - open;
-        if (semi >= 0 && semi <= 7 && FINGER_AT[semi] != null) {
-            return { string, finger: FINGER_AT[semi] };
-        }
-    }
-    throw new Error(`No Viotin fingering for ${pitch}`);
+    const placed = preferredFingering(pitch);
+    if (!placed) throw new Error(`No Viotin fingering for ${pitch}`);
+    return placed;
 }
 
 // [pitch, eighths, tieToNext?]. Each bar is 9 eighths. Bar numbers are the 1905 print.
