@@ -16,12 +16,9 @@
  * file's bar number minus 1. A curve onto the same pitch is a tie and
  * the tied note has no new syllable. A curve onto a new pitch is a slur.
  *
- * Two bars are short of 4 because that is all the ink shows, and they
- * are not padded:
- *   Bar 31 (printed 30) is a quarter and a half, 3 quarters.
- *   Bar 32 (printed 31, first ending) is a half note and a quarter rest.
- * Bar 33 is the printed 3/4 bar and sums to 3. Bar 34 is the second
- * ending back in 4/4.
+ * Bar 1 is the printed anacrusis and is 3 quarters. Bar 33 is the
+ * printed 3/4 bar and sums to 3. Every other bar, including both
+ * endings, sums to 4. Nothing is padded.
  */
 
 const fs = require('fs');
@@ -34,7 +31,7 @@ const LEAD_IN = 1200;
 const SCORE = path.join(__dirname, '../../../songs/it-had-to-be-you.musicxml');
 
 // Quarter lengths taken off the sheet. Anything else is a mistake.
-const QUARTERS = { 1: 3, 31: 3, 32: 3, 33: 3 };
+const QUARTERS = { 1: 3, 33: 3 };
 
 function fingerFor(pitch) {
     const placed = preferredFingering(pitch);
@@ -206,7 +203,7 @@ function buildItHadToBeYou() {
             licenseUrl:
                 'https://commons.wikimedia.org/wiki/File:It_Had_to_Be_You_(1924)_sheet_music.pdf',
             changes:
-                'Vln 1 melody and lyrics only, G major, from the pickup through the second ending. No chord symbols. Fingered with the shared first-position map. Quarter = 40. Slow practice is 28. Bar 1 is the 3-beat anacrusis. Bar 31 is a quarter plus a half (3). Bar 32, the first ending, is a half note and a quarter rest. Bar 33 is the printed 3/4 bar.',
+                'Vln 1 melody and lyrics only, G major, from the pickup through the second ending. No chord symbols. Fingered with the shared first-position map. Quarter = 40. Slow practice is 28. Bar 1 is the 3-beat anacrusis. Bar 33 is the printed 3/4 bar. Both endings are full bars of 4.',
         },
     };
 }

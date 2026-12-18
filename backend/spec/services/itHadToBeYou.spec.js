@@ -43,8 +43,8 @@ test('It Had to Be You matches the Vln 1 staff', () => {
         }
     });
 
-    // Pickup, the two bars the ink does not fill, and the printed 3/4 bar.
-    const short = { 1: 3, 31: 3, 32: 3, 33: 3 };
+    // The pickup is 3 quarters. Bar 33 is the printed 3/4 bar.
+    const short = { 1: 3, 33: 3 };
     Object.entries(sums).forEach(([bar, sum]) => {
         expect(sum).toBe(short[bar] == null ? 4 : short[bar]);
     });
@@ -110,13 +110,49 @@ test('It Had to Be You matches the Vln 1 staff', () => {
     expect(of(20)).toEqual([['G#4', 'mean']]);
     expect(of(22).at(-1)).toEqual(['A4', 'be']);
     expect(of(22)[0]).toEqual(['B4', 'cross']);
+    // Printed bars 27–31. Our bar number is the printed number plus 1.
+    expect(of(28)).toEqual([
+        ['D5', 'faults'],
+        ['A4', 'I'],
+        ['B4', 'love'],
+        ['A4', 'you'],
+    ]);
+    expect(of(29)).toEqual([
+        ['G4', 'still'],
+        ['F#4', 'It'],
+        ['E4', 'Had'],
+        ['D4', 'To'],
+        ['E4', 'Be'],
+    ]);
+    expect(of(30)).toEqual([
+        ['F#4', 'You'],
+        ['E4', 'won-'],
+        ['D4', '-der'],
+        ['E4', 'ful'],
+    ]);
     expect(of(31)).toEqual([
-        ['C4', 'you'],
-        ['C4', 'had to be'],
+        ['F#4', 'you'],
+        ['B4', 'had'],
+        ['D5', 'to'],
+        ['B4', 'be'],
+    ]);
+    expect(of(32)[0]).toEqual(['A4', 'you']);
+    expect(
+        score.events
+            .filter((event) => event.bar === 32)
+            .map((event) => event.quarters),
+    ).toEqual([3, 1]);
+    expect(of(33)).toEqual([
+        ['D4', 'Some'],
+        ['E4', 'oth-'],
+        ['D4', '-ers'],
+        ['E4', "I've"],
     ]);
     expect(of(34)[0]).toEqual(['G4', 'you']);
 
-    const you = song.notes.find((note) => note.lyric === 'You');
+    const you = song.notes.find(
+        (note) => note.lyric === 'You' && note.bar === 2,
+    );
     expect(you).toMatchObject({
         pitch: 'F#4',
         string: '2',
@@ -125,10 +161,10 @@ test('It Had to Be You matches the Vln 1 staff', () => {
     });
     const mean = song.notes.find((note) => note.lyric === 'mean');
     expect(mean).toMatchObject({ pitch: 'G#4', string: '2', finger: 3.5 });
-    const lowYou = song.notes.find(
-        (note) => note.pitch === 'C4' && note.bar === 30,
+    const toNote = song.notes.find(
+        (note) => note.pitch === 'D5' && note.lyric === 'to',
     );
-    expect(lowYou).toMatchObject({ string: '3', finger: 3 });
+    expect(toNote).toMatchObject({ string: '1', finger: 3, bar: 31 });
 
     expect(song.tutorial.hankNotes.practiceTempo).toBe(28);
     expect(song.tutorial.hankNotes.why).toMatch(/G#/);
