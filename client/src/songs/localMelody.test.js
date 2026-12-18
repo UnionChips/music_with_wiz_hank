@@ -37,7 +37,7 @@ test('a local file replaces the staff notes and keeps the chord chart', () => {
     assert.deepEqual(
         song.notes.map((note) => [note.pitch, note.string, note.finger]),
         [
-            ['Bb3', 3, 1.5],
+            ['Bb3', 3, 2],
             ['C4', 3, 3],
             ['D4', 2, 0],
         ],

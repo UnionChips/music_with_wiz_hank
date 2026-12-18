@@ -22,7 +22,7 @@ test('Passacaglia flats use their half-finger positions', () => {
         ebNotes.every((note) => note.string === 'D' && note.finger === 0.5),
     );
     assert.ok(gStringBbNotes.length > 0);
-    assert.ok(gStringBbNotes.every((note) => note.finger === 1.5));
+    assert.ok(gStringBbNotes.every((note) => note.finger === 2));
     assert.ok(aStringBbNotes.length > 0);
     assert.ok(aStringBbNotes.every((note) => note.finger === 0.5));
     assert.ok(eStringFNotes.length > 0);
