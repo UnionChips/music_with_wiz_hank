@@ -17,8 +17,11 @@ export default function ViotinFingerboard({
   const TAPE_PX = 12;
   const NUT_PX = 18;
   const OPEN_DOT = 40;
+  const BOARD_PX = 460;
   // Top edge of each white tape. The dot and the side label use the tape's center.
   const tapeTops = [22, 38, 53, 62];
+  // 0.2 of the step from the 1st tape to the 2nd, so the 0 straddles the nut.
+  const OPEN_DROP = Math.round(0.2 * ((tapeTops[1] - tapeTops[0]) / 100) * BOARD_PX);
   const tapes = [
     { label: '1st finger', top: tapeTops[0] },
     { label: '2nd finger', top: tapeTops[1] },
@@ -123,75 +126,62 @@ export default function ViotinFingerboard({
         height: '54px',
         flex: '0 0 auto',
         overflow: 'visible',
+        zIndex: 6,
       }}>
         {stringData.map((str) => {
           const stringNumber = 3 - stringData.indexOf(str);
           const activeOpen = openOnString(stringNumber, activeNote, showActiveNote);
           const nextOpen = openOnString(stringNumber, nextNote, showNextNote);
+          const zeroStyle = (color, border, fontSize, zIndex) => ({
+            position: 'absolute',
+            left: getDotX(stringNumber),
+            bottom: `${-OPEN_DROP}px`,
+            transform: 'translateX(-50%)',
+            width: `${OPEN_DOT}px`,
+            height: `${OPEN_DOT}px`,
+            boxSizing: 'border-box',
+            borderRadius: '50%',
+            backgroundColor: color,
+            border,
+            color: color === '#ef4444' ? 'black' : 'white',
+            fontWeight: '900',
+            fontSize,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex,
+          });
           return (
             <React.Fragment key={str.name}>
-              {!activeOpen && !nextOpen && (
-                <div style={{
-                  position: 'absolute',
-                  left: getDotX(stringNumber),
-                  bottom: 0,
-                  transform: 'translateX(-50%)',
-                  backgroundColor: str.color,
-                  color: 'black',
-                  fontWeight: '900',
-                  fontSize: '22px',
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  boxShadow: '0 4px 6px rgba(0,0,0,0.6)',
-                  lineHeight: 1,
-                }}>
-                  {str.name}
-                </div>
-              )}
+              <div style={{
+                position: 'absolute',
+                left: getDotX(stringNumber),
+                bottom: 0,
+                transform: 'translateX(-50%)',
+                backgroundColor: str.color,
+                color: 'black',
+                fontWeight: '900',
+                fontSize: '22px',
+                padding: '8px 12px',
+                borderRadius: '8px',
+                boxShadow: '0 4px 6px rgba(0,0,0,0.6)',
+                lineHeight: 1,
+                zIndex: 1,
+              }}>
+                {str.name}
+              </div>
               {nextOpen && !activeOpen && (
                 <div style={{
-                  position: 'absolute',
-                  left: getDotX(stringNumber),
-                  bottom: 0,
-                  transform: 'translateX(-50%)',
-                  width: `${OPEN_DOT}px`,
-                  height: `${OPEN_DOT}px`,
-                  boxSizing: 'border-box',
-                  borderRadius: '50%',
-                  backgroundColor: '#22c55e',
-                  border: '3px solid white',
-                  color: 'white',
-                  fontWeight: '900',
-                  fontSize: '22px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  ...zeroStyle('#22c55e', '3px solid white', '22px', 2),
                   boxShadow: '0 0 18px 6px rgba(34, 197, 94, 0.8)',
-                  zIndex: 2,
                 }}>
                   0
                 </div>
               )}
               {activeOpen && (
                 <div style={{
-                  position: 'absolute',
-                  left: getDotX(stringNumber),
-                  bottom: 0,
-                  transform: 'translateX(-50%)',
-                  width: `${OPEN_DOT + 4}px`,
-                  height: `${OPEN_DOT + 4}px`,
-                  boxSizing: 'border-box',
-                  borderRadius: '50%',
-                  backgroundColor: '#ef4444',
-                  border: '4px solid white',
-                  color: 'black',
-                  fontWeight: '900',
-                  fontSize: '24px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  ...zeroStyle('#ef4444', '4px solid white', '24px', 3),
                   boxShadow: '0 0 22px 8px rgba(239, 68, 68, 0.85)',
-                  zIndex: 3,
                 }}>
                   0
                 </div>
@@ -204,8 +194,9 @@ export default function ViotinFingerboard({
       {/* Main ebony fingerboard. The nut is its top edge, flush with the letters. */}
       <div style={{
         width: '220px',
-        height: '460px',
+        height: `${BOARD_PX}px`,
         flex: '0 0 auto',
+        zIndex: 1,
         background: 'linear-gradient(to bottom, #3a3a3a 0%, #262626 50%, #0f0f0f 100%)',
         position: 'relative',
         borderBottomLeftRadius: '15px', borderBottomRightRadius: '15px',
