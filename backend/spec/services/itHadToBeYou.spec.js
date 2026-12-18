@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { parseMusicXml } = require('../../src/services/musicxml');
+const { preferredFingering } = require('../../src/services/violinFingering');
 const {
     getSong,
     findSong,
@@ -9,7 +10,7 @@ const {
 
 const SCORE = path.join(__dirname, '../../../songs/it-had-to-be-you.musicxml');
 
-test('It Had to Be You matches the measured 1924 voice staff', () => {
+test('It Had to Be You matches the Vln 1 staff', () => {
     const song = getSong('it-had-to-be-you');
     const score = parseMusicXml(fs.readFileSync(SCORE, 'utf8'));
 
@@ -34,77 +35,102 @@ test('It Had to Be You matches the measured 1924 voice staff', () => {
         expect(note.lyric).toBe(event.lyric);
         expect(note.bar).toBe(event.bar);
         sums[event.bar] = (sums[event.bar] || 0) + event.quarters;
-    });
-    // Printed ink, not padded. These five bars do not fill 4 quarters.
-    expect(sums[3]).toBe(3.5);
-    expect(sums[6]).toBe(3);
-    expect(sums[7]).toBe(3);
-    expect(sums[13]).toBe(2.5);
-    expect(sums[14]).toBe(2);
-    Object.entries(sums).forEach(([bar, sum]) => {
-        if (!['3', '6', '7', '13', '14'].includes(bar)) {
-            expect(sum).toBe(4);
+        if (note.pitch !== 'rest') {
+            expect(preferredFingering(note.pitch)).toEqual({
+                string: note.string,
+                finger: note.finger,
+            });
         }
     });
 
-    expect(
-        song.notes
-            .filter((note) => note.bar === 1)
-            .map((note) => [note.pitch, note.lyric]),
-    ).toEqual([
-        ['D4', 'It'],
-        ['E4', 'had'],
-        ['D4', 'to'],
-        ['E4', 'be'],
-        ['F#4', 'you'],
-    ]);
-
-    const fSharp = song.notes.find(
-        (note) => note.pitch === 'F#4' && note.lyric === 'you',
-    );
-    expect(fSharp).toMatchObject({ string: '2', finger: 2.5, bar: 1 });
-    expect(song.tutorial.hankNotes.practiceTempo).toBe(28);
-    expect(song.tutorial.hankNotes.why).toMatch(/wan-/);
-    expect(Math.max(...song.notes.map((note) => note.bar))).toBe(32);
-    expect(
-        song.notes.filter((note) => note.bar === 5).map((note) => note.lyric),
-    ).toEqual(['I', 'wan-', "-der'd", 'a-', '-round']);
-    expect(
-        song.notes.filter((note) => note.bar === 32).map((note) => note.pitch),
-    ).toEqual(['G4']);
+    // Pickup, the two bars the ink does not fill, and the printed 3/4 bar.
+    const short = { 1: 3, 31: 3, 32: 3, 33: 3 };
+    Object.entries(sums).forEach(([bar, sum]) => {
+        expect(sum).toBe(short[bar] == null ? 4 : short[bar]);
+    });
 
     const of = (bar) =>
         song.notes
             .filter((note) => note.bar === bar)
             .map((note) => [note.pitch, note.lyric]);
 
-    expect(of(2)).toEqual([['F#4', '']]);
-    expect(of(3)).toEqual([
-        ['F#4', 'It'],
-        ['F#4', 'had'],
-        ['G4', 'to'],
-        ['F#4', 'be'],
-        ['G4', 'you'],
+    expect(of(1)).toEqual([
+        ['D4', 'It'],
+        ['E4', 'Had'],
+        ['D4', 'To'],
+        ['E4', 'Be'],
     ]);
+    expect(
+        score.events
+            .filter((event) => event.bar === 1)
+            .map((event) => event.quarters),
+    ).toEqual([1, 0.75, 0.25, 1]);
+
+    expect(of(2)).toEqual([['F#4', 'You']]);
+    expect(of(3)).toEqual([
+        ['F#4', ''],
+        ['F#4', 'It'],
+        ['G4', 'Had'],
+        ['F#4', 'to'],
+        ['G4', 'Be'],
+    ]);
+    expect(
+        score.events
+            .filter((event) => event.bar === 3)
+            .map((event) => event.quarters),
+    ).toEqual([1, 1, 0.75, 0.25, 1]);
+
     expect(of(6)).toEqual([
-        ['G4', 'And'],
-        ['F#4', 'fin-'],
-        ['G4', '-al-'],
+        ['B4', '-round'],
+        ['G4', 'and'],
+        ['A4', 'fin-'],
+        ['F#4', '-al-'],
         ['A4', '-ly'],
+    ]);
+    expect(of(7)).toEqual([
         ['B4', 'found'],
+        ['G4', 'the'],
+        ['A4', 'some-'],
+        ['F#4', '-bod-'],
+        ['A4', '-y'],
     ]);
     expect(of(13)).toEqual([
+        ['G4', ''],
         ['G4', 'And'],
         ['G4', 'e-'],
         ['F#4', '-ven'],
         ['G4', 'be'],
-        ['A4', 'glad'],
     ]);
-    expect(of(14)[0]).toEqual(['G4', 'Just']);
-    expect(of(19).at(-1)).toEqual(['G#4', 'mean']);
-    expect(of(21).at(-1)).toEqual(['B4', 'cross']);
-    expect(of(31).map((pair) => pair[1])).toEqual(['Had', 'to', 'be', 'you']);
+    expect(of(14)).toEqual([
+        ['G4', 'glad'],
+        ['G4', 'just'],
+        ['F#4', 'to'],
+        ['G4', 'be'],
+    ]);
+    expect(of(20)).toEqual([['G#4', 'mean']]);
+    expect(of(22).at(-1)).toEqual(['A4', 'be']);
+    expect(of(22)[0]).toEqual(['B4', 'cross']);
+    expect(of(31)).toEqual([
+        ['C4', 'you'],
+        ['C4', 'had to be'],
+    ]);
+    expect(of(34)[0]).toEqual(['G4', 'you']);
 
+    const you = song.notes.find((note) => note.lyric === 'You');
+    expect(you).toMatchObject({
+        pitch: 'F#4',
+        string: '2',
+        finger: 2.5,
+        bar: 2,
+    });
     const mean = song.notes.find((note) => note.lyric === 'mean');
     expect(mean).toMatchObject({ pitch: 'G#4', string: '2', finger: 3.5 });
+    const lowYou = song.notes.find(
+        (note) => note.pitch === 'C4' && note.bar === 30,
+    );
+    expect(lowYou).toMatchObject({ string: '3', finger: 3 });
+
+    expect(song.tutorial.hankNotes.practiceTempo).toBe(28);
+    expect(song.tutorial.hankNotes.why).toMatch(/G#/);
+    expect(Math.max(...song.notes.map((note) => note.bar))).toBe(34);
 });
