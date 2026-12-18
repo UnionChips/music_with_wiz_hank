@@ -6,6 +6,7 @@ import AskWizHank from './AskWizHank';
 import SongTutorialGuide from './SongTutorialGuide';
 import { rangeForStep } from '../songs/lessonPractice';
 import { buildScaleNotes } from '../songs/scaleLoop';
+import { PITCH_MAP } from '../songs/violinFingering';
 
 const CANVAS_W = 1680;
 const CANVAS_H = 620;
@@ -13,47 +14,6 @@ const HIT_LINE_FRAC = 0.14;
 const HIT_LINE_X = Math.round(CANVAS_W * HIT_LINE_FRAC);
 const BASE_TEMPO_BPM = 72;
 const NOTE_PX_PER_MS = 0.3;
-
-const PITCH_MAP = {
-  'G3': { string: 3, finger: 0 },
-  'G#3': { string: 3, finger: 0.5 },
-  'Ab3': { string: 3, finger: 0.5 },
-  'A3': { string: 3, finger: 1 },
-  'A#3': { string: 3, finger: 1.5 },
-  'Bb3': { string: 3, finger: 1.5 },
-  'B3': { string: 3, finger: 2 },
-  'C4': { string: 3, finger: 3 },
-  'C#4': { string: 3, finger: 3.5 },
-  'Db4': { string: 3, finger: 3.5 },
-  'D4': { string: 2, finger: 0 },
-  'D#4': { string: 2, finger: 0.5 },
-  'Eb4': { string: 2, finger: 0.5 },
-  'E4': { string: 2, finger: 1 },
-  'F4': { string: 2, finger: 2 },
-  'F#4': { string: 2, finger: 2.5 },
-  'Gb4': { string: 2, finger: 2.5 },
-  'G4': { string: 2, finger: 3 },
-  'G#4': { string: 2, finger: 3.5 },
-  'Ab4': { string: 2, finger: 3.5 },
-  'A4': { string: 1, finger: 0 },
-  'A#4': { string: 1, finger: 0.5 },
-  'Bb4': { string: 1, finger: 0.5 },
-  'B4': { string: 1, finger: 1 },
-  'C5': { string: 1, finger: 2 },
-  'C#5': { string: 1, finger: 2.5 },
-  'Db5': { string: 1, finger: 2.5 },
-  'D5': { string: 1, finger: 3 },
-  'D#5': { string: 1, finger: 3.5 },
-  'Eb5': { string: 1, finger: 3.5 },
-  'E5': { string: 0, finger: 0 },
-  'F5': { string: 0, finger: 0.5 },
-  'F#5': { string: 0, finger: 1 },
-  'Gb5': { string: 0, finger: 1 },
-  'G5': { string: 0, finger: 2 },
-  'G#5': { string: 0, finger: 2.5 },
-  'Ab5': { string: 0, finger: 2.5 },
-  'A5': { string: 0, finger: 3 },
-};
 
 const normalizeNotes = (notes) => {
   if (!notes || notes.length === 0) return [];
@@ -78,9 +38,10 @@ const DEFAULT_SONG = {
   sectionLabel: "Chorus",
   notes: [
     { id: 1, string: 1, finger: 2, pitch: 'C5', startTime: 1000, duration: 1200, lyric: 'Take' },
+    // C4 sits below open D, so this placeholder string cannot be played in first position.
     { id: 2, string: 2, finger: 3, pitch: 'C4', startTime: 2400, duration: 600, lyric: 'me' },
     { id: 3, string: 1, finger: 0, pitch: 'A4', startTime: 3200, duration: 800, lyric: 'out' },
-    { id: 4, string: 2, finger: 2, pitch: 'F#4', startTime: 4200, duration: 600, lyric: 'to' },
+    { id: 4, string: 2, finger: 2.5, pitch: 'F#4', startTime: 4200, duration: 600, lyric: 'to' },
     { id: 5, string: 2, finger: 3, pitch: 'G4', startTime: 5000, duration: 600, lyric: 'the' },
     { id: 6, string: 2, finger: 0, pitch: 'D4', startTime: 5800, duration: 1200, lyric: 'ball' },
     { id: 7, string: 1, finger: 1, pitch: 'B4', startTime: 7200, duration: 1600, lyric: 'game...' },
@@ -524,9 +485,14 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           } else {
           drawGhostTail(ctx, noteX, noteY, tailWidth, now);
 
-          // Yellow Note head
+          const fingerLabel =
+            note.finger !== undefined && note.finger !== null ? String(note.finger) : '';
+          const wideLabel = fingerLabel.length > 1;
+          const radius = note.role === 'grace' ? (wideLabel ? 16 : 12) : wideLabel ? 22 : 20;
+
+          // Yellow Note head. Half-finger labels (0.5, 2.5) need a slightly wider head.
           ctx.beginPath();
-          ctx.arc(noteX, noteY, note.role === 'grace' ? 12 : 20, 0, Math.PI * 2);
+          ctx.arc(noteX, noteY, radius, 0, Math.PI * 2);
           ctx.fillStyle = '#eab308';
           ctx.fill();
           ctx.lineWidth = 2;
@@ -535,10 +501,10 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
 
           // Finger number popup inside the note
           ctx.fillStyle = '#000000';
-          ctx.font = 'bold 16px sans-serif';
+          ctx.font = wideLabel ? 'bold 12px sans-serif' : 'bold 16px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(note.finger !== undefined ? note.finger.toString() : "", noteX, noteY);
+          ctx.fillText(fingerLabel, noteX, noteY);
           }
           
           // Print lyric syllables under each moving note; alternate printed
