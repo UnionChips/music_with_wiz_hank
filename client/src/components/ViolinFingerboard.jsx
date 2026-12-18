@@ -69,41 +69,46 @@ export default function ViotinFingerboard({
 
   const isOpenNote = (note) => Number(note?.finger) === 0 && !(Number(note?.reach) > 7);
 
-  const dotTop = (note) => (
-    isOpenNote(note)
-      ? `${NUT_PX + OPEN_DOT / 2}px`
-      : getDotY(note.finger, note.pitch, note.string, note.reach)
-  );
+  const dotTop = (note) => getDotY(note.finger, note.pitch, note.string, note.reach);
 
   // Keep the pitch name beside the light so it does not cover a half-finger label.
   const pitchBadgePosition = (note) => {
     const onHighString = Number(note.string) === 0;
-    const clearance = isOpenNote(note) ? OPEN_DOT / 2 + 8 : 30;
     return {
-      left: `calc(${getDotX(note.string)} + ${onHighString ? -clearance : clearance}px)`,
+      left: `calc(${getDotX(note.string)} + ${onHighString ? -30 : 30}px)`,
       top: dotTop(note),
       transform: onHighString ? 'translate(-100%, -50%)' : 'translate(0, -50%)',
     };
   };
 
+  const openOnString = (stringNumber, note, shown) => (
+    shown && isOpenNote(note) && Number(note.string) === stringNumber
+  );
+
   return (
     <div style={{
       width: '100%',
-      height: '100%',
-      minHeight: '550px',
       display: 'flex',
-      justifyContent: 'center',
+      flexDirection: 'column',
+      alignItems: 'center',
       position: 'relative',
-      paddingTop: '80px',
-      fontFamily: 'sans-serif'
+      overflow: 'visible',
+      fontFamily: 'sans-serif',
+      paddingBottom: '12px',
     }}>
-      {/* Pegbox Mockup */}
+      {/* Pegbox sits above the letter row so the letters can rest on the nut. */}
       <div style={{
-        position: 'absolute', top: '10px', left: '50%', transform: 'translateX(-50%)',
-        width: '120px', height: '80px', backgroundColor: '#8b4513',
-        borderTopLeftRadius: '30px', borderTopRightRadius: '30px',
-        border: '4px solid #5c2e0b', borderBottom: 'none',
-        boxShadow: 'inset 0 10px 15px rgba(0,0,0,0.5)'
+        position: 'relative',
+        width: '120px',
+        height: '72px',
+        marginBottom: '8px',
+        backgroundColor: '#8b4513',
+        borderTopLeftRadius: '30px',
+        borderTopRightRadius: '30px',
+        border: '4px solid #5c2e0b',
+        borderBottom: 'none',
+        boxShadow: 'inset 0 10px 15px rgba(0,0,0,0.5)',
+        flex: '0 0 auto',
       }}>
          <div style={{ position: 'absolute', left: '-22px', top: '20px', width: '26px', height: '18px', backgroundColor: '#111', borderRadius: '8px' }} />
          <div style={{ position: 'absolute', right: '-22px', top: '20px', width: '26px', height: '18px', backgroundColor: '#111', borderRadius: '8px' }} />
@@ -111,10 +116,96 @@ export default function ViotinFingerboard({
          <div style={{ position: 'absolute', right: '-22px', top: '50px', width: '26px', height: '18px', backgroundColor: '#111', borderRadius: '8px' }} />
       </div>
 
-      {/* Main Ebony Fingerboard - Made significantly wider (220px) */}
+      {/* String letters sit above the nut. Their bottoms touch the nut's top edge. */}
       <div style={{
-        width: '220px', 
-        height: '100%',
+        position: 'relative',
+        width: '220px',
+        height: '54px',
+        flex: '0 0 auto',
+        overflow: 'visible',
+      }}>
+        {stringData.map((str) => {
+          const stringNumber = 3 - stringData.indexOf(str);
+          const activeOpen = openOnString(stringNumber, activeNote, showActiveNote);
+          const nextOpen = openOnString(stringNumber, nextNote, showNextNote);
+          return (
+            <React.Fragment key={str.name}>
+              {!activeOpen && !nextOpen && (
+                <div style={{
+                  position: 'absolute',
+                  left: getDotX(stringNumber),
+                  bottom: 0,
+                  transform: 'translateX(-50%)',
+                  backgroundColor: str.color,
+                  color: 'black',
+                  fontWeight: '900',
+                  fontSize: '22px',
+                  padding: '8px 12px',
+                  borderRadius: '8px',
+                  boxShadow: '0 4px 6px rgba(0,0,0,0.6)',
+                  lineHeight: 1,
+                }}>
+                  {str.name}
+                </div>
+              )}
+              {nextOpen && !activeOpen && (
+                <div style={{
+                  position: 'absolute',
+                  left: getDotX(stringNumber),
+                  bottom: 0,
+                  transform: 'translateX(-50%)',
+                  width: `${OPEN_DOT}px`,
+                  height: `${OPEN_DOT}px`,
+                  boxSizing: 'border-box',
+                  borderRadius: '50%',
+                  backgroundColor: '#22c55e',
+                  border: '3px solid white',
+                  color: 'white',
+                  fontWeight: '900',
+                  fontSize: '22px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 0 18px 6px rgba(34, 197, 94, 0.8)',
+                  zIndex: 2,
+                }}>
+                  0
+                </div>
+              )}
+              {activeOpen && (
+                <div style={{
+                  position: 'absolute',
+                  left: getDotX(stringNumber),
+                  bottom: 0,
+                  transform: 'translateX(-50%)',
+                  width: `${OPEN_DOT + 4}px`,
+                  height: `${OPEN_DOT + 4}px`,
+                  boxSizing: 'border-box',
+                  borderRadius: '50%',
+                  backgroundColor: '#ef4444',
+                  border: '4px solid white',
+                  color: 'black',
+                  fontWeight: '900',
+                  fontSize: '24px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 0 22px 8px rgba(239, 68, 68, 0.85)',
+                  zIndex: 3,
+                }}>
+                  0
+                </div>
+              )}
+            </React.Fragment>
+          );
+        })}
+      </div>
+
+      {/* Main ebony fingerboard. The nut is its top edge, flush with the letters. */}
+      <div style={{
+        width: '220px',
+        height: '460px',
+        flex: '0 0 auto',
         background: 'linear-gradient(to bottom, #3a3a3a 0%, #262626 50%, #0f0f0f 100%)',
         position: 'relative',
         borderBottomLeftRadius: '15px', borderBottomRightRadius: '15px',
@@ -130,16 +221,7 @@ export default function ViotinFingerboard({
             position: 'absolute', left: `${(idx * 25) + 12.5}%`, top: 0, bottom: 0,
             width: '5px', backgroundColor: '#e2e8f0', transform: 'translateX(-50%)',
             boxShadow: '3px 0px 5px rgba(0,0,0,0.8)', zIndex: 2
-          }}>
-            <div style={{
-            position: 'absolute', left: '50%', transform: 'translateX(-50%)',
-              top: `${NUT_PX + OPEN_DOT + 4}px`,
-              backgroundColor: str.color, color: 'black', fontWeight: '900', fontSize: '22px',
-              padding: '8px 12px', borderRadius: '8px', zIndex: 5, boxShadow: '0 4px 6px rgba(0,0,0,0.6)'
-            }}>
-              {str.name}
-            </div>
-          </div>
+          }} />
         ))}
 
         {/* Tapes and Labels */}
@@ -159,10 +241,10 @@ export default function ViotinFingerboard({
           </React.Fragment>
         ))}
 
-        {showNextNote && nextNote && nextNote.finger !== undefined && (
+        {showNextNote && nextNote && nextNote.finger !== undefined && !isOpenNote(nextNote) && (
           <div style={{
             position: 'absolute', left: getDotX(nextNote.string), top: dotTop(nextNote),
-            width: isOpenNote(nextNote) ? `${OPEN_DOT}px` : '42px', height: isOpenNote(nextNote) ? `${OPEN_DOT}px` : '42px', boxSizing: 'border-box', backgroundColor: '#22c55e', borderRadius: '50%',
+            width: '42px', height: '42px', boxSizing: 'border-box', backgroundColor: '#22c55e', borderRadius: '50%',
             transform: 'translate(-50%, -50%)', boxShadow: '0 0 24px 8px rgba(34, 197, 94, 0.8)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             color: 'white', fontWeight: '900', fontSize: String(nextNote.finger).length > 1 ? '15px' : '24px', border: '3px solid white',
@@ -172,7 +254,7 @@ export default function ViotinFingerboard({
           </div>
         )}
 
-        {showNextNote && nextNote && nextNote.finger !== undefined && (
+        {showNextNote && nextNote && nextNote.finger !== undefined && !isOpenNote(nextNote) && (
           <div style={{
             position: 'absolute',
             ...pitchBadgePosition(nextNote),
@@ -194,10 +276,10 @@ export default function ViotinFingerboard({
         )}
 
         {/* Scaled Up Glowing Dot */}
-        {showActiveNote && activeNote && activeNote.finger !== undefined && (
+        {showActiveNote && activeNote && activeNote.finger !== undefined && !isOpenNote(activeNote) && (
           <div style={{
             position: 'absolute', left: getDotX(activeNote.string), top: dotTop(activeNote),
-            width: isOpenNote(activeNote) ? `${OPEN_DOT}px` : '48px', height: isOpenNote(activeNote) ? `${OPEN_DOT}px` : '48px', boxSizing: 'border-box', backgroundColor: '#ef4444', borderRadius: '50%',
+            width: '48px', height: '48px', boxSizing: 'border-box', backgroundColor: '#ef4444', borderRadius: '50%',
             transform: 'translate(-50%, -50%)', boxShadow: '0 0 30px 12px rgba(239, 68, 68, 0.9)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             color: 'black', fontWeight: '900', fontSize: String(activeNote.finger).length > 1 ? '16px' : '26px', border: '4px solid white',
@@ -207,7 +289,7 @@ export default function ViotinFingerboard({
           </div>
         )}
 
-        {showActiveNote && activeNote && activeNote.finger !== undefined && (
+        {showActiveNote && activeNote && activeNote.finger !== undefined && !isOpenNote(activeNote) && (
           <div style={{
             position: 'absolute',
             ...pitchBadgePosition(activeNote),
