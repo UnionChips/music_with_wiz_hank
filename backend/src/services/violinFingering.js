@@ -7,12 +7,11 @@
  *
  *   0 open, 0.5, 1, 2, 2.5, 3, 3.5, 4
  *
- * D, A, and E share one pattern (minor 3rd is finger 2, major 3rd is 2.5),
- * so A-string A# is 0.5, A-string C# is 2.5, and D-string F# is 2.5.
- * F on E is 0.5 and F# on E is 1. G is the exception: Bb is 1.5 and B is 2,
- * because those are the low and natural second fingers on that string.
- * The same physical half-step is still 1.5 / 2.5 / 3.5 when it falls between
- * two whole-step tapes. Nothing here changes which pitch was written.
+ * G, D, A, and E share one pattern. Semitones above the open string:
+ *   0→0, 1→0.5, 2→1, 3→2, 4→2.5, 5→3, 6→3.5, 7→4.
+ * So Bb3 on G is 2 (same tape as F4 on D, C5 on A, and G5 on E),
+ * and B3 on G is 2.5 (same spot as F#4 on D, C#5 on A, and G#5 on E).
+ * Nothing here changes which pitch was written.
  */
 
 const LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -34,13 +33,8 @@ const STRING_ID = {
     g: 3,
 };
 
-// Semitone offset from the open string → finger. G differs at 3 and 4.
-const FINGER_AT = {
-    0: { 0: 0, 1: 0.5, 2: 1, 3: 2, 4: 2.5, 5: 3, 6: 3.5, 7: 4 },
-    1: { 0: 0, 1: 0.5, 2: 1, 3: 2, 4: 2.5, 5: 3, 6: 3.5, 7: 4 },
-    2: { 0: 0, 1: 0.5, 2: 1, 3: 2, 4: 2.5, 5: 3, 6: 3.5, 7: 4 },
-    3: { 0: 0, 1: 0.5, 2: 1, 3: 1.5, 4: 2, 5: 3, 6: 3.5, 7: 4 },
-};
+// Semitone offset from the open string → finger. Same on G, D, A, and E.
+const FINGER_AT = { 0: 0, 1: 0.5, 2: 1, 3: 2, 4: 2.5, 5: 3, 6: 3.5, 7: 4 };
 
 function midiOf(pitch) {
     const match = String(pitch || '').match(/^([A-G])([#b])?(\d)$/);
@@ -68,7 +62,7 @@ function fingerOnString(string, pitch) {
     const id = stringId(string);
     const semi = semitonesAboveOpen(string, pitch);
     if (id == null || semi == null || semi < 0 || semi > 7) return null;
-    const finger = FINGER_AT[id][semi];
+    const finger = FINGER_AT[semi];
     return finger == null ? null : finger;
 }
 

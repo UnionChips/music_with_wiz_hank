@@ -60,7 +60,7 @@ test('Take Five is the Violin Republic sheet in 5/4 with the repeat and endings'
     expect(fingerOf('F#4')).toMatchObject({ string: '2', finger: 2.5 });
     expect(fingerOf('C#4')).toMatchObject({ string: '3', finger: 3.5 });
     expect(fingerOf('D#5')).toMatchObject({ string: '1', finger: 3.5 });
-    expect(fingerOf('B3')).toMatchObject({ string: '3', finger: 2 });
+    expect(fingerOf('B3')).toMatchObject({ string: '3', finger: 2.5 });
 
     expect(listSongs('viotin').map((item) => item.id)).toEqual(
         expect.arrayContaining([

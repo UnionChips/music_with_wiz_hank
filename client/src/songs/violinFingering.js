@@ -2,10 +2,9 @@
  * First-position Viotin fingering used when a chart omits string and finger.
  *
  * String numbers match the note runner: 0 E, 1 A, 2 D, 3 G.
- * D, A, and E: 0 open, 0.5, 1, 2, 2.5, 3, 3.5, 4 across semitones 0–7.
- * That is why A-string A# is 0.5, A-string C# is 2.5, and D-string F# is 2.5.
- * G is the exception: Bb is 1.5 and B is 2 (low second finger, then the
- * natural second finger). F on E is 0.5. F# on E is 1.
+ * G, D, A, and E share one map across semitones 0–7:
+ *   0→0, 1→0.5, 2→1, 3→2, 4→2.5, 5→3, 6→3.5, 7→4.
+ * Bb3 on G is 2. B3 on G is 2.5, the same tape as F#4 on D and C#5 on A.
  */
 
 const LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -27,12 +26,7 @@ const STRING_ID = {
     g: 3,
 };
 
-const FINGER_AT = {
-    0: { 0: 0, 1: 0.5, 2: 1, 3: 2, 4: 2.5, 5: 3, 6: 3.5, 7: 4 },
-    1: { 0: 0, 1: 0.5, 2: 1, 3: 2, 4: 2.5, 5: 3, 6: 3.5, 7: 4 },
-    2: { 0: 0, 1: 0.5, 2: 1, 3: 2, 4: 2.5, 5: 3, 6: 3.5, 7: 4 },
-    3: { 0: 0, 1: 0.5, 2: 1, 3: 1.5, 4: 2, 5: 3, 6: 3.5, 7: 4 },
-};
+const FINGER_AT = { 0: 0, 1: 0.5, 2: 1, 3: 2, 4: 2.5, 5: 3, 6: 3.5, 7: 4 };
 
 const SPELLINGS = [
     'G3',
@@ -104,7 +98,7 @@ export function fingerOnString(string, pitch) {
     const id = stringId(string);
     const semi = semitonesAboveOpen(string, pitch);
     if (id == null || semi == null || semi < 0 || semi > 7) return null;
-    const finger = FINGER_AT[id][semi];
+    const finger = FINGER_AT[semi];
     return finger == null ? null : finger;
 }
 

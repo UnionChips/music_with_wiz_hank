@@ -569,14 +569,15 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
       flex: 1.2, 
       minWidth: '500px', 
       backgroundColor: '#0c6b12',
-      padding: '50px 30px', 
+      padding: '24px 30px 36px', 
       borderRadius: '8px', 
       border: '1px solid rgba(255,255,255,0.1)', 
       display: 'flex', 
       flexDirection: 'column', 
       alignItems: 'center', 
-      justifyContent: 'center', 
+      justifyContent: 'flex-start', 
       position: 'relative',
+      overflow: 'visible',
       boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)'
     },
     bottomSection: { backgroundColor: '#2a2a35', padding: '20px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)' },
@@ -820,7 +821,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
               )}
             </div>
           </div>
-          <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center' }}>
+          <div style={{ width: '100%', marginTop: '132px', display: 'flex', justifyContent: 'center', overflow: 'visible' }}>
             <ViolinFingerboard
               activeNote={activeNote}
               nextNote={nextNote}

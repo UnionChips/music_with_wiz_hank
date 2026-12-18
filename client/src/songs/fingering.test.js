@@ -23,8 +23,10 @@ test('the note-runner map is the first-position convention', () => {
     assert.deepEqual(preferredFingering('C#5'), { string: 1, finger: 2.5 });
     assert.deepEqual(preferredFingering('F#4'), { string: 2, finger: 2.5 });
     assert.deepEqual(preferredFingering('F4'), { string: 2, finger: 2 });
-    assert.deepEqual(preferredFingering('Bb3'), { string: 3, finger: 1.5 });
-    assert.deepEqual(preferredFingering('B3'), { string: 3, finger: 2 });
+    assert.deepEqual(preferredFingering('Bb3'), { string: 3, finger: 2 });
+    assert.deepEqual(preferredFingering('B3'), { string: 3, finger: 2.5 });
+    assert.equal(fingerOnString('G', 'B3'), fingerOnString('D', 'F#4'));
+    assert.equal(fingerOnString('G', 'Bb3'), fingerOnString('A', 'C5'));
     assert.deepEqual(preferredFingering('C4'), { string: 3, finger: 3 });
     assert.deepEqual(preferredFingering('F5'), { string: 0, finger: 0.5 });
     assert.deepEqual(preferredFingering('F#5'), { string: 0, finger: 1 });

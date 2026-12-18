@@ -65,7 +65,7 @@ function note(id, string, noteName, finger, beat, durationBeats = 1) {
  * Full chorus in C major, first position.
  *
  * Pitch map (concert):
- *   G3 open G · A3 1 · B3 2 · C4 3 on G
+ *   G3 open G · A3 1 · B3 2.5 · C4 3 on G
  *   D4 open D · E4 1 · F#4 2.5 · G4 3 · A4 4 on D
  *   A4 also open A when the line sits higher
  */
@@ -101,14 +101,14 @@ export const TAKE_ME_OUT_NOTES = (() => {
 
   // ── "Buy me some peanuts and Cracker Jack" ────────────────────────────
   // B B B | B A G | A B C —
-  push('G', 'B', 2, 1);
-  push('G', 'B', 2, 1);
-  push('G', 'B', 2, 1);
-  push('G', 'B', 2, 1);
+  push('G', 'B', 2.5, 1);
+  push('G', 'B', 2.5, 1);
+  push('G', 'B', 2.5, 1);
+  push('G', 'B', 2.5, 1);
   push('G', 'A', 1, 1);
   push('G', 'G', 0, 1);
   push('G', 'A', 1, 1);
-  push('G', 'B', 2, 1);
+  push('G', 'B', 2.5, 1);
   push('G', 'C', 3, 2);
 
   // ── "I don't care if I never get back" ────────────────────────────────
@@ -119,7 +119,7 @@ export const TAKE_ME_OUT_NOTES = (() => {
   push('D', 'E', 1, 1);
   push('D', 'D', 0, 1);
   push('G', 'C', 3, 1);
-  push('G', 'B', 2, 1);
+  push('G', 'B', 2.5, 1);
   push('G', 'A', 1, 1);
   push('G', 'G', 0, 2);
 
@@ -131,7 +131,7 @@ export const TAKE_ME_OUT_NOTES = (() => {
   push('D', 'G', 3, 1);
   push('D', 'G', 3, 1);
   push('D', 'D', 0, 1);
-  push('G', 'B', 2, 1);
+  push('G', 'B', 2.5, 1);
   push('D', 'E', 1, 1);
   push('D', 'D', 0, 2);
 
@@ -141,13 +141,13 @@ export const TAKE_ME_OUT_NOTES = (() => {
   push('D', 'G', 3, 1);
   push('D', 'G', 3, 1);
   push('D', 'D', 0, 1);
-  push('G', 'B', 2, 1);
+  push('G', 'B', 2.5, 1);
   push('D', 'D', 0, 1);
   push('G', 'C', 3, 2);
 
   // ── "For it's one, two, three strikes, you're out" ────────────────────
   // B C D | E F# G —
-  push('G', 'B', 2, 1);
+  push('G', 'B', 2.5, 1);
   push('G', 'C', 3, 1);
   push('D', 'D', 0, 1);
   push('D', 'E', 1, 1);

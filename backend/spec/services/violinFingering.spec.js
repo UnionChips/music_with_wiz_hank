@@ -17,9 +17,11 @@ test('first position uses half-fingers for the in-between semitones', () => {
     expect(preferredFingering('G#4')).toEqual({ string: '2', finger: 3.5 });
     expect(preferredFingering('Ab4')).toEqual({ string: '2', finger: 3.5 });
     expect(preferredFingering('D#5')).toEqual({ string: '1', finger: 3.5 });
-    expect(preferredFingering('Bb3')).toEqual({ string: '3', finger: 1.5 });
-    expect(preferredFingering('A#3')).toEqual({ string: '3', finger: 1.5 });
-    expect(preferredFingering('B3')).toEqual({ string: '3', finger: 2 });
+    expect(preferredFingering('Bb3')).toEqual({ string: '3', finger: 2 });
+    expect(preferredFingering('A#3')).toEqual({ string: '3', finger: 2 });
+    expect(preferredFingering('B3')).toEqual({ string: '3', finger: 2.5 });
+    expect(fingerOnString('3', 'B3')).toBe(fingerOnString('2', 'F#4'));
+    expect(fingerOnString('3', 'Bb3')).toBe(fingerOnString('2', 'F4'));
     expect(preferredFingering('C4')).toEqual({ string: '3', finger: 3 });
     expect(preferredFingering('C#4')).toEqual({ string: '3', finger: 3.5 });
     expect(preferredFingering('Db4')).toEqual({ string: '3', finger: 3.5 });
