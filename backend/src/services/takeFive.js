@@ -1,25 +1,6 @@
-const Q = 833;
+const { preferredFingering } = require('./violinFingering');
 
-const FINGER = {
-    A3: ['3', 1],
-    B3: ['3', 2],
-    C4: ['3', 3],
-    'C#4': ['3', 4],
-    D4: ['2', 0],
-    E4: ['2', 1],
-    'F#4': ['2', 2],
-    G4: ['2', 3],
-    A4: ['1', 0],
-    'A#4': ['1', 1],
-    B4: ['1', 1],
-    C5: ['1', 2],
-    'C#5': ['1', 2],
-    D5: ['1', 3],
-    'D#5': ['1', 4],
-    E5: ['0', 0],
-    'F#5': ['0', 1],
-    G5: ['0', 2],
-};
+const Q = 833;
 
 // Transcribed from the owner's Violin Republic sheet (Take Five (Violin).pdf).
 // Bar 1 is a whole-measure rest. Small noteheads before some Ds are grace notes.
@@ -333,12 +314,15 @@ function buildTakeFive() {
                     beats: event.beats,
                 });
             } else {
-                const [string, finger] = FINGER[event.pitch];
+                const placed = preferredFingering(event.pitch);
+                if (!placed) {
+                    throw new Error(`No Viotin fingering for ${event.pitch}`);
+                }
                 notes.push({
                     id,
-                    string,
+                    string: placed.string,
                     pitch: event.pitch,
-                    finger,
+                    finger: placed.finger,
                     lyric: event.grace ? 'grace' : '',
                     role: event.grace ? 'grace' : 'melody',
                     bar: barNumber,

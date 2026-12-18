@@ -45,7 +45,7 @@ describe('public-domain song catalog entries', () => {
             (note) => note.pitch === 'F4' && note.string === '2',
         );
         expect(dStringFNotes.length).toBeGreaterThan(0);
-        expect(dStringFNotes.every((note) => note.finger === 1.5)).toBe(true);
+        expect(dStringFNotes.every((note) => note.finger === 2)).toBe(true);
         const bars = new Set(song.notes.map((note) => note.bar));
         expect(bars.size).toBe(32);
     });
@@ -87,7 +87,7 @@ describe('public-domain song catalog entries', () => {
         );
         expect(dStringFNotes.length).toBeGreaterThan(0);
         expect(
-            dStringFNotes.every((note) => note.finger === 1.5),
+            dStringFNotes.every((note) => note.finger === 2),
         ).toBe(true);
     });
 
@@ -152,8 +152,8 @@ describe('public-domain song catalog entries', () => {
             ['0', 3],
             ['1', 3.5],
             ['1', 3.5],
-            ['0', 1.5],
-            ['0', 1.5],
+            ['0', 1],
+            ['0', 1],
             ['0', 0],
             ['0', 0],
             ['1', 3.5],

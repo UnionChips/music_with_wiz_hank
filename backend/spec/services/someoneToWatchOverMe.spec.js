@@ -169,5 +169,5 @@ test('Someone to Watch Over Me is the public-domain refrain in Eb', () => {
     const firstMe = song.notes.find((note) => note.lyric === 'me.' && note.bar === 25);
     expect(firstMe).toMatchObject({ pitch: 'G4', string: '2', finger: 3 });
     const although = song.notes.find((note) => note.bar === 34 && note.lyric === 'Al-');
-    expect(although).toMatchObject({ pitch: 'F4', string: '2', finger: 1.5 });
+    expect(although).toMatchObject({ pitch: 'F4', string: '2', finger: 2 });
 });

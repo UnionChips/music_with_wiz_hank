@@ -32,7 +32,7 @@ test('Passacaglia flats use their half-finger positions', () => {
         (note) => note.note === 'F' && note.string === 'D',
     );
     assert.ok(dStringFNotes.length > 0);
-    assert.ok(dStringFNotes.every((note) => note.finger === 1.5));
+    assert.ok(dStringFNotes.every((note) => note.finger === 2));
 });
 
 test('Passacaglia section cues align with the written note onsets', () => {

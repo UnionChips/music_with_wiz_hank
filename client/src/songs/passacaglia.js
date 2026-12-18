@@ -45,7 +45,7 @@ export const PASSACAGLIA_NOTES = (() => {
   // G F Eb D | C Bb A D | G F Eb D | C Bb A D
   const theme = () => {
     push('G', 'G', 0, 1);
-    push('D', 'F', 1.5, 1);
+    push('D', 'F', 2, 1);
     push('D', 'Eb', 0.5, 1);
     push('D', 'D', 0, 1);
     push('G', 'C', 3, 1);
@@ -61,10 +61,10 @@ export const PASSACAGLIA_NOTES = (() => {
   const varI = [
     ['G', 'G', 0],
     ['G', 'A', 1],
-    ['D', 'F', 1.5],
+    ['D', 'F', 2],
     ['D', 'G', 3],
     ['D', 'Eb', 0.5],
-    ['D', 'F', 1.5],
+    ['D', 'F', 2],
     ['D', 'D', 0],
     ['D', 'E', 1],
     ['G', 'C', 3],
@@ -101,7 +101,7 @@ export const PASSACAGLIA_NOTES = (() => {
     ['A', 'A', 0, 1],
     ['D', 'A', 4, 0.5],
     ['D', 'G', 3, 0.5],
-    ['D', 'F', 1.5, 0.5],
+    ['D', 'F', 2, 0.5],
     ['D', 'E', 1, 0.5],
     ['D', 'D', 0, 1],
   ];
@@ -137,7 +137,7 @@ export const PASSACAGLIA_NOTES = (() => {
   push('A', 'Bb', 0.5, 2);
   push('A', 'A', 0, 2);
   push('D', 'G', 3, 2);
-  push('D', 'F', 1.5, 2);
+  push('D', 'F', 2, 2);
   push('D', 'Eb', 0.5, 2);
   push('D', 'D', 0, 2);
 
@@ -149,7 +149,7 @@ export const PASSACAGLIA_NOTES = (() => {
     ['G', 'C', 3],
     ['D', 'D', 0],
     ['D', 'E', 1],
-    ['D', 'F', 1.5],
+    ['D', 'F', 2],
     ['D', 'G', 3],
     ['A', 'A', 0],
     ['A', 'Bb', 0.5],
