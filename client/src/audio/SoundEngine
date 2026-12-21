@@ -3,7 +3,11 @@ import { noteToFreq } from './noteToFreq.js';
 
 let audioCtx = null;
 let masterGain = null;
-let masterVolume = 0.8;
+
+/** Default lesson volume on the 0–100 slider scale. */
+export const DEFAULT_VOLUME_PERCENT = 51;
+
+let masterVolume = DEFAULT_VOLUME_PERCENT / 100;
 
 const getAudioContext = () => {
   if (!audioCtx) {
@@ -21,6 +25,8 @@ export const setMasterVolume = (percent) => {
     masterGain.gain.setTargetAtTime(masterVolume, audioCtx.currentTime, 0.015);
   }
 };
+
+export const getMasterVolume = () => masterVolume;
 
 // Resume audio in response to the user's play gesture without sounding a note.
 export const resumeAudio = async () => {
