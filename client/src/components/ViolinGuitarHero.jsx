@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { playViolinNote, resumeAudio, setMasterVolume, stopAllNotes } from '../audio/SoundEngine';
+import { DEFAULT_VOLUME_PERCENT, playViolinNote, resumeAudio, setMasterVolume, stopAllNotes } from '../audio/SoundEngine';
 import ViolinFingerboard from './ViolinFingerboard';
 import MusicScoreDisplay from './MusicScoreDisplay';
 import AskWizHank from './AskWizHank';
@@ -97,7 +97,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   useEffect(() => {
     if (Number.isFinite(songTempo) && songTempo > 0) setBpm(songTempo);
   }, [songId, songTempo]);
-  const [volume, setVolume] = useState(80);
+  const [volume, setVolume] = useState(DEFAULT_VOLUME_PERCENT);
   const [activeNote, setActiveNote] = useState(null);
   const [showLiveFingerboardNote, setShowLiveFingerboardNote] = useState(true);
   const [showNextFingerboardNote, setShowNextFingerboardNote] = useState(true);
