@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "format": "prettier --write \"**/*.jsx\"",
     "format-check": "prettier --check \"**/*.js\"",
-    "test": "node --test src/audio/noteToFreq.test.js src/audio/SoundEngine.test.js src/songs/fingering.test.js src/songs/localMelody.test.js src/songs/passacaglia.test.js src/songs/lessonPractice.test.js src/songs/scaleLoop.test.js"
+    "test": "node --import ./test/register-jsx.js --test src/audio/noteToFreq.test.js src/audio/SoundEngine.test.js src/songs/fingering.test.js src/songs/localMelody.test.js src/songs/passacaglia.test.js src/songs/lessonPractice.test.js src/songs/scaleLoop.test.js src/songs/playbackKeys.test.js src/songs/runnerTimeline.test.js src/songs/sheetMusic.test.js src/components/lessonStudio.test.js"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free-regular": "^5.0.13",
@@ -33,6 +33,7 @@
     "eslint-plugin-react": "^7.33.2",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.5",
+    "jsdom": "^31.3.0",
     "prettier": "^3.2.4",
     "vite": "^6.3.5"
   },

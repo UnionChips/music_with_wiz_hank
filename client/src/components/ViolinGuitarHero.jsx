@@ -1,12 +1,15 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { DEFAULT_VOLUME_PERCENT, playViolinNote, resumeAudio, setMasterVolume, stopAllNotes } from '../audio/SoundEngine';
 import ViolinFingerboard from './ViolinFingerboard';
 import MusicScoreDisplay from './MusicScoreDisplay';
 import AskWizHank from './AskWizHank';
 import SongTutorialGuide from './SongTutorialGuide';
+import { SheetMusicModal, SheetThumbnail } from './SheetMusic';
 import { rangeForStep } from '../songs/lessonPractice';
 import { buildScaleNotes } from '../songs/scaleLoop';
 import { PITCH_MAP } from '../songs/violinFingering';
+import { blurPlaybackControl, spacebarTogglesPlayback } from '../songs/playbackKeys';
+import { collapseRestTime, isRestNote } from '../songs/runnerTimeline';
 
 const CANVAS_W = 1680;
 const CANVAS_H = 620;
@@ -112,6 +115,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const [loopOn, setLoopOn] = useState(false);
   const [activeStepId, setActiveStepId] = useState(null);
   const [scaleOn, setScaleOn] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
   const startTimeRef = useRef(null);
@@ -126,7 +130,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const resumeAfterScaleRef = useRef(null);
 
   const songNotes = useMemo(
-    () => normalizeNotes(songData?.notes || DEFAULT_SONG.notes),
+    () => collapseRestTime(normalizeNotes(songData?.notes || DEFAULT_SONG.notes)),
     [songData],
   );
   const scaleNotes = useMemo(
@@ -136,8 +140,8 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const notesForTimeline = scaleOn ? scaleNotes : songNotes;
   const timelineDuration = Math.max(1, ...notesForTimeline.map((note) => (note.startTime || 0) + (note.duration || 0)));
   const displaySong = useMemo(
-    () => (scaleOn ? { ...songData, notes: scaleNotes } : songData),
-    [scaleOn, songData, scaleNotes],
+    () => (scaleOn ? { ...songData, notes: scaleNotes } : { ...songData, notes: songNotes }),
+    [scaleOn, songData, scaleNotes, songNotes],
   );
   const nextNote = [...notesForTimeline]
     .sort((left, right) => left.startTime - right.startTime)
@@ -384,6 +388,34 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     }
   };
 
+  const togglePlayRef = useRef(handleTogglePlay);
+  const sheetOpenRef = useRef(sheetOpen);
+  togglePlayRef.current = handleTogglePlay;
+  sheetOpenRef.current = sheetOpen;
+
+  const openSheet = useCallback((event) => {
+    event.stopPropagation();
+    setSheetOpen(true);
+  }, []);
+
+  const closeSheet = useCallback(() => setSheetOpen(false), []);
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape' && sheetOpenRef.current) {
+        event.preventDefault();
+        setSheetOpen(false);
+        return;
+      }
+      if (!spacebarTogglesPlayback(event)) return;
+      event.preventDefault();
+      blurPlaybackControl(event.target);
+      togglePlayRef.current();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -470,19 +502,13 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
       const speed = NOTE_PX_PER_MS;
 
       notesList.forEach((note) => {
+        // Written rests are not drawn and are removed from this timeline.
+        if (isRestNote(note)) return;
         const noteX = HIT_LINE_X + (note.startTime - elapsed) * speed;
-        const isRest = note.role === 'rest' || note.pitch === 'rest';
-        const noteY = isRest ? stringYs[1] : stringYs[note.string];
+        const noteY = stringYs[note.string];
         const tailWidth = (note.duration || 1000) * speed; 
 
         if (noteX > -tailWidth - 50 && noteX < CANVAS_W + 50) {
-          if (isRest) {
-            ctx.fillStyle = '#eab308';
-            ctx.font = 'bold 22px serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('𝄽', noteX, noteY);
-          } else {
           drawGhostTail(ctx, noteX, noteY, tailWidth, now);
 
           const fingerLabel =
@@ -505,8 +531,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(fingerLabel, noteX, noteY);
-          }
-          
+
           // Print lyric syllables under each moving note; alternate printed
           // verse lines use a second baseline.
           if (note.lyric || note.lyric2) {
@@ -527,13 +552,11 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         // Trigger when crossing the hit line
         if (isPlaying && !isScrubbingRef.current && noteX <= HIT_LINE_X && !playedNotesRef.current.has(note.id)) {
           playedNotesRef.current.add(note.id);
-          if (!isRest) {
-            playViolinNote(
-              note.pitch,
-              ((note.duration || 800) / 1000) * (BASE_TEMPO_BPM / bpm),
-            );
-            setActiveNote(note);
-          }
+          playViolinNote(
+            note.pitch,
+            ((note.duration || 800) / 1000) * (BASE_TEMPO_BPM / bpm),
+          );
+          setActiveNote(note);
           const activeLyrics = [note.lyric, note.lyric2].filter(Boolean);
           if (activeLyrics.length) setCurrentLyric(activeLyrics.join(' / '));
         }
@@ -603,7 +626,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
             🎵 Change Song
           </button>
 
-          <button style={styles.buttonPrimary} onClick={handleTogglePlay}>
+          <button style={styles.buttonPrimary} title="Spacebar plays and pauses" onClick={handleTogglePlay}>
             {isPlaying ? 'Pause' : 'Start Lesson'}
           </button>
           
@@ -638,7 +661,10 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         <button style={styles.buttonSecondary} onClick={() => document.documentElement.requestFullscreen()}>Fullscreen</button>
       </div>
 
-      <AskWizHank song={songData} section={sectionAtPlayhead(songData, playhead)} />
+      <AskWizHank
+        song={songData}
+        section={sectionAtPlayhead(scaleOn ? songData : { ...songData, notes: songNotes }, playhead)}
+      />
 
       {songData?.lesson?.steps?.length > 0 && (
         <div
@@ -750,7 +776,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           )}
         </div>
         
-        <div style={styles.simulatorWrapper}>
+        <div data-testid="fretboard-panel" style={styles.simulatorWrapper}>
           <div style={styles.popupControls}>
             <div style={styles.popupLabels} aria-live="polite">
               {activeNote && (
@@ -829,6 +855,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
               showNextNote={showNextFingerboardNote}
             />
           </div>
+          <SheetThumbnail song={songData} onClick={openSheet} />
         </div>
       </div>
 
@@ -853,6 +880,8 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           </div>
         </div>
       </div>
+
+      {sheetOpen && <SheetMusicModal song={songData} onClose={closeSheet} />}
 
       <SongTutorialGuide
         tutorial={songData?.tutorial}
