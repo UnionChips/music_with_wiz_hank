@@ -661,6 +661,24 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         <button style={styles.buttonSecondary} onClick={() => document.documentElement.requestFullscreen()}>Fullscreen</button>
       </div>
 
+      {typeof songData?.description === 'string' && /^DRAFT\b/.test(songData.description) && (
+        <p
+          data-testid="draft-indicator"
+          role="status"
+          style={{
+            margin: 0,
+            padding: '10px 14px',
+            borderRadius: '8px',
+            backgroundColor: '#3f2e14',
+            border: '1px solid #eab308',
+            color: '#f5e6b8',
+            fontWeight: 700,
+          }}
+        >
+          {songData.description}
+        </p>
+      )}
+
       <AskWizHank
         song={songData}
         section={sectionAtPlayhead(scaleOn ? songData : { ...songData, notes: songNotes }, playhead)}
