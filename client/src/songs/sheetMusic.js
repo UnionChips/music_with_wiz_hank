@@ -63,7 +63,7 @@ const SCORE_SOURCE = {
     'take-me-out': 'Lesson score of the public-domain chorus',
     'gnossienne-no-3-opening': 'Lesson score of the Mutopia melody',
     'take-five': 'Lesson score transcribed from the violin sheet',
-    'my-girl': 'Lesson score transcribed from the supplied chart',
+    'my-girl': 'Lesson score — personal practice draft, transcribed from the supplied chart',
     passacaglia: 'Lesson score — first-position arrangement',
     'happy-birthday': 'Lesson score — public-domain melody',
     'star-spangled-banner': 'Lesson score — opening verse',

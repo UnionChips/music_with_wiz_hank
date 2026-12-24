@@ -693,7 +693,7 @@ const SONGS = [
     },
     {
         id: 'my-girl', instrument: 'viotin', title: 'My Girl', shortTitle: 'My Girl', composer: 'William “Smokey” Robinson / Ronald White', key: 'G major', defaultTempo: 96,
-        description: 'Two verses followed by the chorus, transcribed from the supplied score.', timeSignature: '4/4', techniques: ['melody', 'first position'], sections: MY_GIRL.sections, notes: MY_GIRL.notes,
+        description: 'DRAFT — personal practice, not a published lesson. Two verses followed by the chorus, transcribed from the supplied score.', timeSignature: '4/4', techniques: ['melody', 'first position', 'draft'], sections: MY_GIRL.sections, notes: MY_GIRL.notes,
     },
     {
         id: 'four', instrument: 'viotin', title: 'Four (Miles Davis)', shortTitle: 'Four', composer: 'Miles Davis', key: 'Gb major', defaultTempo: 176,

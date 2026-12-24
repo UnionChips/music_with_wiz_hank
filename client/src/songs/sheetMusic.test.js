@@ -65,6 +65,12 @@ test('MusicXML songs and lesson-only songs each name their sheet source', () => 
     assert.match(sheetSource(birthday), /Lesson score/);
     assert.equal(buildSheet(itHad).clef, 'treble');
     assert.equal(buildSheet(birthday).timeSignature, '3/4');
+    const myGirl = catalog.find((song) => song.id === 'my-girl');
+    const four = catalog.find((song) => song.id === 'four');
+    assert.match(myGirl.description, /DRAFT/);
+    assert.ok(myGirl.techniques.includes('draft'));
+    assert.match(sheetSource(myGirl), /draft/);
+    assert.match(sheetSource(four), /draft/);
 });
 
 test('low guitar exercises use the bass clef and violin songs use treble', () => {
