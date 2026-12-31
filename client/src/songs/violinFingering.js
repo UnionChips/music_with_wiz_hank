@@ -128,6 +128,40 @@ export function fingeringInPosition(string, pitch, position) {
     return placed;
 }
 
+const POSITION_WORD = { 1: '1st pos', 3: '3rd pos', 5: '5th pos', 7: '7th pos', 9: '9th pos' };
+const MAX_ALTERNATE_SEMI = POSITION_OFFSET[9] + 7;
+
+/**
+ * Other places to play `note` on the lower strings, up through 9th position.
+ * Each pitch has one spot on a string; the finger and position are the lowest
+ * standard position that reaches that spot.
+ */
+export function alternateStringSpots(note) {
+    const chosen = stringId(note?.string);
+    const midi = midiOf(note?.pitch);
+    if (chosen == null || midi == null) return [];
+    const spots = [];
+    for (let string = chosen + 1; string <= 3; string += 1) {
+        const semi = midi - OPEN_MIDI[string];
+        if (semi < 0 || semi > MAX_ALTERNATE_SEMI) continue;
+        let placed = null;
+        for (const position of [1, 3, 5, 7, 9]) {
+            placed = fingeringInPosition(string, note.pitch, position);
+            if (placed) break;
+        }
+        if (!placed) continue;
+        spots.push({
+            string,
+            finger: placed.finger,
+            position: placed.position,
+            positionLabel: POSITION_WORD[placed.position],
+            semi,
+            reach: semi > 7 ? semi : undefined,
+        });
+    }
+    return spots;
+}
+
 export function applyPositionMode(note, mode) {
     if (!note || mode !== 'higher' || !note.higher) return note;
     const next = { ...note, ...note.higher };

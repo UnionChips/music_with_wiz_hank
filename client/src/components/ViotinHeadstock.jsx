@@ -9,7 +9,9 @@ import {
 } from '../songs/smokeAssets';
 import { SMOKE_CROSSFADE_MS } from '../songs/hankTalking';
 
-export default function ViotinHeadstock({ hankTalking = false }) {
+const ORB_SIZE = '45%';
+
+export default function ViotinHeadstock({ hankTalking = false, liveNoteName = '' }) {
     const [reduced, setReduced] = useState(() => prefersReducedMotion());
 
     useEffect(() => {
@@ -24,24 +26,38 @@ export default function ViotinHeadstock({ hankTalking = false }) {
     const greenSrc = smokeSrc(SMOKY_GREEN_ORB, SMOKY_GREEN_ORB_STILL, reduced);
     const goldSrc = smokeSrc(SMOKY_GOLD_NOTE, SMOKY_GOLD_NOTE_STILL, reduced);
     const fade = `${SMOKE_CROSSFADE_MS}ms ease`;
+    const noteLabel = String(liveNoteName || '').replace(/[0-9]/g, '');
+
+    const orbImage = {
+        position: 'absolute',
+        left: '27.5%',
+        top: '6.2%',
+        width: ORB_SIZE,
+        height: 'auto',
+        aspectRatio: '1 / 1',
+        borderRadius: '50%',
+        objectFit: 'cover',
+        clipPath: 'circle(50%)',
+        pointerEvents: 'none',
+    };
 
     return (
         <div
             data-testid="viotin-headstock"
             data-orb-smoke={hankTalking ? 'gold' : 'green'}
-            aria-hidden="true"
             style={{
                 position: 'relative',
-                width: '168px',
-                height: '148px',
-                marginBottom: '6px',
+                width: 'min(240px, 78vw)',
+                aspectRatio: '240 / 260',
+                marginBottom: '8px',
                 flex: '0 0 auto',
             }}
         >
             <svg
-                viewBox="0 0 168 148"
-                width="168"
-                height="148"
+                viewBox="0 0 240 260"
+                width="100%"
+                height="100%"
+                aria-hidden="true"
                 style={{ display: 'block', overflow: 'visible' }}
             >
                 <defs>
@@ -54,7 +70,7 @@ export default function ViotinHeadstock({ hankTalking = false }) {
                         <stop offset="1" stopColor="#18181b" />
                     </linearGradient>
                     <filter id="viotinOrbGlow" x="-40%" y="-40%" width="180%" height="180%">
-                        <feGaussianBlur stdDeviation="3.2" result="blur" />
+                        <feGaussianBlur stdDeviation="5" result="blur" />
                         <feMerge>
                             <feMergeNode in="blur" />
                             <feMergeNode in="SourceGraphic" />
@@ -62,96 +78,96 @@ export default function ViotinHeadstock({ hankTalking = false }) {
                     </filter>
                 </defs>
 
-                {/* Flat black headstock, wider at the nut. */}
+                {/* Flat black headstock, scaled up under the larger orb. */}
                 <path
-                    d="M58 58 C58 50 64 46 74 46 L94 46 C104 46 110 50 110 58 L118 132 C118 140 112 144 104 144 L64 144 C56 144 50 140 50 132 Z"
+                    d="M78 132 C78 120 88 114 102 114 L138 114 C152 114 162 120 162 132 L174 236 C174 248 164 254 150 254 L90 254 C76 254 66 248 66 236 Z"
                     fill="url(#viotinHeadBody)"
                     stroke="#3f3f46"
-                    strokeWidth="2"
+                    strokeWidth="2.5"
                 />
                 <path
-                    d="M66 62 L102 62 L108 128 L60 128 Z"
+                    d="M90 140 L150 140 L160 228 L80 228 Z"
                     fill="#111113"
                     opacity="0.9"
                 />
 
                 {/* Four black side-mounted tuner knobs. */}
                 {[
-                    [28, 78],
-                    [28, 112],
-                    [140, 78],
-                    [140, 112],
+                    [34, 158],
+                    [34, 206],
+                    [206, 158],
+                    [206, 206],
                 ].map(([cx, cy]) => (
                     <g key={`${cx}-${cy}`}>
                         <rect
-                            x={cx < 84 ? 40 : 112}
-                            y={cy - 3}
-                            width="16"
-                            height="6"
-                            rx="2"
+                            x={cx < 120 ? 52 : 164}
+                            y={cy - 4}
+                            width="24"
+                            height="8"
+                            rx="3"
                             fill="#18181b"
                         />
-                        <circle cx={cx} cy={cy} r="11" fill="#09090b" stroke="#3f3f46" strokeWidth="1.5" />
-                        <circle cx={cx} cy={cy} r="6.5" fill="#18181b" stroke="#52525b" strokeWidth="1" />
-                        <circle cx={cx} cy={cy} r="2" fill="#27272a" />
+                        <circle cx={cx} cy={cy} r="15" fill="#09090b" stroke="#3f3f46" strokeWidth="2" />
+                        <circle cx={cx} cy={cy} r="9" fill="#18181b" stroke="#52525b" strokeWidth="1.2" />
+                        <circle cx={cx} cy={cy} r="2.6" fill="#27272a" />
                     </g>
                 ))}
 
-                {/* Dragon claw rising from the headstock to hold the orb. */}
+                {/* Dragon claw rising from the headstock to hold the larger orb. */}
                 <path
-                    d="M62 70 C48 62 46 40 58 28 C52 40 56 52 66 58 Z"
+                    d="M86 148 C58 132 52 92 74 62 C64 88 72 112 92 124 Z"
                     fill="url(#viotinClaw)"
                     stroke="#52525b"
-                    strokeWidth="1"
+                    strokeWidth="1.4"
                 />
                 <path
-                    d="M106 70 C120 62 122 40 110 28 C116 40 112 52 102 58 Z"
+                    d="M154 148 C182 132 188 92 166 62 C176 88 168 112 148 124 Z"
                     fill="url(#viotinClaw)"
                     stroke="#52525b"
-                    strokeWidth="1"
+                    strokeWidth="1.4"
                 />
                 <path
-                    d="M70 52 C66 34 74 18 84 14 C78 26 78 38 82 48 Z"
+                    d="M98 118 C90 86 104 48 120 36 C110 62 110 86 116 108 Z"
                     fill="#27272a"
                     stroke="#71717a"
-                    strokeWidth="1"
+                    strokeWidth="1.3"
                 />
                 <path
-                    d="M98 52 C102 34 94 18 84 14 C90 26 90 38 86 48 Z"
+                    d="M142 118 C150 86 136 48 120 36 C130 62 130 86 124 108 Z"
                     fill="#27272a"
                     stroke="#71717a"
-                    strokeWidth="1"
+                    strokeWidth="1.3"
                 />
-                <path d="M56 30 L50 18 L60 28 Z" fill="#3f3f46" />
-                <path d="M112 30 L118 18 L108 28 Z" fill="#3f3f46" />
-                <path d="M84 16 L84 4 L90 16 Z" fill="#52525b" />
+                <path d="M72 68 L58 42 L82 62 Z" fill="#3f3f46" />
+                <path d="M168 68 L182 42 L158 62 Z" fill="#3f3f46" />
+                <path d="M120 38 L120 12 L132 36 Z" fill="#52525b" />
 
                 {/* Halo crossfades from teal to gold while Hank is talking. */}
                 <circle
-                    cx="84"
-                    cy="40"
-                    r="24"
+                    cx="120"
+                    cy="70"
+                    r="66"
                     fill="rgba(45, 212, 191, 0.28)"
                     filter="url(#viotinOrbGlow)"
                     opacity={hankTalking ? 0 : 1}
                     style={{ transition: `opacity ${fade}` }}
                 />
                 <circle
-                    cx="84"
-                    cy="40"
-                    r="24"
+                    cx="120"
+                    cy="70"
+                    r="66"
                     fill="rgba(234, 179, 8, 0.34)"
                     filter="url(#viotinOrbGlow)"
                     opacity={hankTalking ? 1 : 0}
                     style={{ transition: `opacity ${fade}` }}
                 />
                 <circle
-                    cx="84"
-                    cy="40"
-                    r="18"
+                    cx="120"
+                    cy="70"
+                    r="54"
                     fill={hankTalking ? '#3f2a08' : '#042f2e'}
                     stroke={hankTalking ? '#fde68a' : '#5eead4'}
-                    strokeWidth="1.5"
+                    strokeWidth="2.5"
                     style={{ transition: `fill ${fade}, stroke ${fade}` }}
                 />
             </svg>
@@ -161,20 +177,12 @@ export default function ViotinHeadstock({ hankTalking = false }) {
                 alt=""
                 src={greenSrc}
                 style={{
-                    position: 'absolute',
-                    left: '66px',
-                    top: '22px',
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '50%',
-                    objectFit: 'cover',
-                    clipPath: 'circle(50%)',
+                    ...orbImage,
                     boxShadow: hankTalking
-                        ? '0 0 14px 4px rgba(234, 179, 8, 0.7)'
-                        : '0 0 14px 4px rgba(45, 212, 191, 0.55)',
+                        ? '0 0 22px 8px rgba(234, 179, 8, 0.7)'
+                        : '0 0 22px 8px rgba(45, 212, 191, 0.55)',
                     opacity: hankTalking ? 0 : 1,
                     transition: `opacity ${fade}, box-shadow ${fade}`,
-                    pointerEvents: 'none',
                 }}
             />
             <img
@@ -182,21 +190,36 @@ export default function ViotinHeadstock({ hankTalking = false }) {
                 alt=""
                 src={goldSrc}
                 style={{
-                    position: 'absolute',
-                    left: '66px',
-                    top: '22px',
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '50%',
-                    objectFit: 'cover',
-                    clipPath: 'circle(50%)',
+                    ...orbImage,
                     filter: 'brightness(1.3) saturate(1.2)',
-                    boxShadow: '0 0 14px 4px rgba(234, 179, 8, 0.7)',
+                    boxShadow: '0 0 22px 8px rgba(234, 179, 8, 0.7)',
                     opacity: hankTalking ? 1 : 0,
                     transition: `opacity ${fade}`,
-                    pointerEvents: 'none',
                 }}
             />
+            {noteLabel && (
+                <div
+                    data-testid="orb-note-name"
+                    aria-live="polite"
+                    aria-label={`Live note ${noteLabel}`}
+                    style={{
+                        position: 'absolute',
+                        left: '50%',
+                        top: '27%',
+                        transform: 'translate(-50%, -50%)',
+                        color: '#000000',
+                        fontWeight: 900,
+                        fontSize: noteLabel.length > 1 ? '28px' : '40px',
+                        lineHeight: 1,
+                        letterSpacing: '-0.03em',
+                        textShadow: '0 0 4px #fff8df, 0 0 10px rgba(255, 248, 223, 0.95), 0 1px 0 #ffffff',
+                        pointerEvents: 'none',
+                        zIndex: 3,
+                    }}
+                >
+                    {noteLabel}
+                </div>
+            )}
         </div>
     );
 }
