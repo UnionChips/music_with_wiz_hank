@@ -31,10 +31,10 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
     const noteLetter = noteMatch ? noteMatch[1] : noteLabel;
     const noteAccidental = noteMatch ? noteMatch[2] || '' : '';
     const orbInk = {
-        color: '#39ff7a',
-        WebkitTextStroke: '3px #050505',
+        color: '#228B22',
+        WebkitTextStroke: '3px #e8ffe8',
         paintOrder: 'stroke fill',
-        textShadow: '0 0 6px #39ff7a, 0 0 14px rgba(57, 255, 122, 0.9), 0 0 2px #050505',
+        textShadow: '0 0 6px #e8ffe8, 0 0 14px rgba(232, 255, 232, 0.9), 0 1px 0 #e8ffe8',
     };
 
     const orbImage = {
@@ -227,8 +227,8 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                 >
                     <span
                         style={{
-                            fontFamily: '"UnifrakturMaguntia", serif',
-                            fontSize: noteAccidental ? '42px' : '48px',
+                            fontFamily: '"New Rocker", serif',
+                            fontSize: noteAccidental ? '40px' : '48px',
                             fontWeight: 400,
                         }}
                     >
@@ -238,11 +238,10 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                         <span
                             data-testid="orb-note-accidental"
                             style={{
-                                fontFamily: 'Fredoka, sans-serif',
-                                fontSize: '28px',
-                                fontWeight: 700,
+                                fontFamily: '"New Rocker", serif',
+                                fontSize: '32px',
+                                fontWeight: 400,
                                 marginLeft: '1px',
-                                marginTop: noteAccidental === '#' ? '-2px' : '2px',
                             }}
                         >
                             {noteAccidental}
