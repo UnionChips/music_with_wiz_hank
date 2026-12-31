@@ -9,34 +9,17 @@ const OPEN_DOT = 40;
 const TAPE_TOPS = [22, 38, 53, 62].map((pct) => (pct / 100) * BASE_BOARD);
 // Lesson positions, with the in-between positions filled so Pos 2 through Pos 9 can be marked.
 const POSITION_OFFSET = { 1: 0, 2: 1, 3: 3, 4: 4, 5: 5, 6: 7, 7: 10, 8: 12, 9: 14 };
-const WHOLE_FINGER_LOCAL = [2, 3, 5, 7];
-const HALF_FINGER_LOCAL = [1, 4, 6];
-const LESSON_POSITIONS = [3, 5, 7, 9];
 const NINTH_POSITION_SEMI = POSITION_OFFSET[9] + 7;
 
 function extendedTapeSemis() {
-  const wholes = new Set();
-  const halves = new Set();
-  for (const position of LESSON_POSITIONS) {
-    const offset = POSITION_OFFSET[position];
-    for (const local of WHOLE_FINGER_LOCAL) {
-      if (offset + local > 7) wholes.add(offset + local);
-    }
-    for (const local of HALF_FINGER_LOCAL) {
-      if (offset + local > 7) halves.add(offset + local);
-    }
-  }
-  // A half-finger spot stays open so .5 dots sit between tapes. Semi 15 is also
-  // a whole-finger spot in 7th position, so that tape stays.
-  return [...wholes].filter((semi) => !halves.has(semi) || semi === 15).sort((a, b) => a - b);
+  const tapes = [];
+  for (let semi = 8; semi <= NINTH_POSITION_SEMI; semi += 1) tapes.push(semi);
+  return tapes;
 }
 
 function positionStartSemi(position) {
-  const first = POSITION_OFFSET[position] + 2;
-  if (first > 7) return first;
-  return WHOLE_FINGER_LOCAL
-    .map((local) => POSITION_OFFSET[position] + local)
-    .find((semi) => semi > 7) || first;
+  // Finger 1 in this position lands two semitones above the position offset.
+  return POSITION_OFFSET[position] + 2;
 }
 
 const EXTENDED_TAPES = extendedTapeSemis();
@@ -326,30 +309,33 @@ export default function ViotinFingerboard({
         ))}
 
         {boardExtended && (() => {
-          let lastTop = -Infinity;
-          return [2, 3, 4, 5, 6, 7, 8, 9].map((position) => {
-            const semi = positionStartSemi(position);
-            if (semi <= 7 || semi > maxSemi) return null;
-            let top = yForSemitone(semi);
-            if (top - lastTop < 24) top = lastTop + 24;
-            lastTop = top;
+          const labels = [2, 3, 4, 5, 6, 7, 8, 9].map((position) => ({
+            position,
+            semi: positionStartSemi(position),
+            top: yForSemitone(positionStartSemi(position)),
+          })).filter((label) => label.semi <= maxSemi);
+          return labels.map((label, index) => {
+            const prev = labels[index - 1];
+            const next = labels[index + 1];
+            const crowded = (prev && label.top - prev.top < 26) || (next && next.top - label.top < 26);
             return (
               <div
-                key={`pos-label-${position}`}
+                key={`pos-label-${label.position}`}
                 data-testid="position-start-label"
+                data-semi={label.semi}
                 style={{
                   position: 'absolute',
-                  top: `${top}px`,
-                  left: '-150px',
+                  top: `${label.top}px`,
+                  left: '-228px',
                   transform: 'translateY(-50%)',
                   color: '#e2e8f0',
-                  fontSize: '22px',
+                  fontSize: crowded ? '16px' : '22px',
                   letterSpacing: '1px',
                   fontFamily: '"Comic Sans MS", "Chalkboard SE", sans-serif',
                   whiteSpace: 'nowrap',
                 }}
               >
-                {`Pos ${position}`}
+                {`Pos ${label.position}`}
               </div>
             );
           });
