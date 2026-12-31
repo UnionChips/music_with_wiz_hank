@@ -241,10 +241,11 @@ test('the fretboard seek range skips the written rest time', async () => {
     });
 });
 
-test('Hank talking swaps the orb to gold smoke and the live note to green smoke', async () => {
+test('the orb shows the live note in black and swaps smoke while Hank talks', async () => {
     await withLesson(REST_SONG, async () => {
         const headstock = document.querySelector('[data-testid="viotin-headstock"]');
         assert.equal(headstock.getAttribute('data-orb-smoke'), 'green');
+        assert.equal(document.querySelector('[data-testid="orb-note-name"]'), null);
 
         const seek = document.querySelector('[aria-label="Song position"]');
         const setSeek = Object.getOwnPropertyDescriptor(
@@ -257,12 +258,17 @@ test('Hank talking swaps the orb to gold smoke and the live note to green smoke'
             seek.dispatchEvent(new window.Event('change', { bubbles: true }));
         });
 
+        const orbNote = document.querySelector('[data-testid="orb-note-name"]');
+        assert.equal(orbNote.textContent, 'Eb');
+        assert.equal(orbNote.style.color, 'rgb(0, 0, 0)');
+
         const liveDot = document.querySelector('[data-testid="live-finger-dot"]');
         assert.ok(liveDot);
-        assert.equal(liveDot.getAttribute('data-note-smoke'), 'gold');
+        assert.equal(liveDot.style.backgroundColor, 'rgb(239, 68, 68)');
+        assert.equal(liveDot.style.color, 'black');
         assert.equal(
-            document.querySelector('[data-testid="live-note-label"]').getAttribute('data-note-smoke'),
-            'gold',
+            document.querySelector('[data-testid="live-note-label"]').style.backgroundColor,
+            'rgb(255, 248, 223)',
         );
 
         const toggle = document.querySelector('[data-testid="hank-talking-toggle"]');
@@ -270,22 +276,12 @@ test('Hank talking swaps the orb to gold smoke and the live note to green smoke'
             toggle.click();
         });
         assert.equal(headstock.getAttribute('data-orb-smoke'), 'gold');
-        assert.equal(
-            document.querySelector('[data-testid="live-finger-dot"]').getAttribute('data-note-smoke'),
-            'green',
-        );
-        assert.equal(
-            document.querySelector('[data-testid="live-note-label"]').getAttribute('data-note-smoke'),
-            'green',
-        );
+        assert.equal(document.querySelector('[data-testid="orb-note-name"]').textContent, 'Eb');
+        assert.equal(liveDot.style.backgroundColor, 'rgb(239, 68, 68)');
 
         await act(async () => {
             toggle.click();
         });
         assert.equal(headstock.getAttribute('data-orb-smoke'), 'green');
-        assert.equal(
-            document.querySelector('[data-testid="live-finger-dot"]').getAttribute('data-note-smoke'),
-            'gold',
-        );
     });
 });

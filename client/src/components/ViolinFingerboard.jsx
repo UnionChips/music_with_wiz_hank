@@ -1,8 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { semitonesAboveOpen } from '../songs/violinFingering';
-import { prefersReducedMotion } from '../songs/smokeAssets';
-import { SMOKE_CROSSFADE_MS } from '../songs/hankTalking';
-import SmokeFill from './SmokeFill';
+import React from 'react';
+import { alternateStringSpots, semitonesAboveOpen } from '../songs/violinFingering';
 import ViotinHeadstock from './ViotinHeadstock';
 
 const BASE_BOARD = 460;
@@ -11,19 +8,6 @@ const NUT_PX = 18;
 const OPEN_DOT = 40;
 const TAPE_TOPS = [22, 38, 53, 62].map((pct) => (pct / 100) * BASE_BOARD);
 
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(() => prefersReducedMotion());
-  useEffect(() => {
-    if (!window.matchMedia) return undefined;
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduced(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
-  return reduced;
-}
-
 export default function ViotinFingerboard({
   activeNote,
   nextNote,
@@ -31,26 +15,11 @@ export default function ViotinFingerboard({
   showNextNote = true,
   instrument = 'viotin',
   hankTalking = false,
+  showOtherStrings = false,
 }) {
-  const reducedMotion = useReducedMotion();
-  const smokeFade = `${SMOKE_CROSSFADE_MS}ms ease`;
-  const liveBorder = hankTalking ? '4px solid #86efac' : '4px solid #fde68a';
-  const liveGlow = hankTalking
-    ? '0 0 22px 8px rgba(34, 197, 94, 0.9)'
-    : '0 0 22px 8px rgba(234, 179, 8, 0.9)';
-  const fingerInk = hankTalking
-    ? {
-        color: '#f8fafc',
-        WebkitTextStroke: '3px #052e16',
-        paintOrder: 'stroke fill',
-        textShadow: '0 0 2px #052e16',
-      }
-    : {
-        color: '#1c1917',
-        WebkitTextStroke: '3px #fff8df',
-        paintOrder: 'stroke fill',
-        textShadow: '0 0 2px #fff8df',
-      };
+  const liveNoteName = showActiveNote && activeNote?.pitch
+    ? String(activeNote.pitch).replace(/[0-9]/g, '')
+    : '';
   const stringData = [
     { name: 'G', color: '#d97c7c' },
     { name: 'D', color: '#8bba8b' },
@@ -89,10 +58,13 @@ export default function ViotinFingerboard({
     return semiForFinger(Number(note.finger)) || 0;
   };
 
+  const otherSpots = showOtherStrings && showActiveNote && activeNote?.pitch
+    ? alternateStringSpots(activeNote)
+    : [];
   const shownSemis = [activeNote, nextNote]
     .filter((note) => note && note.finger !== undefined)
     .map(semiOf);
-  const maxSemi = Math.max(7, ...shownSemis, 0);
+  const maxSemi = Math.max(7, ...shownSemis, ...otherSpots.map((spot) => spot.semi), 0);
   const BOARD_PX = BASE_BOARD + Math.max(0, maxSemi - 7) * 22;
 
   const yForSemitone = (semi) => {
@@ -169,7 +141,7 @@ export default function ViotinFingerboard({
           <div style={{ position: 'absolute', right: '-22px', top: '50px', width: '26px', height: '18px', backgroundColor: '#111', borderRadius: '8px' }} />
         </div>
       ) : (
-        <ViotinHeadstock hankTalking={hankTalking} />
+        <ViotinHeadstock hankTalking={hankTalking} liveNoteName={liveNoteName} />
       )}
 
       <div style={{
@@ -184,7 +156,7 @@ export default function ViotinFingerboard({
           const stringNumber = 3 - stringData.indexOf(str);
           const activeOpen = openOnString(stringNumber, activeNote, showActiveNote);
           const nextOpen = openOnString(stringNumber, nextNote, showNextNote);
-          const zeroStyle = (live, color, border, fontSize, zIndex) => ({
+          const zeroStyle = (color, border, fontSize, zIndex) => ({
             position: 'absolute',
             left: getDotX(stringNumber),
             bottom: `${-OPEN_DROP}px`,
@@ -193,19 +165,15 @@ export default function ViotinFingerboard({
             height: `${OPEN_DOT}px`,
             boxSizing: 'border-box',
             borderRadius: '50%',
-            overflow: 'hidden',
-            backgroundColor: live ? (hankTalking ? '#052e16' : '#3f2a08') : color,
-            border: live ? (hankTalking ? '3px solid #86efac' : '4px solid #fde68a') : border,
-            boxShadow: live ? liveGlow : undefined,
-            color: live ? fingerInk.color : (color === '#ef4444' ? 'black' : 'white'),
+            backgroundColor: color,
+            border,
+            color: color === '#ef4444' ? 'black' : 'white',
             fontWeight: '900',
             fontSize,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             zIndex,
-            transition: `border-color ${smokeFade}, box-shadow ${smokeFade}, background-color ${smokeFade}`,
-            ...(live ? fingerInk : {}),
           });
           return (
             <React.Fragment key={str.name}>
@@ -228,22 +196,36 @@ export default function ViotinFingerboard({
               </div>
               {nextOpen && !activeOpen && (
                 <div style={{
-                  ...zeroStyle(false, '#22c55e', '3px solid white', '22px', 2),
+                  ...zeroStyle('#22c55e', '3px solid white', '22px', 2),
                   boxShadow: '0 0 18px 6px rgba(34, 197, 94, 0.8)',
                 }}>
                   0
                 </div>
               )}
+              {otherSpots.filter((spot) => spot.semi === 0 && Number(spot.string) === stringNumber).map((spot) => (
+                <div
+                  key={`ghost-open-${spot.string}`}
+                  data-testid="other-string-dot"
+                  style={{
+                    ...zeroStyle('#93c5fd', '2px solid rgba(255,255,255,0.7)', '14px', 1),
+                    width: '28px',
+                    height: '28px',
+                    opacity: 0.55,
+                    color: '#0f172a',
+                  }}
+                >
+                  {spot.finger}
+                </div>
+              ))}
               {activeOpen && (
                 <div
                   data-testid="live-finger-dot"
-                  data-note-smoke={hankTalking ? 'green' : 'gold'}
                   style={{
-                    ...zeroStyle(true, '#3f2a08', '4px solid #fde68a', '24px', 3),
+                    ...zeroStyle('#ef4444', '4px solid white', '24px', 3),
+                    boxShadow: '0 0 22px 8px rgba(239, 68, 68, 0.85)',
                   }}
                 >
-                  <SmokeFill talking={hankTalking} reduced={reducedMotion} />
-                  <span style={{ position: 'relative', zIndex: 1 }}>0</span>
+                  0
                 </div>
               )}
             </React.Fragment>
@@ -308,6 +290,58 @@ export default function ViotinFingerboard({
           </div>
         )}
 
+        {otherSpots.filter((spot) => spot.semi > 0).map((spot) => (
+          <React.Fragment key={`ghost-${spot.string}-${spot.semi}`}>
+            <div
+              data-testid="other-string-dot"
+              data-other-string={spot.string}
+              style={{
+                position: 'absolute',
+                left: getDotX(spot.string),
+                top: `${yForSemitone(spot.semi)}px`,
+                width: '28px',
+                height: '28px',
+                boxSizing: 'border-box',
+                borderRadius: '50%',
+                transform: 'translate(-50%, -50%)',
+                backgroundColor: 'rgba(147, 197, 253, 0.55)',
+                border: '2px solid rgba(255,255,255,0.65)',
+                color: '#0f172a',
+                fontWeight: 800,
+                fontSize: String(spot.finger).length > 1 ? '11px' : '14px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                zIndex: 6,
+                pointerEvents: 'none',
+              }}
+            >
+              {spot.finger}
+            </div>
+            <div
+              data-testid="other-string-position"
+              style={{
+                position: 'absolute',
+                left: `calc(${getDotX(spot.string)} + ${Number(spot.string) === 3 ? -18 : 18}px)`,
+                top: `${yForSemitone(spot.semi)}px`,
+                transform: Number(spot.string) === 3 ? 'translate(-100%, -50%)' : 'translate(0, -50%)',
+                padding: '1px 5px',
+                borderRadius: '8px',
+                backgroundColor: 'rgba(15, 23, 42, 0.55)',
+                color: '#e2e8f0',
+                fontSize: '11px',
+                fontWeight: 700,
+                lineHeight: 1.2,
+                whiteSpace: 'nowrap',
+                zIndex: 6,
+                pointerEvents: 'none',
+              }}
+            >
+              {spot.positionLabel}
+            </div>
+          </React.Fragment>
+        ))}
+
         {showNextNote && nextNote && nextNote.finger !== undefined && !isOpenNote(nextNote) && (
           <div style={{
             position: 'absolute', left: getDotX(nextNote.string), top: `${dotTop(nextNote)}px`,
@@ -345,24 +379,16 @@ export default function ViotinFingerboard({
         {showActiveNote && activeNote && activeNote.finger !== undefined && !isOpenNote(activeNote) && (
           <div
             data-testid="live-finger-dot"
-            data-note-smoke={hankTalking ? 'green' : 'gold'}
             style={{
               position: 'absolute', left: getDotX(activeNote.string), top: `${dotTop(activeNote)}px`,
-              width: '48px', height: '48px', boxSizing: 'border-box', borderRadius: '50%',
-              overflow: 'hidden',
-              transform: 'translate(-50%, -50%)',
+              width: '48px', height: '48px', boxSizing: 'border-box', backgroundColor: '#ef4444', borderRadius: '50%',
+              transform: 'translate(-50%, -50%)', boxShadow: '0 0 30px 12px rgba(239, 68, 68, 0.9)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontWeight: '900', fontSize: String(activeNote.finger).length > 1 ? '16px' : '26px',
-              border: liveBorder,
-              boxShadow: liveGlow,
-              backgroundColor: hankTalking ? '#052e16' : '#3f2a08',
-              transition: `border-color ${smokeFade}, box-shadow ${smokeFade}, background-color ${smokeFade}`,
-              zIndex: 10,
-              ...fingerInk,
+              color: 'black', fontWeight: '900', fontSize: String(activeNote.finger).length > 1 ? '16px' : '26px', border: '4px solid white',
+              transition: 'all 0.1s ease-in-out', zIndex: 10,
             }}
           >
-            <SmokeFill talking={hankTalking} reduced={reducedMotion} />
-            <span style={{ position: 'relative', zIndex: 1 }}>{activeNote.finger}</span>
+            {activeNote.finger}
           </div>
         )}
 
@@ -373,9 +399,9 @@ export default function ViotinFingerboard({
             minWidth: '24px',
             padding: '3px 6px',
             borderRadius: '12px',
-            backgroundColor: '#fef3c7',
-            border: '2px solid #d97706',
-            color: '#92400e',
+            backgroundColor: '#fee2e2',
+            border: '2px solid #dc2626',
+            color: '#991b1b',
             fontSize: '16px',
             lineHeight: 1,
             textAlign: 'center',

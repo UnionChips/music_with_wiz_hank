@@ -8,16 +8,8 @@ import { SheetMusicModal, SheetThumbnail } from './SheetMusic';
 import { rangeForStep } from '../songs/lessonPractice';
 import { buildScaleNotes } from '../songs/scaleLoop';
 import { PITCH_MAP, applyPositionMode } from '../songs/violinFingering';
-import {
-  SMOKY_GOLD_NOTE,
-  SMOKY_GOLD_NOTE_STILL,
-  SMOKY_GREEN_ORB,
-  SMOKY_GREEN_ORB_STILL,
-  prefersReducedMotion,
-  smokeSrc,
-} from '../songs/smokeAssets';
-import { SMOKE_CROSSFADE_MS, readHankTalkingQuery } from '../songs/hankTalking';
-import SmokeFill from './SmokeFill';
+import { prefersReducedMotion } from '../songs/smokeAssets';
+import { readHankTalkingQuery } from '../songs/hankTalking';
 import { blurPlaybackControl, spacebarTogglesPlayback } from '../songs/playbackKeys';
 import { collapseRestTime, isRestNote } from '../songs/runnerTimeline';
 
@@ -114,6 +106,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const [activeNote, setActiveNote] = useState(null);
   const [showLiveFingerboardNote, setShowLiveFingerboardNote] = useState(true);
   const [showNextFingerboardNote, setShowNextFingerboardNote] = useState(true);
+  const [showOtherStrings, setShowOtherStrings] = useState(() => songData?.id === 'clair-de-lune');
   const [currentLyric, setCurrentLyric] = useState(
     songData?.notes?.some((note) => note.role === 'guide-tone')
       ? 'guide tones, not the melody'
@@ -131,14 +124,6 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
   const [tutorTalking, setTutorTalking] = useState(false);
   const [previewTalking, setPreviewTalking] = useState(() => readHankTalkingQuery());
   const hankTalking = previewTalking || tutorTalking;
-  const hankTalkingRef = useRef(hankTalking);
-  hankTalkingRef.current = hankTalking;
-  const smokeMixRef = useRef(hankTalking ? 1 : 0);
-  const smokeMixFromRef = useRef(smokeMixRef.current);
-  const smokeMixTargetRef = useRef(smokeMixRef.current);
-  const smokeMixAtRef = useRef(0);
-  const goldSmokeRef = useRef(null);
-  const greenSmokeRef = useRef(null);
   const activeNoteIdRef = useRef(null);
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
@@ -467,16 +452,6 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
     const notesList = notesForTimeline;
 
     const render = (now) => {
-      const smokeTarget = hankTalkingRef.current ? 1 : 0;
-      if (smokeTarget !== smokeMixTargetRef.current) {
-        smokeMixFromRef.current = smokeMixRef.current;
-        smokeMixTargetRef.current = smokeTarget;
-        smokeMixAtRef.current = now;
-      }
-      const smokeT = Math.min(1, (now - smokeMixAtRef.current) / SMOKE_CROSSFADE_MS);
-      smokeMixRef.current = smokeMixFromRef.current
-        + (smokeMixTargetRef.current - smokeMixFromRef.current) * smokeT;
-
       let elapsed = isPlaying
         ? ((now - startTimeRef.current) * bpm) / BASE_TEMPO_BPM
         : pausedTime;
@@ -569,62 +544,20 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           const wideLabel = fingerLabel.length > 1;
           const radius = note.role === 'grace' ? (wideLabel ? 16 : 12) : wideLabel ? 22 : 20;
 
-          // Yellow note head. The current note uses smoke, gold by default and green while Hank talks.
-          const isCurrent = activeNoteIdRef.current != null && note.id === activeNoteIdRef.current;
-          const goldSmoke = goldSmokeRef.current;
-          const greenSmoke = greenSmokeRef.current;
-          const smokeMix = smokeMixRef.current;
-          const goldReady = goldSmoke && goldSmoke.complete && goldSmoke.naturalWidth;
-          const greenReady = greenSmoke && greenSmoke.complete && greenSmoke.naturalWidth;
+          // Yellow Note head. Half-finger labels (0.5, 2.5) need a slightly wider head.
           ctx.beginPath();
           ctx.arc(noteX, noteY, radius, 0, Math.PI * 2);
-          if (isCurrent && (goldReady || greenReady)) {
-            ctx.save();
-            ctx.clip();
-            ctx.filter = 'brightness(1.3) saturate(1.2)';
-            if (goldReady && smokeMix < 1) {
-              ctx.globalAlpha = 1 - smokeMix;
-              ctx.drawImage(goldSmoke, noteX - radius, noteY - radius, radius * 2, radius * 2);
-            }
-            if (greenReady && smokeMix > 0) {
-              ctx.globalAlpha = smokeMix;
-              ctx.drawImage(greenSmoke, noteX - radius, noteY - radius, radius * 2, radius * 2);
-            }
-            ctx.restore();
-            ctx.beginPath();
-            ctx.arc(noteX, noteY, radius, 0, Math.PI * 2);
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = smokeMix > 0.5 ? '#86efac' : '#fde68a';
-            ctx.shadowColor = smokeMix > 0.5 ? 'rgba(34, 197, 94, 0.95)' : 'rgba(234, 179, 8, 0.95)';
-            ctx.shadowBlur = 16;
-            ctx.stroke();
-            ctx.shadowBlur = 0;
-          } else {
-            ctx.fillStyle = '#eab308';
-            ctx.fill();
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = '#ffffff';
-            ctx.stroke();
-          }
+          ctx.fillStyle = '#eab308';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
 
-          // Finger number stays readable on top of the smoke.
+          // Finger number popup inside the note
+          ctx.fillStyle = '#000000';
           ctx.font = wideLabel ? 'bold 12px sans-serif' : 'bold 16px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          if (isCurrent) {
-            ctx.lineWidth = 3;
-            if (smokeMix > 0.5) {
-              ctx.strokeStyle = '#052e16';
-              ctx.strokeText(fingerLabel, noteX, noteY);
-              ctx.fillStyle = '#f8fafc';
-            } else {
-              ctx.strokeStyle = '#fff8df';
-              ctx.strokeText(fingerLabel, noteX, noteY);
-              ctx.fillStyle = '#1c1917';
-            }
-          } else {
-            ctx.fillStyle = '#000000';
-          }
           ctx.fillText(fingerLabel, noteX, noteY);
 
           if (note.positionMark) {
@@ -928,42 +861,17 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         >
           <style>{`@keyframes notePopupPulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 4px 12px rgba(0,0,0,0.45), 0 0 0 0 rgba(234,179,8,0.35); } 50% { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 4px 12px rgba(0,0,0,0.45), 0 0 18px 5px rgba(234,179,8,0.3); } }`}</style>
           <canvas ref={canvasRef} width={CANVAS_W} height={CANVAS_H} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-          <img
-            ref={goldSmokeRef}
-            alt=""
-            src={smokeSrc(SMOKY_GOLD_NOTE, SMOKY_GOLD_NOTE_STILL, reducedMotion)}
-            style={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none' }}
-          />
-          <img
-            ref={greenSmokeRef}
-            alt=""
-            src={smokeSrc(SMOKY_GREEN_ORB, SMOKY_GREEN_ORB_STILL, reducedMotion)}
-            style={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none' }}
-          />
           {activeNote?.pitch && (
             <div
               data-testid="live-note-label"
-              data-note-smoke={hankTalking ? 'green' : 'gold'}
               aria-label={`Note ${activeNote.pitch.replace(/[0-9]/g, '')}`}
               style={{
                 ...styles.noteSymbolPopup,
                 top: `${([120, 240, 360, 480][Number(activeNote.string)] / CANVAS_H) * 100}%`,
-                color: hankTalking ? '#f8fafc' : '#1c1917',
-                WebkitTextStroke: hankTalking ? '1px #052e16' : '1px #fff8df',
-                backgroundColor: hankTalking ? '#052e16' : '#3f2a08',
-                overflow: 'hidden',
-                border: hankTalking ? '2px solid #86efac' : '2px solid #fde68a',
-                boxShadow: hankTalking
-                  ? '0 0 18px 6px rgba(34, 197, 94, 0.75)'
-                  : '0 0 18px 6px rgba(234, 179, 8, 0.75)',
-                transition: `border-color ${SMOKE_CROSSFADE_MS}ms ease, box-shadow ${SMOKE_CROSSFADE_MS}ms ease, color ${SMOKE_CROSSFADE_MS}ms ease`,
                 animation: reducedMotion ? 'none' : styles.noteSymbolPopup.animation,
               }}
             >
-              <SmokeFill talking={hankTalking} reduced={reducedMotion} />
-              <span style={{ position: 'relative', zIndex: 1 }}>
-                {activeNote.pitch.replace(/[0-9]/g, '')}
-              </span>
+              {activeNote.pitch.replace(/[0-9]/g, '')}
             </div>
           )}
         </div>
@@ -1041,9 +949,43 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
                   </button>
                 </div>
               )}
+              {songData?.id === 'clair-de-lune' && (
+                <div style={styles.popupRow}>
+                  <div style={{ ...styles.nextPopup, backgroundColor: '#1d4ed8', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }}>
+                    Other strings
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={showOtherStrings}
+                    aria-label="Show other string positions"
+                    data-testid="other-strings-toggle"
+                    style={{
+                      ...styles.popupToggle,
+                      backgroundColor: showOtherStrings ? '#15803d' : '#52525b',
+                    }}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setShowOtherStrings((visible) => !visible);
+                    }}
+                  >
+                    {showOtherStrings ? 'ON' : 'OFF'}
+                    <span
+                      style={{
+                        ...styles.popupToggleTrack,
+                        backgroundColor: showOtherStrings ? '#86efac' : '#d4d4d8',
+                        justifyContent: showOtherStrings ? 'flex-end' : 'flex-start',
+                      }}
+                      aria-hidden="true"
+                    >
+                      <span style={styles.popupToggleKnob} />
+                    </span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
-          <div style={{ width: '100%', marginTop: '132px', display: 'flex', justifyContent: 'center', overflow: 'visible' }}>
+          <div style={{ width: '100%', marginTop: '168px', display: 'flex', justifyContent: 'center', overflow: 'visible' }}>
             <ViolinFingerboard
               activeNote={activeNote}
               nextNote={nextNote}
@@ -1051,6 +993,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
               showNextNote={showNextFingerboardNote}
               instrument={songData?.instrument || 'viotin'}
               hankTalking={hankTalking}
+              showOtherStrings={showOtherStrings}
             />
           </div>
           <SheetThumbnail song={songData} onClick={openSheet} />
