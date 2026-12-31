@@ -1,4 +1,12 @@
 @import 'bootstrap/scss/bootstrap';
+
+@font-face {
+  font-family: 'UnifrakturMaguntia';
+  src: url('./fonts/UnifrakturMaguntia-Book.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 /* Apply the cartoon font globally */
 body, button, h1, h2, h3, .display-4 {
   font-family: 'Fredoka', sans-serif !important;

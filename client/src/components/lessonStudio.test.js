@@ -241,7 +241,7 @@ test('the fretboard seek range skips the written rest time', async () => {
     });
 });
 
-test('the orb shows the live note in black and swaps smoke while Hank talks', async () => {
+test('the orb shows the live note in green gothic type and swaps smoke while Hank talks', async () => {
     await withLesson(REST_SONG, async () => {
         const headstock = document.querySelector('[data-testid="viotin-headstock"]');
         assert.equal(headstock.getAttribute('data-orb-smoke'), 'green');
@@ -260,7 +260,11 @@ test('the orb shows the live note in black and swaps smoke while Hank talks', as
 
         const orbNote = document.querySelector('[data-testid="orb-note-name"]');
         assert.equal(orbNote.textContent, 'Eb');
-        assert.equal(orbNote.style.color, 'rgb(0, 0, 0)');
+        assert.equal(orbNote.style.color, 'rgb(57, 255, 122)');
+        assert.equal(
+            document.querySelector('[data-testid="orb-note-accidental"]').textContent,
+            'b',
+        );
 
         const liveDot = document.querySelector('[data-testid="live-finger-dot"]');
         assert.ok(liveDot);
