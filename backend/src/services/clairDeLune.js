@@ -23,42 +23,34 @@ const EIGHTH = Q / 3;
 
 const {
     preferredFingering,
-    fingeringInPosition,
+    fingeringInPositionTwo,
+    positionForSemi,
     semitonesAboveOpen,
 } = require('./violinFingering');
 
-// Higher-position choices for the high bars. Each value is
-// [string, position]. The finger comes from that position's tape map.
-// 3rd: 1st finger at 5 semitones. 5th: 7. 7th: 12. 9th: 16.
-const HIGHER_BARS = {
-    13: { Bb5: ['0', 3] },
-    34: { Bb5: ['0', 3] },
-    35: { Cb6: ['0', 5], Db6: ['0', 5] },
-    36: { Cb6: ['0', 5] },
-    37: { 'C#6': ['0', 5], E6: ['0', 5], 'G#6': ['0', 7] },
-    38: { 'G#6': ['0', 7], 'F#6': ['0', 7] },
-    39: { 'F#6': ['0', 7], A6: ['0', 7], 'C#7': ['0', 9] },
-    40: { 'C#6': ['0', 5] },
-    41: {
-        E6: ['0', 7],
-        'D#6': ['0', 5],
-        'C#6': ['0', 5],
-        B5: ['0', 5],
-        A5: ['0', 3],
-    },
+// High-passage notes that Position 2 plays on finger lines 5–8.
+const POSITION_TWO_BARS = {
+    13: ['Bb5'],
+    34: ['Bb5'],
+    35: ['Cb6', 'Db6'],
+    36: ['Cb6'],
+    37: ['C#6', 'E6', 'G#6'],
+    38: ['G#6', 'F#6'],
+    39: ['F#6', 'A6', 'C#7'],
+    40: ['C#6'],
+    41: ['E6', 'D#6', 'C#6', 'B5', 'A5'],
 };
 
-const POSITION_MARK = { 1: 'I', 3: 'III', 5: 'V', 7: 'VII', 9: 'IX' };
-
 // Past the 4th finger. [string, finger, semitones above open E]
+// Fingers 5–8 are the Position 2 lines. Past the 8th line the finger stays 1.
 const SHIFTED = {
-    Db6: ['0', 1, 9],
-    'C#6': ['0', 1, 9],
-    'D#6': ['0', 2, 11],
-    E6: ['0', 3, 12],
-    'F#6': ['0', 4, 14],
+    Db6: ['0', 5, 9],
+    'C#6': ['0', 5, 9],
+    'D#6': ['0', 6.5, 11],
+    E6: ['0', 7, 12],
+    'F#6': ['0', 8, 14],
     'G#6': ['0', 1, 16],
-    A6: ['0', 2, 17],
+    A6: ['0', 1, 17],
     'C#7': ['0', 1, 21],
 };
 
@@ -341,6 +333,10 @@ function buildClairDeLune() {
         const startTime = Math.round(LEAD_IN + eighthIndex * EIGHTH);
         eighthIndex += item.eighths;
         const endTime = Math.round(LEAD_IN + eighthIndex * EIGHTH);
+        const semi = placed
+            ? placed.reach || semitonesAboveOpen(placed.string, item.pitch)
+            : null;
+        const position = isRest ? 1 : positionForSemi(semi) || 1;
         const note = {
             id: id++,
             string: isRest ? '1' : placed.string,
@@ -351,29 +347,26 @@ function buildClairDeLune() {
             lyric: isRest ? '' : item.pitch.replace(/\d/, ''),
             bar: item.bar,
             role: isRest ? 'rest' : 'melody',
-            position: 1,
-            positionMark: 'I',
-            shift: Boolean(placed && placed.reach),
+            position,
+            positionMark: String(position),
+            shift: false,
+            beyond: Boolean(semi && semi > 14),
         };
         if (placed && placed.reach) note.reach = placed.reach;
-        if (!isRest) {
-            const choice = HIGHER_BARS[item.bar]?.[item.pitch];
-            if (choice) {
-                const higher = fingeringInPosition(choice[0], item.pitch, choice[1]);
-                if (!higher) {
-                    throw new Error(
-                        `No position ${choice[1]} fingering for ${item.pitch}`,
-                    );
-                }
-                note.higher = {
-                    string: higher.string,
-                    finger: higher.finger,
-                    position: higher.position,
-                    positionMark: POSITION_MARK[higher.position],
-                    shift: false,
-                };
-                if (higher.reach) note.higher.reach = higher.reach;
+        if (!isRest && POSITION_TWO_BARS[item.bar]?.includes(item.pitch)) {
+            const higher = fingeringInPositionTwo(item.pitch);
+            if (!higher) {
+                throw new Error(`No Position 2 fingering for ${item.pitch}`);
             }
+            note.higher = {
+                string: higher.string,
+                finger: higher.finger,
+                position: 2,
+                positionMark: '2',
+                shift: false,
+                beyond: Boolean(higher.beyond),
+            };
+            if (higher.reach) note.higher.reach = higher.reach;
         }
         notes.push(note);
     });
@@ -382,9 +375,9 @@ function buildClairDeLune() {
     let previousHigher = 1;
     notes.forEach((note) => {
         if (note.role === 'rest') return;
-        note.shift = Boolean(note.reach) || note.position !== previousPosition;
+        note.shift = note.position !== previousPosition;
         previousPosition = note.position;
-        const higherPosition = note.higher ? note.higher.position : 1;
+        const higherPosition = note.higher ? note.higher.position : note.position;
         if (note.higher) {
             note.higher.shift = higherPosition !== previousHigher;
         }
@@ -493,7 +486,7 @@ function buildClairDeLune() {
             steps: [
                 'Count the dotted quarter. Bar 1 is an eighth rest, then F (low 1 on E), Ab (high 2.5 on E), F. Ab and F are tied across the next note.',
                 'Un poco mosso, bar 27: Ab for two beats, Cb, Db. Cb is 1 on A. Cb is the name Debussy writes; it sounds at the same pitch as B. Bars 35–36 write Cb6, the same pitch as 4th finger on E.',
-                'Positions: 1st keeps first position through B5 and the written shifts above it. Higher uses 3rd position for Bb5, 5th for Cb6 and Db6, 7th for G#6 through A6, and 9th for C#7. The runner and fretboard show the position and each shift.',
+                'Position 1 uses finger lines 1–4. Position 2 uses finger lines 5–8 for the high passage: E, F, G, and A on the G string. A shift is marked when the hand moves between Position 1 and Position 2. Notes past the 8th line, such as C#7, stay marked beyond 8th line.',
             ],
             hankNotes: {
                 title: "Hank's notes",

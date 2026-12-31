@@ -35,6 +35,17 @@ const STRING_ID = {
 
 // Semitone offset from the open string → finger. Same on G, D, A, and E.
 const FINGER_AT = { 0: 0, 1: 0.5, 2: 1, 3: 2, 4: 2.5, 5: 3, 6: 3.5, 7: 4 };
+const FINGER_LINE = { 8: 4.5, 9: 5, 10: 6, 11: 6.5, 12: 7, 13: 7.5, 14: 8 };
+const EIGHTH_FINGER_SEMI = 14;
+
+function fingerLineForSemi(semi) {
+    return FINGER_LINE[semi] ?? null;
+}
+
+function positionForSemi(semi) {
+    if (semi == null || semi < 0) return null;
+    return semi <= 7 ? 1 : 2;
+}
 
 function midiOf(pitch) {
     const match = String(pitch || '').match(/^([A-G])([#b])?(\d)$/);
@@ -75,22 +86,41 @@ function preferredFingering(pitch) {
     return null;
 }
 
-// Semitones to add to the first-position map. Position III puts the
-// 1st finger where the 3rd finger sits in first position.
-const POSITION_OFFSET = { 1: 0, 3: 3, 5: 5, 7: 10, 9: 14 };
-
-function fingeringInPosition(string, pitch, position) {
-    const offset = POSITION_OFFSET[position];
-    if (offset == null) return null;
-    const semi = semitonesAboveOpen(string, pitch);
-    if (semi == null) return null;
-    const local = semi - offset;
-    if (local < 0 || local > 7) return null;
-    const finger = FINGER_AT[local];
-    if (finger == null) return null;
-    const placed = { string: String(string), finger, position, semi };
-    if (semi > 7) placed.reach = semi;
-    return placed;
+/**
+ * Position 2 uses finger lines 5–8. Prefer the highest string whose
+ * semitone lands on those lines (8–14). Past the 8th line, stay on E.
+ */
+function fingeringInPositionTwo(pitch) {
+    const midi = midiOf(pitch);
+    if (midi == null) return null;
+    for (const string of ['0', '1', '2', '3']) {
+        const semi = midi - OPEN_MIDI[string];
+        if (semi < 8 || semi > EIGHTH_FINGER_SEMI) continue;
+        const finger = fingerLineForSemi(semi);
+        if (finger == null) continue;
+        return {
+            string,
+            finger,
+            position: 2,
+            positionMark: '2',
+            semi,
+            reach: semi,
+            beyond: false,
+        };
+    }
+    const semi = midi - OPEN_MIDI[0];
+    if (semi > EIGHTH_FINGER_SEMI) {
+        return {
+            string: '0',
+            finger: 1,
+            position: 2,
+            positionMark: '2',
+            semi,
+            reach: semi,
+            beyond: true,
+        };
+    }
+    return null;
 }
 
 module.exports = {
@@ -99,6 +129,8 @@ module.exports = {
     semitonesAboveOpen,
     fingerOnString,
     preferredFingering,
-    fingeringInPosition,
-    POSITION_OFFSET,
+    fingerLineForSemi,
+    positionForSemi,
+    fingeringInPositionTwo,
+    EIGHTH_FINGER_SEMI,
 };
