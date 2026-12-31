@@ -111,6 +111,30 @@ export function preferredFingering(pitch) {
     return null;
 }
 
+export const POSITION_OFFSET = { 1: 0, 3: 3, 5: 5, 7: 10, 9: 14 };
+export const POSITION_MARK = { 1: 'I', 3: 'III', 5: 'V', 7: 'VII', 9: 'IX' };
+
+export function fingeringInPosition(string, pitch, position) {
+    const offset = POSITION_OFFSET[position];
+    if (offset == null) return null;
+    const semi = semitonesAboveOpen(string, pitch);
+    if (semi == null) return null;
+    const local = semi - offset;
+    if (local < 0 || local > 7) return null;
+    const finger = FINGER_AT[local];
+    if (finger == null) return null;
+    const placed = { string: stringId(string), finger, position, semi };
+    if (semi > 7) placed.reach = semi;
+    return placed;
+}
+
+export function applyPositionMode(note, mode) {
+    if (!note || mode !== 'higher' || !note.higher) return note;
+    const next = { ...note, ...note.higher };
+    if (!note.higher.reach) delete next.reach;
+    return next;
+}
+
 export const PITCH_MAP = Object.fromEntries(
     SPELLINGS.map((pitch) => {
         const placed = preferredFingering(pitch);
@@ -127,9 +151,19 @@ export function fingeringProblem(note) {
     if (!note || note.pitch === 'rest' || note.role === 'rest') return null;
     const reach = Number(note.reach);
     if (Number.isFinite(reach) && reach > 7) {
-        const aboveE = semitonesAboveOpen(0, note.pitch);
-        if (stringId(note.string) !== 0 || reach !== aboveE) {
-            return `${note.pitch} shift is not ${reach} semitones above open E`;
+        const above = semitonesAboveOpen(note.string, note.pitch);
+        if (above !== reach) {
+            return `${note.pitch} shift is not ${reach} semitones above that string`;
+        }
+        if (note.position && note.position !== 1) {
+            const placed = fingeringInPosition(note.string, note.pitch, note.position);
+            if (!placed || placed.finger !== note.finger) {
+                return `${note.pitch} is not finger ${note.finger} in position ${note.position}`;
+            }
+            return null;
+        }
+        if (stringId(note.string) !== 0) {
+            return `${note.pitch} shift is not on the E string`;
         }
         return null;
     }

@@ -53,6 +53,14 @@ test('every viotin song matches the finger for its string and pitch', () => {
                 }
                 continue;
             }
+            if (note.higher) {
+                const semi = semitonesAboveOpen(note.higher.string, note.pitch);
+                if (note.higher.reach && note.higher.reach !== semi) {
+                    problems.push(
+                        `${id} #${note.id} higher ${note.pitch} reach ${note.higher.reach}, expected ${semi}`,
+                    );
+                }
+            }
             const expected = fingerOnString(note.string, note.pitch);
             if (expected == null) {
                 problems.push(

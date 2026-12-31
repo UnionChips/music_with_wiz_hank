@@ -75,10 +75,30 @@ function preferredFingering(pitch) {
     return null;
 }
 
+// Semitones to add to the first-position map. Position III puts the
+// 1st finger where the 3rd finger sits in first position.
+const POSITION_OFFSET = { 1: 0, 3: 3, 5: 5, 7: 10, 9: 14 };
+
+function fingeringInPosition(string, pitch, position) {
+    const offset = POSITION_OFFSET[position];
+    if (offset == null) return null;
+    const semi = semitonesAboveOpen(string, pitch);
+    if (semi == null) return null;
+    const local = semi - offset;
+    if (local < 0 || local > 7) return null;
+    const finger = FINGER_AT[local];
+    if (finger == null) return null;
+    const placed = { string: String(string), finger, position, semi };
+    if (semi > 7) placed.reach = semi;
+    return placed;
+}
+
 module.exports = {
     midiOf,
     stringId,
     semitonesAboveOpen,
     fingerOnString,
     preferredFingering,
+    fingeringInPosition,
+    POSITION_OFFSET,
 };

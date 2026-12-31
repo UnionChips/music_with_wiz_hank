@@ -23,10 +23,10 @@ test('Clair de Lune is the 1905 top line in Db, 9/8', () => {
 
     const sounding = song.notes.filter((note) => note.role !== 'rest');
     expect(sounding[0]).toMatchObject({
-        pitch: 'Ab4',
+        pitch: 'F5',
         bar: 1,
-        string: '2',
-        finger: 3.5,
+        string: '0',
+        finger: 0.5,
     });
     expect(sounding[1]).toMatchObject({
         pitch: 'Ab5',
@@ -109,4 +109,22 @@ test('Clair de Lune is the 1905 top line in Db, 9/8', () => {
     expect(song.lesson.fullTempoLabel).toBe('Andante');
     expect(song.tutorial.sourceUrl).toMatch(/imslp\.org/);
     expect(song.tutorial.sourcePageUrl).toMatch(/1802\/12331/);
+
+    expect(midiOf('Cb6')).toBe(83);
+    expect(midiOf('Cb5')).toBe(71);
+    const cb6 = sounding.find((note) => note.pitch === 'Cb6');
+    expect(cb6).toMatchObject({ string: '0', finger: 4, position: 1 });
+    expect(cb6.higher).toMatchObject({
+        string: '0',
+        finger: 1,
+        position: 5,
+        positionMark: 'V',
+    });
+    expect(sounding.find((note) => note.pitch === 'C#7').higher).toMatchObject({
+        position: 9,
+        finger: 4,
+        reach: 21,
+    });
+    expect(sounding.find((note) => note.bar === 13 && note.pitch === 'Bb5').higher)
+        .toMatchObject({ position: 3, finger: 2 });
 });
