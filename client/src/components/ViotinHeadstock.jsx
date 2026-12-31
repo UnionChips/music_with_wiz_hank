@@ -27,6 +27,15 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
     const goldSrc = smokeSrc(SMOKY_GOLD_NOTE, SMOKY_GOLD_NOTE_STILL, reduced);
     const fade = `${SMOKE_CROSSFADE_MS}ms ease`;
     const noteLabel = String(liveNoteName || '').replace(/[0-9]/g, '');
+    const noteMatch = noteLabel.match(/^([A-G])([#b])?$/);
+    const noteLetter = noteMatch ? noteMatch[1] : noteLabel;
+    const noteAccidental = noteMatch ? noteMatch[2] || '' : '';
+    const orbInk = {
+        color: '#39ff7a',
+        WebkitTextStroke: '3px #050505',
+        paintOrder: 'stroke fill',
+        textShadow: '0 0 6px #39ff7a, 0 0 14px rgba(57, 255, 122, 0.9), 0 0 2px #050505',
+    };
 
     const orbImage = {
         position: 'absolute',
@@ -207,17 +216,38 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                         left: '50%',
                         top: '27%',
                         transform: 'translate(-50%, -50%)',
-                        color: '#000000',
-                        fontWeight: 900,
-                        fontSize: noteLabel.length > 1 ? '28px' : '40px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                         lineHeight: 1,
-                        letterSpacing: '-0.03em',
-                        textShadow: '0 0 4px #fff8df, 0 0 10px rgba(255, 248, 223, 0.95), 0 1px 0 #ffffff',
                         pointerEvents: 'none',
                         zIndex: 3,
+                        ...orbInk,
                     }}
                 >
-                    {noteLabel}
+                    <span
+                        style={{
+                            fontFamily: '"UnifrakturMaguntia", serif',
+                            fontSize: noteAccidental ? '42px' : '48px',
+                            fontWeight: 400,
+                        }}
+                    >
+                        {noteLetter}
+                    </span>
+                    {noteAccidental && (
+                        <span
+                            data-testid="orb-note-accidental"
+                            style={{
+                                fontFamily: 'Fredoka, sans-serif',
+                                fontSize: '28px',
+                                fontWeight: 700,
+                                marginLeft: '1px',
+                                marginTop: noteAccidental === '#' ? '-2px' : '2px',
+                            }}
+                        >
+                            {noteAccidental}
+                        </span>
+                    )}
                 </div>
             )}
         </div>
