@@ -1,14 +1,61 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { speechHoldMs } from '../songs/hankTalking';
 
 const SERVER_NOTE = "Wiz Hank's tutor needs the full studio server.";
 
-export default function AskWizHank({ song, section }) {
+export default function AskWizHank({ song, section, onTalkingChange }) {
     const [prompt, setPrompt] = useState('');
     const [asking, setAsking] = useState(false);
+    const [speaking, setSpeaking] = useState(false);
     const [answer, setAnswer] = useState(null);
     const [error, setError] = useState(
         import.meta.env.VITE_STATIC === 'true' ? SERVER_NOTE : '',
     );
+    const holdTimerRef = useRef(null);
+
+    const cancelSpeech = () => {
+        if (holdTimerRef.current) {
+            clearTimeout(holdTimerRef.current);
+            holdTimerRef.current = null;
+        }
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+        }
+    };
+
+    const speakAnswer = (wizHank) => {
+        const speech = [wizHank?.speech, wizHank?.encouragement]
+            .filter(Boolean)
+            .join(' ');
+        cancelSpeech();
+        if (!speech) {
+            setSpeaking(false);
+            return;
+        }
+        setSpeaking(true);
+        const finish = () => {
+            if (holdTimerRef.current) {
+                clearTimeout(holdTimerRef.current);
+                holdTimerRef.current = null;
+            }
+            setSpeaking(false);
+        };
+        if (typeof window !== 'undefined' && window.speechSynthesis && window.SpeechSynthesisUtterance) {
+            const utterance = new window.SpeechSynthesisUtterance(speech);
+            utterance.onend = finish;
+            utterance.onerror = finish;
+            window.speechSynthesis.speak(utterance);
+            holdTimerRef.current = setTimeout(finish, speechHoldMs(speech) + 4000);
+            return;
+        }
+        holdTimerRef.current = setTimeout(finish, speechHoldMs(speech));
+    };
+
+    useEffect(() => {
+        onTalkingChange?.(asking || speaking);
+    }, [asking, speaking, onTalkingChange]);
+
+    useEffect(() => () => cancelSpeech(), []);
 
     const practicing = song?.title
         ? `${song.title}${section?.title ? ` — ${section.title}` : ''}`
@@ -52,6 +99,7 @@ export default function AskWizHank({ song, section }) {
                 throw new Error(data?.error || SERVER_NOTE);
             }
             setAnswer(data.wizHank);
+            speakAnswer(data.wizHank);
         } catch (requestError) {
             setAnswer(null);
             const offline = requestError instanceof TypeError;
@@ -112,6 +160,15 @@ export default function AskWizHank({ song, section }) {
                     {asking ? 'Asking...' : 'Ask'}
                 </button>
             </form>
+            {(asking || speaking) && (
+                <p
+                    data-testid="hank-speaking"
+                    aria-live="polite"
+                    style={{ margin: '10px 0 0', fontWeight: 800, color: '#6b4e2e' }}
+                >
+                    {asking ? 'Wiz Hank is thinking...' : 'Wiz Hank is speaking...'}
+                </p>
+            )}
             {error && <p style={{ margin: '10px 0 0', color: '#9b1c1c' }}>{error}</p>}
             {answer && (
                 <div style={{ marginTop: '12px' }}>

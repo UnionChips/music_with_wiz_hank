@@ -240,3 +240,52 @@ test('the fretboard seek range skips the written rest time', async () => {
         assert.ok(end < originalEnd - 1500);
     });
 });
+
+test('Hank talking swaps the orb to gold smoke and the live note to green smoke', async () => {
+    await withLesson(REST_SONG, async () => {
+        const headstock = document.querySelector('[data-testid="viotin-headstock"]');
+        assert.equal(headstock.getAttribute('data-orb-smoke'), 'green');
+
+        const seek = document.querySelector('[aria-label="Song position"]');
+        const setSeek = Object.getOwnPropertyDescriptor(
+            window.HTMLInputElement.prototype,
+            'value',
+        ).set;
+        await act(async () => {
+            setSeek.call(seek, '1300');
+            seek.dispatchEvent(new window.Event('input', { bubbles: true }));
+            seek.dispatchEvent(new window.Event('change', { bubbles: true }));
+        });
+
+        const liveDot = document.querySelector('[data-testid="live-finger-dot"]');
+        assert.ok(liveDot);
+        assert.equal(liveDot.getAttribute('data-note-smoke'), 'gold');
+        assert.equal(
+            document.querySelector('[data-testid="live-note-label"]').getAttribute('data-note-smoke'),
+            'gold',
+        );
+
+        const toggle = document.querySelector('[data-testid="hank-talking-toggle"]');
+        await act(async () => {
+            toggle.click();
+        });
+        assert.equal(headstock.getAttribute('data-orb-smoke'), 'gold');
+        assert.equal(
+            document.querySelector('[data-testid="live-finger-dot"]').getAttribute('data-note-smoke'),
+            'green',
+        );
+        assert.equal(
+            document.querySelector('[data-testid="live-note-label"]').getAttribute('data-note-smoke'),
+            'green',
+        );
+
+        await act(async () => {
+            toggle.click();
+        });
+        assert.equal(headstock.getAttribute('data-orb-smoke'), 'green');
+        assert.equal(
+            document.querySelector('[data-testid="live-finger-dot"]').getAttribute('data-note-smoke'),
+            'gold',
+        );
+    });
+});

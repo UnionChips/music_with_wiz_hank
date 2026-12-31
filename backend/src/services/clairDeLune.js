@@ -21,7 +21,34 @@ const Q = 833;
 const LEAD_IN = 1200;
 const EIGHTH = Q / 3;
 
-const { preferredFingering } = require('./violinFingering');
+const {
+    preferredFingering,
+    fingeringInPosition,
+    semitonesAboveOpen,
+} = require('./violinFingering');
+
+// Higher-position choices for the high bars. Each value is
+// [string, position]. The finger comes from that position's tape map.
+// 3rd: 1st finger at 5 semitones. 5th: 7. 7th: 12. 9th: 16.
+const HIGHER_BARS = {
+    13: { Bb5: ['0', 3] },
+    34: { Bb5: ['0', 3] },
+    35: { Cb6: ['0', 5], Db6: ['0', 5] },
+    36: { Cb6: ['0', 5] },
+    37: { 'C#6': ['0', 5], E6: ['0', 5], 'G#6': ['0', 7] },
+    38: { 'G#6': ['0', 7], 'F#6': ['0', 7] },
+    39: { 'F#6': ['0', 7], A6: ['0', 7], 'C#7': ['0', 9] },
+    40: { 'C#6': ['0', 5] },
+    41: {
+        E6: ['0', 7],
+        'D#6': ['0', 5],
+        'C#6': ['0', 5],
+        B5: ['0', 5],
+        A5: ['0', 3],
+    },
+};
+
+const POSITION_MARK = { 1: 'I', 3: 'III', 5: 'V', 7: 'VII', 9: 'IX' };
 
 // Past the 4th finger. [string, finger, semitones above open E]
 const SHIFTED = {
@@ -64,7 +91,7 @@ const BAR_NUMBERS = [
 const BARS = [
     [
         ['rest', 1],
-        ['Ab4', 1],
+        ['F5', 1],
         ['Ab5', 1, true],
         ['Ab5', 3],
         ['F5', 3, true],
@@ -324,9 +351,44 @@ function buildClairDeLune() {
             lyric: isRest ? '' : item.pitch.replace(/\d/, ''),
             bar: item.bar,
             role: isRest ? 'rest' : 'melody',
+            position: 1,
+            positionMark: 'I',
+            shift: Boolean(placed && placed.reach),
         };
         if (placed && placed.reach) note.reach = placed.reach;
+        if (!isRest) {
+            const choice = HIGHER_BARS[item.bar]?.[item.pitch];
+            if (choice) {
+                const higher = fingeringInPosition(choice[0], item.pitch, choice[1]);
+                if (!higher) {
+                    throw new Error(
+                        `No position ${choice[1]} fingering for ${item.pitch}`,
+                    );
+                }
+                note.higher = {
+                    string: higher.string,
+                    finger: higher.finger,
+                    position: higher.position,
+                    positionMark: POSITION_MARK[higher.position],
+                    shift: false,
+                };
+                if (higher.reach) note.higher.reach = higher.reach;
+            }
+        }
         notes.push(note);
+    });
+
+    let previousPosition = 1;
+    let previousHigher = 1;
+    notes.forEach((note) => {
+        if (note.role === 'rest') return;
+        note.shift = Boolean(note.reach) || note.position !== previousPosition;
+        previousPosition = note.position;
+        const higherPosition = note.higher ? note.higher.position : 1;
+        if (note.higher) {
+            note.higher.shift = higherPosition !== previousHigher;
+        }
+        previousHigher = higherPosition;
     });
 
     const firstOf = (bar) => notes.find((note) => note.bar === bar);
@@ -361,6 +423,7 @@ function buildClairDeLune() {
         timeSignature: '9/8',
         techniques: [
             'first position',
+            'higher positions',
             'shift',
             'string crossing',
             'half finger',
@@ -428,9 +491,9 @@ function buildClairDeLune() {
             sectionTitle: 'Melody from the 1905 print',
             level: 'Db major · 9/8 · dotted quarter = 52',
             steps: [
-                'Count the dotted quarter. Bar 1 is an eighth rest, then Ab (low 1 on D), Ab (high 2 on E), F (low 1 on E). Ab and F are tied across the next note.',
-                'Un poco mosso, bar 27: Ab for two beats, Cb, Db. Cb is 1 on A. The same tune an octave higher, bars 35–36, is where the hand leaves first position.',
-                'Stay in first position through B5, 4 on E. C#6 and Db6 are a shift: 1st finger past the 4th-finger tape. E6 is 3, F#6 is 4, then shift again for G#6 and for C#7.',
+                'Count the dotted quarter. Bar 1 is an eighth rest, then F (low 1 on E), Ab (high 2.5 on E), F. Ab and F are tied across the next note.',
+                'Un poco mosso, bar 27: Ab for two beats, Cb, Db. Cb is 1 on A. Cb is the name Debussy writes; it sounds at the same pitch as B. Bars 35–36 write Cb6, the same pitch as 4th finger on E.',
+                'Positions: 1st keeps first position through B5 and the written shifts above it. Higher uses 3rd position for Bb5, 5th for Cb6 and Db6, 7th for G#6 through A6, and 9th for C#7. The runner and fretboard show the position and each shift.',
             ],
             hankNotes: {
                 title: "Hank's notes",
