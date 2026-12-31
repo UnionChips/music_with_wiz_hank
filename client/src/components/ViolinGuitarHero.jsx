@@ -952,13 +952,13 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
               {songData?.id === 'clair-de-lune' && (
                 <div style={styles.popupRow}>
                   <div style={{ ...styles.nextPopup, backgroundColor: '#1d4ed8', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }}>
-                    Other strings
+                    Suggested note positions
                   </div>
                   <button
                     type="button"
                     role="switch"
                     aria-checked={showOtherStrings}
-                    aria-label="Show other string positions"
+                    aria-label="Show suggested note positions"
                     data-testid="other-strings-toggle"
                     style={{
                       ...styles.popupToggle,

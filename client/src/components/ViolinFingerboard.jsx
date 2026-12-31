@@ -7,6 +7,39 @@ const TAPE_PX = 12;
 const NUT_PX = 18;
 const OPEN_DOT = 40;
 const TAPE_TOPS = [22, 38, 53, 62].map((pct) => (pct / 100) * BASE_BOARD);
+// Lesson positions, with the in-between positions filled so Pos 2 through Pos 9 can be marked.
+const POSITION_OFFSET = { 1: 0, 2: 1, 3: 3, 4: 4, 5: 5, 6: 7, 7: 10, 8: 12, 9: 14 };
+const WHOLE_FINGER_LOCAL = [2, 3, 5, 7];
+const HALF_FINGER_LOCAL = [1, 4, 6];
+const LESSON_POSITIONS = [3, 5, 7, 9];
+const NINTH_POSITION_SEMI = POSITION_OFFSET[9] + 7;
+
+function extendedTapeSemis() {
+  const wholes = new Set();
+  const halves = new Set();
+  for (const position of LESSON_POSITIONS) {
+    const offset = POSITION_OFFSET[position];
+    for (const local of WHOLE_FINGER_LOCAL) {
+      if (offset + local > 7) wholes.add(offset + local);
+    }
+    for (const local of HALF_FINGER_LOCAL) {
+      if (offset + local > 7) halves.add(offset + local);
+    }
+  }
+  // A half-finger spot stays open so .5 dots sit between tapes. Semi 15 is also
+  // a whole-finger spot in 7th position, so that tape stays.
+  return [...wholes].filter((semi) => !halves.has(semi) || semi === 15).sort((a, b) => a - b);
+}
+
+function positionStartSemi(position) {
+  const first = POSITION_OFFSET[position] + 2;
+  if (first > 7) return first;
+  return WHOLE_FINGER_LOCAL
+    .map((local) => POSITION_OFFSET[position] + local)
+    .find((semi) => semi > 7) || first;
+}
+
+const EXTENDED_TAPES = extendedTapeSemis();
 
 export default function ViotinFingerboard({
   activeNote,
@@ -64,7 +97,9 @@ export default function ViotinFingerboard({
   const shownSemis = [activeNote, nextNote]
     .filter((note) => note && note.finger !== undefined)
     .map(semiOf);
-  const maxSemi = Math.max(7, ...shownSemis, ...otherSpots.map((spot) => spot.semi), 0);
+  const noteSemi = Math.max(7, ...shownSemis, ...otherSpots.map((spot) => spot.semi), 0);
+  const boardExtended = noteSemi > 7;
+  const maxSemi = boardExtended ? Math.max(noteSemi, NINTH_POSITION_SEMI) : 7;
   const BOARD_PX = BASE_BOARD + Math.max(0, maxSemi - 7) * 22;
 
   const yForSemitone = (semi) => {
@@ -271,6 +306,54 @@ export default function ViotinFingerboard({
             </div>
           </React.Fragment>
         ))}
+
+        {boardExtended && EXTENDED_TAPES.filter((semi) => semi <= maxSemi).map((semi) => (
+          <div
+            key={`tape-${semi}`}
+            data-testid="position-tape"
+            data-semi={semi}
+            style={{
+              position: 'absolute',
+              top: `${yForSemitone(semi) - TAPE_PX / 2}px`,
+              left: 0,
+              right: 0,
+              height: `${TAPE_PX}px`,
+              backgroundColor: '#f8fafc',
+              boxShadow: '0px 4px 8px rgba(0,0,0,0.7)',
+              zIndex: 1,
+            }}
+          />
+        ))}
+
+        {boardExtended && (() => {
+          let lastTop = -Infinity;
+          return [2, 3, 4, 5, 6, 7, 8, 9].map((position) => {
+            const semi = positionStartSemi(position);
+            if (semi <= 7 || semi > maxSemi) return null;
+            let top = yForSemitone(semi);
+            if (top - lastTop < 24) top = lastTop + 24;
+            lastTop = top;
+            return (
+              <div
+                key={`pos-label-${position}`}
+                data-testid="position-start-label"
+                style={{
+                  position: 'absolute',
+                  top: `${top}px`,
+                  left: '-150px',
+                  transform: 'translateY(-50%)',
+                  color: '#e2e8f0',
+                  fontSize: '22px',
+                  letterSpacing: '1px',
+                  fontFamily: '"Comic Sans MS", "Chalkboard SE", sans-serif',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {`Pos ${position}`}
+              </div>
+            );
+          });
+        })()}
 
         {positionText && (
           <div
