@@ -12,17 +12,27 @@ test('finger dots sit on the retaped lines and half steps sit between them', () 
     assert.equal(yForSemitone(12), tapeCenter(6));
     assert.equal(yForSemitone(14), tapeCenter(7));
     assert.equal(yForSemitone(4), (tapeCenter(1) + tapeCenter(2)) / 2);
-    const first = tapeCenter(0);
-    const secondBefore = 136.2;
-    assert.ok(Math.abs(tapeCenter(1) - (secondBefore - 0.15 * (secondBefore - first))) < 0.01);
-    assert.equal(tapeCenter(2), 180.8);
+    assert.equal(yForSemitone(6), (tapeCenter(2) + tapeCenter(3)) / 2);
+    assert.equal(yForSemitone(8), (tapeCenter(3) + tapeCenter(4)) / 2);
     assert.equal(yForSemitone(11), (tapeCenter(5) + tapeCenter(6)) / 2);
-    assert.ok(tapeCenter(0) < 80, '1st finger moved up toward the nut');
-    assert.ok(tapeCenter(2) - tapeCenter(1) < tapeCenter(1) - tapeCenter(0));
-    const lowerGaps = [3, 4, 5, 6, 7].map((index) => tapeCenter(index) - tapeCenter(index - 1));
-    for (const gap of lowerGaps) {
-        assert.ok(Math.abs(gap - lowerGaps[0]) < 0.01);
-        assert.ok(gap > 28, '5th and 6th labels have room');
-    }
-    assert.ok(yForSemitone(16) > tapeCenter(7));
+
+    const first = 62.6;
+    const secondPlaced = 136.2 - 0.15 * (136.2 - first);
+    const thirdPlaced = 180.8;
+    const thirdCloser = secondPlaced + (thirdPlaced - secondPlaced) * 0.8;
+    const shift = (secondPlaced - first) * 0.2;
+    assert.ok(Math.abs(tapeCenter(0) - first) < 0.01);
+    assert.ok(Math.abs(tapeCenter(1) - (secondPlaced - shift)) < 0.01);
+    assert.ok(Math.abs(tapeCenter(2) - (thirdCloser - shift)) < 0.01);
+    assert.ok(Math.abs((tapeCenter(3) - tapeCenter(2)) - (tapeCenter(1) - tapeCenter(0))) < 0.01);
+
+    const gap = (432 - thirdPlaced) / 5;
+    const fifthPlaced = thirdPlaced + gap * 2;
+    const sixthPlaced = thirdPlaced + gap * 3;
+    const lift = (thirdPlaced + gap) - tapeCenter(3);
+    assert.ok(lift > 0);
+    assert.ok(Math.abs((tapeCenter(5) - tapeCenter(4)) - (sixthPlaced - fifthPlaced) * 0.9) < 0.01);
+    assert.ok(Math.abs(tapeCenter(6) - (thirdPlaced + gap * 4 - lift)) < 0.01);
+    assert.ok(Math.abs(tapeCenter(7) - (432 - lift)) < 0.01);
+    assert.ok(yForSemitone(21) > tapeCenter(7));
 });

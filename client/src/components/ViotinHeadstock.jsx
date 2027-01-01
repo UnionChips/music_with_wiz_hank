@@ -39,9 +39,9 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
 
     const orbImage = {
         position: 'absolute',
-        left: '31.25%',
-        top: '6.2%',
-        width: '37.5%',
+        left: '27.5%',
+        top: '11.63%',
+        width: '45%',
         height: 'auto',
         aspectRatio: '1 / 1',
         borderRadius: '50%',
@@ -57,13 +57,13 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
             style={{
                 position: 'relative',
                 width: 'min(288px, 86vw)',
-                aspectRatio: '288 / 260',
+                aspectRatio: '288 / 325',
                 marginBottom: 0,
                 flex: '0 0 auto',
             }}
         >
             <svg
-                viewBox="0 0 288 260"
+                viewBox="0 0 288 325"
                 width="100%"
                 height="100%"
                 aria-hidden="true"
@@ -91,23 +91,23 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                 <g transform="translate(144 0) scale(1.2 1) translate(-120 0)">
                 {/* Flat black headstock, scaled up under the larger orb. */}
                 <path
-                    d="M78 132 C78 120 88 114 102 114 L138 114 C152 114 162 120 162 132 L174 260 L66 260 L66 236 Z"
+                    d="M78 132 C78 120 88 114 102 114 L138 114 C152 114 162 120 162 132 L174 325 L66 325 L66 236 Z"
                     fill="url(#viotinHeadBody)"
                     stroke="#3f3f46"
                     strokeWidth="2.5"
                 />
                 <path
-                    d="M90 140 L150 140 L160 228 L80 228 Z"
+                    d="M90 140 L150 140 L162 293 L78 293 Z"
                     fill="#111113"
                     opacity="0.9"
                 />
 
                 {/* Four black side-mounted tuner knobs. */}
                 {[
-                    [34, 158],
-                    [34, 206],
-                    [206, 158],
-                    [206, 206],
+                    [34, 198],
+                    [34, 262],
+                    [206, 198],
+                    [206, 262],
                 ].map(([cx, cy]) => (
                     <g key={`${cx}-${cy}`}>
                         <rect
@@ -125,6 +125,7 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                 ))}
 
                 {/* Dragon claw rising from the headstock to hold the larger orb. */}
+                <g transform="translate(0 32.5)">
                 <path
                     d="M86 148 C58 132 52 92 74 62 C64 88 72 112 92 124 Z"
                     fill="url(#viotinClaw)"
@@ -153,12 +154,13 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                 <path d="M168 68 L182 42 L158 62 Z" fill="#3f3f46" />
                 <path d="M120 38 L120 12 L132 36 Z" fill="#52525b" />
                 </g>
+                </g>
 
                 {/* Halo crossfades from teal to gold while Hank is talking. */}
                 <circle
                     cx="144"
-                    cy="70"
-                    r="66"
+                    cy="102.5"
+                    r="79.2"
                     fill="rgba(45, 212, 191, 0.28)"
                     filter="url(#viotinOrbGlow)"
                     opacity={hankTalking ? 0 : 1}
@@ -166,8 +168,8 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                 />
                 <circle
                     cx="144"
-                    cy="70"
-                    r="66"
+                    cy="102.5"
+                    r="79.2"
                     fill="rgba(234, 179, 8, 0.34)"
                     filter="url(#viotinOrbGlow)"
                     opacity={hankTalking ? 1 : 0}
@@ -175,8 +177,8 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                 />
                 <circle
                     cx="144"
-                    cy="70"
-                    r="54"
+                    cy="102.5"
+                    r="64.8"
                     fill={hankTalking ? '#3f2a08' : '#042f2e'}
                     stroke={hankTalking ? '#fde68a' : '#5eead4'}
                     strokeWidth="2.5"
@@ -217,7 +219,7 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                     style={{
                         position: 'absolute',
                         left: '50%',
-                        top: '27%',
+                        top: '31.5%',
                         transform: 'translate(-50%, -50%)',
                         display: 'flex',
                         alignItems: 'center',
@@ -231,7 +233,7 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                     <span
                         style={{
                             fontFamily: '"New Rocker", serif',
-                            fontSize: noteAccidental ? '40px' : '48px',
+                            fontSize: noteAccidental ? '48px' : '58px',
                             fontWeight: 400,
                         }}
                     >
@@ -242,7 +244,7 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                             data-testid="orb-note-accidental"
                             style={{
                                 fontFamily: '"New Rocker", serif',
-                                fontSize: '32px',
+                                fontSize: '38px',
                                 fontWeight: 400,
                                 marginLeft: '1px',
                             }}

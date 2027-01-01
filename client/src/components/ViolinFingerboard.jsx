@@ -6,7 +6,7 @@ const BASE_BOARD = 460;
 const TAPE_PX = 12;
 const NUT_PX = 18;
 const OPEN_DOT = 40;
-const BOARD_PAD = 28;
+const BOARD_PAD = 26;
 // Previous first-position tape tops, used only to measure one half-step.
 const OLD_TAPE_TOPS = [22, 38, 53, 62].map((pct) => (pct / 100) * BASE_BOARD);
 const OLD_CENTERS = OLD_TAPE_TOPS.map((top) => top + TAPE_PX / 2);
@@ -18,19 +18,36 @@ const TAPE_CENTERS = (() => {
   const first = OLD_CENTERS[0] - HALF_STEP;
   const secondBefore = OLD_CENTERS[1] - HALF_STEP;
   // 2nd tape moves up by 15% of the gap to the 1st tape. The other tapes stay.
-  const second = secondBefore - 0.15 * (secondBefore - first);
-  const third = secondBefore + HALF_STEP;
-  const eighth = BASE_BOARD - BOARD_PAD;
-  const gap = (eighth - third) / 5;
+  const secondPlaced = secondBefore - 0.15 * (secondBefore - first);
+  const thirdPlaced = secondBefore + HALF_STEP;
+  // 1) 3rd moves toward the 2nd so that gap shrinks by 20%.
+  const thirdCloser = secondPlaced + (thirdPlaced - secondPlaced) * 0.8;
+  // 2) 2nd and 3rd move together so the 1st-2nd gap shrinks by 20%.
+  const shift = (secondPlaced - first) * 0.2;
+  const second = secondPlaced - shift;
+  const third = thirdCloser - shift;
+  // 4th, 7th, and 8th stay on the previous layout, which used thirdPlaced.
+  const eighth = BASE_BOARD - 28;
+  const gap = (eighth - thirdPlaced) / 5;
+  const fifthPlaced = thirdPlaced + gap * 2;
+  const sixthPlaced = thirdPlaced + gap * 3;
+  // 3) 5th and 6th move toward each other so that gap shrinks by 10%.
+  const mid = (fifthPlaced + sixthPlaced) / 2;
+  const half = ((sixthPlaced - fifthPlaced) * 0.9) / 2;
+  const fourthPlaced = thirdPlaced + gap;
+  // C–D is a whole step, same span as A–B, so the 3rd-4th gap matches the 1st-2nd gap.
+  const wholeStep = second - first;
+  const fourth = third + wholeStep;
+  const lift = fourthPlaced - fourth;
   return [
     first,
     second,
     third,
-    third + gap,
-    third + gap * 2,
-    third + gap * 3,
-    third + gap * 4,
-    eighth,
+    fourth,
+    mid - half - lift,
+    mid + half - lift,
+    thirdPlaced + gap * 4 - lift,
+    eighth - lift,
   ];
 })();
 const TAPE_LABELS = [
@@ -137,7 +154,7 @@ export default function ViotinFingerboard({
     .map(semiOf);
   const noteSemi = Math.max(7, ...shownSemis, ...otherSpots.map((spot) => spot.semi), 0);
   const maxSemi = Math.max(noteSemi, EIGHTH_FINGER_SEMI);
-  const BOARD_PX = Math.max(BASE_BOARD, yForSemitone(maxSemi) + BOARD_PAD);
+  const BOARD_PX = Math.max(TAPE_CENTERS[7] + BOARD_PAD, yForSemitone(maxSemi) + BOARD_PAD);
 
   const getDotY = (finger, pitch, stringIndex, reach) => {
     const reached = Number(reach);
