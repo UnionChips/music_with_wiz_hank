@@ -9,9 +9,9 @@
  *
  * Bars 15–26 (Tempo rubato) are repeated chords, not this line.
  * Thirds are reduced to the upper note. Left-hand arpeggios are omitted.
- * Nothing is moved to another octave. Where a later engraving prints
- * an 8va, this lesson follows the 1905 print, which has those notes
- * at pitch.
+ * Nothing is moved to another octave. Pitches are sounding pitch:
+ * bars 37–41 and 49–50 are written high on the 1905 print, and bars
+ * 51–54 and 69–71 are under an 8va on that print.
  *
  * Viotin G3 D4 A4 E5. First position through B5. C#6 / Db6 and above
  * are shifts on the E string; `reach` is semitones above open E.
@@ -39,6 +39,17 @@ const POSITION_TWO_BARS = {
     39: ['F#6', 'A6', 'C#7'],
     40: ['C#6'],
     41: ['E6', 'D#6', 'C#6', 'B5', 'A5'],
+    49: ['Eb6'],
+    50: ['Eb6', 'Db6'],
+    51: ['Ab6', 'F6'],
+    52: ['F6', 'Eb6'],
+    53: ['Eb6', 'Db6', 'F6'],
+    54: ['Db6', 'C6'],
+    55: ['C6', 'Eb6'],
+    69: ['Cb6', 'Db6'],
+    70: ['Cb6', 'Db6', 'Fb6'],
+    71: ['Ab6'],
+    72: ['Ab6'],
 };
 
 // Past the 4th finger. [string, finger, semitones above open E]
@@ -47,9 +58,14 @@ const SHIFTED = {
     Db6: ['0', 5, 9],
     'C#6': ['0', 5, 9],
     'D#6': ['0', 6.5, 11],
+    C6: ['0', 4.5, 8],
     E6: ['0', 7, 12],
+    Eb6: ['0', 6.5, 11],
+    Fb6: ['0', 7, 12],
+    F6: ['0', 7.5, 13],
     'F#6': ['0', 8, 14],
     'G#6': ['0', 1, 16],
+    Ab6: ['0', 1, 16],
     A6: ['0', 1, 17],
     'C#7': ['0', 1, 21],
 };
@@ -77,7 +93,9 @@ function fingerFor(pitch) {
 // [pitch, eighths, tieToNext?]. Each bar is 9 eighths. Bar numbers are the 1905 print.
 const BAR_NUMBERS = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 27, 28, 29, 30, 31, 32, 33,
-    34, 35, 36, 37, 38, 39, 40, 41,
+    34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52,
+    53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
+    72,
 ];
 
 const BARS = [
@@ -276,6 +294,188 @@ const BARS = [
         ['G#5', 1],
         ['F#5', 1],
     ],
+    [
+        ['E5', 1],
+        ['D#5', 1],
+        ['C#5', 1],
+        ['B4', 1],
+        ['A4', 1],
+        ['G#4', 1, true],
+        ['G#4', 1],
+        ['F#4', 1],
+        ['E4', 1],
+    ],
+    [
+        ['Eb4', 6],
+        ['Gb4', 2],
+        ['Bb4', 1],
+    ],
+    [
+        ['Eb4', 6],
+        ['Gb4', 2],
+        ['Bb4', 1, true],
+    ],
+    [
+        ['Bb4', 1],
+        ['F5', 1],
+        ['Eb5', 1],
+        ['Bb4', 3],
+        ['Ab4', 3],
+    ],
+    [
+        ['Bb4', 1],
+        ['F5', 1],
+        ['Eb5', 1],
+        ['Bb4', 3],
+        ['Ab4', 3],
+    ],
+    [
+        ['Eb5', 6],
+        ['Gb5', 2],
+        ['Bb5', 1],
+    ],
+    [
+        ['Eb5', 6],
+        ['Gb5', 2],
+        ['Bb5', 1],
+    ],
+    [['Eb6', 9, true]],
+    [
+        ['Eb6', 3],
+        ['Db6', 3],
+        ['Eb6', 3],
+    ],
+    [
+        ['rest', 3],
+        ['Ab6', 3],
+        ['F6', 3, true],
+    ],
+    [
+        ['F6', 1],
+        ['Eb6', 1],
+        ['F6', 1],
+        ['Eb6', 6, true],
+    ],
+    [
+        ['Eb6', 1],
+        ['Db6', 1],
+        ['Eb6', 1],
+        ['Db6', 1.5],
+        ['F6', 1.5, true],
+        ['F6', 1.5],
+        ['Db6', 1.5],
+    ],
+    [
+        ['Db6', 1],
+        ['C6', 1],
+        ['Db6', 1],
+        ['C6', 6],
+    ],
+    [
+        ['rest', 1],
+        ['Bb5', 1],
+        ['C6', 1],
+        ['Bb5', 1],
+        ['Eb6', 1],
+        ['Bb5', 1],
+        ['Ab5', 1],
+        ['Bb5', 1],
+        ['Ab5', 1, true],
+    ],
+    [
+        ['Ab5', 1],
+        ['Gb5', 1],
+        ['Ab5', 1],
+        ['Gb5', 3],
+        ['F5', 3],
+    ],
+    [
+        ['F5', 1],
+        ['F5', 1],
+        ['Gb5', 1],
+        ['F5', 1],
+        ['Bb5', 1],
+        ['F5', 1],
+        ['Eb5', 1],
+        ['F5', 1],
+        ['Eb5', 1, true],
+    ],
+    [
+        ['Eb5', 1],
+        ['Db5', 1],
+        ['Eb5', 1],
+        ['Db5', 3],
+        ['C5', 3],
+    ],
+    [
+        ['rest', 1],
+        ['Ab3', 2],
+        ['Ab5', 3],
+        ['F5', 3, true],
+    ],
+    [
+        ['F5', 1],
+        ['Eb5', 1],
+        ['F5', 1],
+        ['Eb5', 6, true],
+    ],
+    [
+        ['Eb5', 1],
+        ['Db5', 1],
+        ['Eb5', 1],
+        ['Ab5', 3],
+        ['F5', 3, true],
+    ],
+    [
+        ['F5', 1],
+        ['Eb5', 1],
+        ['F5', 1],
+        ['Eb5', 3],
+        ['Db5', 3],
+    ],
+    [
+        ['rest', 1],
+        ['Db4', 1],
+        ['Eb4', 1],
+        ['Bb4', 3],
+        ['F4', 3],
+    ],
+    [
+        ['rest', 1],
+        ['Gb4', 1],
+        ['Ab4', 1],
+        ['Db5', 3],
+        ['Bb4', 3],
+    ],
+    [
+        ['rest', 1],
+        ['Bb4', 1],
+        ['C5', 1],
+        ['F5', 3],
+        ['Ab4', 3],
+    ],
+    [['rest', 9]],
+    [
+        ['rest', 3],
+        ['Cb5', 3],
+        ['Db5', 3],
+    ],
+    [['rest', 9]],
+    [
+        ['rest', 3],
+        ['Cb6', 3],
+        ['Db6', 3],
+    ],
+    [
+        ['Cb6', 3],
+        ['Db6', 3],
+        ['Fb6', 3],
+    ],
+    [['Ab6', 9]],
+    [
+        ['Ab6', 6],
+        ['rest', 3],
+    ],
 ];
 
 function buildClairDeLune() {
@@ -377,7 +577,9 @@ function buildClairDeLune() {
         if (note.role === 'rest') return;
         note.shift = note.position !== previousPosition;
         previousPosition = note.position;
-        const higherPosition = note.higher ? note.higher.position : note.position;
+        const higherPosition = note.higher
+            ? note.higher.position
+            : note.position;
         if (note.higher) {
             note.higher.shift = higherPosition !== previousHigher;
         }
@@ -412,7 +614,7 @@ function buildClairDeLune() {
         key: 'Db major',
         defaultTempo: 52,
         description:
-            'Public-domain melody from the 1905 E. Fromont edition, Db major, 9/8. Opening theme (bars 1–14) and Un poco mosso through the forte (bars 27–41). Top line only. The page has no metronome mark.',
+            'Public-domain melody from the 1905 E. Fromont edition, Db major, 9/8. Opening theme (bars 1–14) and Un poco mosso through the final bar (bars 27–72). Top line only. The page has no metronome mark.',
         timeSignature: '9/8',
         techniques: [
             'first position',
@@ -423,7 +625,7 @@ function buildClairDeLune() {
             'andante',
         ],
         chartSummary:
-            'Db major · 9/8 · Andante très expressif · bars 1–14 and 27–41 · melody only',
+            'Db major · 9/8 · Andante très expressif · bars 1–14 and 27–72 · melody only',
         chartBlurb:
             'The top note of the right hand, from the 1905 Fromont print. No chords. Dotted quarter is the beat.',
         sections: [
@@ -444,9 +646,30 @@ function buildClairDeLune() {
             section(
                 'animant',
                 'Animant',
-                'En animant (bars 37–41)',
-                [37, 41],
+                'En animant (bars 37–42)',
+                [37, 42],
                 firstOf(37),
+            ),
+            section(
+                'calmato',
+                'Calmato',
+                'Calmato (bars 43–50)',
+                [43, 50],
+                firstOf(43),
+            ),
+            section(
+                'tempo',
+                'Tempo 1º',
+                'a Tempo 1º (bars 51–65)',
+                [51, 65],
+                firstOf(51),
+            ),
+            section(
+                'morendo',
+                'Morendo',
+                'Morendo jusqu’à la fin (bars 66–72)',
+                [66, 72],
+                firstOf(66),
             ),
         ],
         notes,
@@ -473,7 +696,8 @@ function buildClairDeLune() {
                 },
                 {
                     id: 'full',
-                    title: '3. Theme and Un poco mosso',
+                    title: '3. Through the final bar (bars 1–14 and 27–72)',
+                    hint: 'The line continues past the forte, through Calmato, the return, and the morendo, and ends on bar 72.',
                     startNote: opening.id,
                     endNote: last.id,
                     tempo: 52,
@@ -486,7 +710,8 @@ function buildClairDeLune() {
             steps: [
                 'Count the dotted quarter. Bar 1 is an eighth rest, then F (low 1 on E), Ab (high 2.5 on E), F. Ab and F are tied across the next note.',
                 'Un poco mosso, bar 27: Ab for two beats, Cb, Db. Cb is 1 on A. Cb is the name Debussy writes; it sounds at the same pitch as B. Bars 35–36 write Cb6, the same pitch as 4th finger on E.',
-                'Position 1 uses finger lines 1–4. Position 2 uses finger lines 5–8 for the high passage: E, F, G, and A on the G string. A shift is marked when the hand moves between Position 1 and Position 2. Notes past the 8th line, such as C#7, stay marked beyond 8th line.',
+                'Position 1 uses finger lines 1–4. Position 2 uses finger lines 5–8 for the high passage: E, F, G, and A on the G string. A shift is marked when the hand moves between Position 1 and Position 2. Notes past the 8th line, such as C#7 and Ab6, stay marked beyond 8th line.',
+                'Bar 42 finishes the forte run down to E4. Calmato returns in flats. Bars 51–54 take the opening theme up an octave, then the line comes back down and fades. Bar 71 holds Ab6, and bar 72 repeats Ab6 before the final rest.',
             ],
             hankNotes: {
                 title: "Hank's notes",
@@ -506,7 +731,7 @@ function buildClairDeLune() {
             licenseUrl:
                 'https://imslp.org/wiki/Suite_bergamasque,_CD_82_(Debussy,_Claude)',
             changes:
-                'Bars 1–14 and 27–41 as one violin line: the top note of the right hand. Thirds are only the upper note. Left-hand arpeggios and the Tempo rubato chords (bars 15–26) are omitted. No octave transposition. An 8va in a later engraving is not played; the 1905 print has those notes at pitch. 52 is a practice tempo for the dotted quarter.',
+                'Bars 1–14 and 27–72 as one violin line: the top note of the right hand, through the last bar of the 1905 print. Thirds are only the upper note. Left-hand arpeggios and the Tempo rubato chords (bars 15–26) are omitted. No octave transposition. Sounding pitch is kept where the 1905 print writes an 8va. 52 is a practice tempo for the dotted quarter.',
         },
     };
 }
