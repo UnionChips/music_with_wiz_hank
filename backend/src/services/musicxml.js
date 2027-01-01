@@ -68,6 +68,13 @@ function pitchName(pitchXml) {
     return `${spelling}${octave}`;
 }
 
+function tieFlags(noteXml) {
+    return {
+        tieStart: /<tie\b[^>]*\btype="start"/.test(noteXml),
+        tieStop: /<tie\b[^>]*\btype="stop"/.test(noteXml),
+    };
+}
+
 function lyricsOf(noteXml) {
     const lyrics = {};
     for (const lyric of tagBodies(noteXml, 'lyric')) {
@@ -91,8 +98,10 @@ function noteDuration(noteXml, divisions) {
 /**
  * Read the first part of a score-partwise file.
  * Returns { quartersPerBeat, beatsPerBar, events }.
- * events are in play order: { pitch, quarters, lyric, lyric2, bar }.
+ * events are in play order: { pitch, quarters, lyric, lyric2, bar, tieStart, tieStop }.
  * pitch is "rest" or a spelled pitch such as "Eb4".
+ * tieStart and tieStop follow the MusicXML tie marks. A tied continuation
+ * keeps its own written length. Nothing is merged or padded.
  */
 function parseMusicXml(xml) {
     const part = tagBodies(xml, 'part')[0];
@@ -138,12 +147,15 @@ function parseMusicXml(xml) {
             const isRest = selfClosing(body, 'rest') || body.includes('<rest');
             const pitchXml = tagBodies(body, 'pitch')[0];
             const { lyric, lyric2 } = lyricsOf(body);
+            const { tieStart, tieStop } = tieFlags(body);
             events.push({
                 pitch: isRest ? 'rest' : pitchName(pitchXml.body),
                 quarters,
                 lyric,
                 lyric2,
                 bar,
+                tieStart,
+                tieStop,
             });
         }
     });

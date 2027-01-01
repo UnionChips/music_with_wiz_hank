@@ -56,6 +56,7 @@ const MINOR_FIFTHS = {
 
 const SCORE_SOURCE = {
     'it-had-to-be-you': 'MusicXML lead sheet — Vln 1 melody and lyrics',
+    'as-time-goes-by': 'MusicXML lead sheet — refrain melody and lyrics',
     'sweet-lorraine': 'MusicXML lead sheet — melody and lyrics',
     'someone-to-watch-over-me':
         'Lesson score transcribed from the Eb lead sheet',
@@ -164,10 +165,21 @@ export function stepsFromTop(pitch, clef) {
     );
 }
 
-function cleanLyric(value) {
+function lyricHalfWidth(lyric) {
+    const text = String(lyric || '');
+    if (!text) return 0;
+    return Math.max(10, text.length * 3.8 + 2);
+}
+
+function cleanLyric(value, pitch) {
     const text = String(value || '').trim();
     if (!text) return '';
-    if (/^[A-G](?:#|b)?$/.test(text)) return '';
+    if (/^[A-G](?:#|b)?$/.test(text)) {
+        // A pitch-name lyric is hidden unless a caller passes the note pitch
+        // and the word is not that pitch. "A" in this refrain is a real word.
+        const spelled = String(pitch || '').replace(/\d+$/, '');
+        if (!pitch || spelled === text) return '';
+    }
     if (text === 'rest' || text === 'grace') return '';
     return text;
 }
@@ -648,7 +660,12 @@ export function buildSheet(song) {
                     const typed = noteType(part);
                     const lyric =
                         index === 0 && event.first
-                            ? cleanLyric(event.note.lyric)
+                            ? cleanLyric(
+                                  event.note.lyric,
+                                  song?.id === 'as-time-goes-by'
+                                      ? event.note.pitch
+                                      : '',
+                              )
                             : '';
                     const rawLyric2 =
                         index === 0 && event.first
@@ -684,7 +701,11 @@ export function buildSheet(song) {
                             ? ''
                             : accidentalGlyph(event.note.pitch, keyMap, state),
                         tieFrom: event.tieFrom || index > 0,
-                        tieToNext: event.tieToNext || index < parts.length - 1,
+                        tieToNext:
+                            event.tieToNext ||
+                            index < parts.length - 1 ||
+                            (index === parts.length - 1 &&
+                                Boolean(event.note.tieToNext)),
                         wholeMeasure: false,
                         stem,
                         y,
@@ -698,7 +719,27 @@ export function buildSheet(song) {
         const timeWidth = 18 + spanQ * pxPerQuarter + 14;
         const minWidth =
             18 + Math.max(1, contentCount) * (pxPerQuarter > 40 ? 22 : 18) + 14;
-        const width = Math.max(timeWidth, minWidth, 56);
+        // Sixteenth-note syllables sit closer than the lyric text is wide.
+        // Widen the bar so neighboring syllables stay readable. Pitches and
+        // rhythms stay the written ones.
+        let lyricPx = pxPerQuarter;
+        const lyricNotes =
+            song?.id === 'as-time-goes-by'
+                ? placed.filter((note) => note.lyric)
+                : [];
+        for (let index = 1; index < lyricNotes.length; index += 1) {
+            const previous = lyricNotes[index - 1];
+            const current = lyricNotes[index];
+            const gapQ = current.startQ - previous.startQ;
+            if (gapQ < 0.05) continue;
+            const need =
+                lyricHalfWidth(previous.lyric) +
+                lyricHalfWidth(current.lyric) +
+                6;
+            lyricPx = Math.max(lyricPx, need / gapQ);
+        }
+        const lyricWidth = 18 + spanQ * lyricPx + 14;
+        const width = Math.max(timeWidth, minWidth, lyricWidth, 56);
         const scale = spanQ > 0 ? (width - 28) / (spanQ * pxPerQuarter) : 1;
         for (const note of placed) {
             note.relX = 16 + note.startQ * pxPerQuarter * scale;
@@ -774,13 +815,34 @@ export function buildSheet(song) {
     if (prepared.length) {
         prepared[prepared.length - 1].final = true;
     }
-    systems.forEach((item, index) => {
-        item.y = 6 + index * (systemHeight + 10);
-    });
+    // A downward beam can reach the lyric line. Drop the lyrics on this
+    // refrain so the beam and the syllable stay separate. Other songs keep
+    // the shared system height.
+    if (song?.id === 'as-time-goes-by') {
+        for (const item of systems) {
+            const down = item.beams.filter((beam) => !beam.stemUp);
+            if (!down.length) continue;
+            const lowest = Math.max(...down.map((beam) => beam.beamY));
+            const need = lowest + 18;
+            if (need > item.lyricY) {
+                const extra = need - item.lyricY;
+                item.lyricY += extra;
+                item.height += extra;
+            }
+        }
+        let y = 6;
+        for (const item of systems) {
+            item.y = y;
+            y += item.height + 10;
+        }
+    } else {
+        systems.forEach((item, index) => {
+            item.y = 6 + index * (systemHeight + 10);
+        });
+    }
     const width = Math.max(360, ...systems.map((item) => item.width)) + 12;
-    const height = systems.length
-        ? systems[systems.length - 1].y + systemHeight + 8
-        : 140;
+    const last = systems[systems.length - 1];
+    const height = systems.length ? last.y + last.height + 8 : 140;
     return {
         title,
         composer: song?.composer || '',
@@ -793,5 +855,6 @@ export function buildSheet(song) {
         height,
         systems,
         empty: false,
+        crossSystemTies: song?.id === 'as-time-goes-by',
     };
 }
