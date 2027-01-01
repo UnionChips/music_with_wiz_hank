@@ -6,15 +6,77 @@ const BASE_BOARD = 460;
 const TAPE_PX = 12;
 const NUT_PX = 18;
 const OPEN_DOT = 40;
-const TAPE_TOPS = [22, 38, 53, 62].map((pct) => (pct / 100) * BASE_BOARD);
-// Finger lines past the 4th tape, placed at their G-string semitone:
-// 5th = E (9), 6th = F (10), 7th = G octave (12), 8th = A (14).
-const EXTENDED_TAPES = [
-  { label: '5th finger', semi: 9 },
-  { label: '6th finger', semi: 10 },
-  { label: '7th finger', semi: 12 },
-  { label: '8th finger', semi: 14 },
+const BOARD_PAD = 28;
+// Previous first-position tape tops, used only to measure one half-step.
+const OLD_TAPE_TOPS = [22, 38, 53, 62].map((pct) => (pct / 100) * BASE_BOARD);
+const OLD_CENTERS = OLD_TAPE_TOPS.map((top) => top + TAPE_PX / 2);
+// One half-step: the old gap from the 0.5 spot up to the 1st tape.
+const HALF_STEP = OLD_CENTERS[0] - (OLD_TAPE_TOPS[0] + NUT_PX + TAPE_PX / 2) / 2;
+// 1st, 2nd, and 3rd move up together by that half-step.
+// The 3rd tape then sits one half-step below the 2nd, the B–C gap on the G string.
+const TAPE_CENTERS = (() => {
+  const first = OLD_CENTERS[0] - HALF_STEP;
+  const second = OLD_CENTERS[1] - HALF_STEP;
+  const third = second + HALF_STEP;
+  const eighth = BASE_BOARD - BOARD_PAD;
+  const gap = (eighth - third) / 5;
+  return [
+    first,
+    second,
+    third,
+    third + gap,
+    third + gap * 2,
+    third + gap * 3,
+    third + gap * 4,
+    eighth,
+  ];
+})();
+const TAPE_LABELS = [
+  '1st finger',
+  '2nd finger',
+  '3rd finger',
+  '4th finger',
+  '5th finger',
+  '6th finger',
+  '7th finger',
+  '8th finger',
 ];
+// Semitone → neighboring whole-finger tapes. Whole fingers land on a tape.
+const SEMI_TAPES = {
+  2: [0, 0],
+  3: [1, 1],
+  5: [2, 2],
+  7: [3, 3],
+  9: [4, 4],
+  10: [5, 5],
+  12: [6, 6],
+  14: [7, 7],
+  1: ['nut', 0],
+  4: [1, 2],
+  6: [2, 3],
+  8: [3, 4],
+  11: [5, 6],
+  13: [6, 7],
+};
+
+export function tapeCenter(index) {
+  return TAPE_CENTERS[index];
+}
+
+export function yForSemitone(semi) {
+  if (semi <= 0) return NUT_PX + OPEN_DOT / 2;
+  const pair = SEMI_TAPES[semi];
+  if (pair) {
+    const top = pair[0] === 'nut' ? NUT_PX : TAPE_CENTERS[pair[0]];
+    const bottom = TAPE_CENTERS[pair[1]];
+    return (top + bottom) / 2;
+  }
+  if (semi > 14) {
+    const step = (TAPE_CENTERS[7] - TAPE_CENTERS[6]) / 2;
+    return TAPE_CENTERS[7] + (semi - 14) * step;
+  }
+  return TAPE_CENTERS[0];
+}
 
 export default function ViotinFingerboard({
   activeNote,
@@ -35,13 +97,12 @@ export default function ViotinFingerboard({
     { name: 'E', color: '#e6c27a' },
   ];
 
-  const OPEN_DROP = Math.round(0.2 * (TAPE_TOPS[1] - TAPE_TOPS[0]));
-  const tapes = [
-    { label: '1st finger', top: TAPE_TOPS[0] },
-    { label: '2nd finger', top: TAPE_TOPS[1] },
-    { label: '3rd finger', top: TAPE_TOPS[2] },
-    { label: '4th finger', top: TAPE_TOPS[3] },
-  ];
+  const OPEN_DROP = Math.round(0.2 * (TAPE_CENTERS[1] - TAPE_CENTERS[0]));
+  const tapes = TAPE_LABELS.map((label, index) => ({
+    label,
+    top: TAPE_CENTERS[index] - TAPE_PX / 2,
+    center: TAPE_CENTERS[index],
+  }));
 
   const getDotX = (stringIndex) => {
     const visualIndex = 3 - stringIndex;
@@ -73,21 +134,8 @@ export default function ViotinFingerboard({
     .filter((note) => note && note.finger !== undefined)
     .map(semiOf);
   const noteSemi = Math.max(7, ...shownSemis, ...otherSpots.map((spot) => spot.semi), 0);
-  const boardExtended = noteSemi > 7;
-  const maxSemi = boardExtended ? Math.max(noteSemi, EIGHTH_FINGER_SEMI) : 7;
-  const BOARD_PX = BASE_BOARD + Math.max(0, maxSemi - 7) * 22;
-
-  const yForSemitone = (semi) => {
-    if (semi <= 0) return NUT_PX + OPEN_DOT / 2;
-    if (semi === 1) return (TAPE_TOPS[0] + NUT_PX + TAPE_PX / 2) / 2;
-    if (semi === 2) return TAPE_TOPS[0] + TAPE_PX / 2;
-    if (semi === 3) return TAPE_TOPS[1] + TAPE_PX / 2;
-    if (semi === 4) return (TAPE_TOPS[1] + TAPE_TOPS[2]) / 2 + TAPE_PX / 2;
-    if (semi === 5) return TAPE_TOPS[2] + TAPE_PX / 2;
-    if (semi === 6) return (TAPE_TOPS[2] + TAPE_TOPS[3]) / 2 + TAPE_PX / 2;
-    if (semi === 7) return TAPE_TOPS[3] + TAPE_PX / 2;
-    return TAPE_TOPS[3] + TAPE_PX / 2 + (semi - 7) * 22;
-  };
+  const maxSemi = Math.max(noteSemi, EIGHTH_FINGER_SEMI);
+  const BOARD_PX = Math.max(BASE_BOARD, yForSemitone(maxSemi) + BOARD_PAD);
 
   const getDotY = (finger, pitch, stringIndex, reach) => {
     const reached = Number(reach);
@@ -96,7 +144,7 @@ export default function ViotinFingerboard({
     if (semi != null && semi >= 0) return yForSemitone(semi);
     const fromFinger = semiForFinger(Number(finger));
     if (fromFinger != null) return yForSemitone(fromFinger);
-    return TAPE_TOPS[0] + TAPE_PX / 2;
+    return TAPE_CENTERS[0];
   };
 
   const isOpenNote = (note) => Number(note?.finger) === 0 && !(Number(note?.reach) > 7);
@@ -157,7 +205,8 @@ export default function ViotinFingerboard({
       <div style={{
         position: 'relative',
         width: '220px',
-        height: '54px',
+        height: '46px',
+        marginTop: '-10px',
         flex: '0 0 auto',
         overflow: 'visible',
         zIndex: 6,
@@ -267,49 +316,21 @@ export default function ViotinFingerboard({
         ))}
 
         {tapes.map((tape, idx) => (
-          <React.Fragment key={idx}>
-            <div style={{
-              position: 'absolute', top: `${tape.top}px`, left: 0, right: 0, height: `${TAPE_PX}px`,
-              backgroundColor: '#f8fafc', boxShadow: '0px 4px 8px rgba(0,0,0,0.7)', zIndex: 1,
-            }} />
-            <div style={{
-              position: 'absolute', top: `${tape.top + TAPE_PX / 2}px`, left: '-150px', transform: 'translateY(-50%)',
-              color: '#e2e8f0', fontSize: '22px', letterSpacing: '1px',
-              fontFamily: '"Comic Sans MS", "Chalkboard SE", sans-serif', whiteSpace: 'nowrap',
-            }}>
-              {tape.label}
-            </div>
-          </React.Fragment>
-        ))}
-
-        {boardExtended && EXTENDED_TAPES.filter((tape) => tape.semi <= maxSemi).map((tape) => (
-          <React.Fragment key={`tape-${tape.semi}`}>
+          <React.Fragment key={tape.label}>
             <div
               data-testid="finger-tape"
-              data-semi={tape.semi}
+              data-finger={idx + 1}
               style={{
-                position: 'absolute',
-                top: `${yForSemitone(tape.semi) - TAPE_PX / 2}px`,
-                left: 0,
-                right: 0,
-                height: `${TAPE_PX}px`,
-                backgroundColor: '#f8fafc',
-                boxShadow: '0px 4px 8px rgba(0,0,0,0.7)',
-                zIndex: 1,
+                position: 'absolute', top: `${tape.top}px`, left: 0, right: 0, height: `${TAPE_PX}px`,
+                backgroundColor: '#f8fafc', boxShadow: '0px 4px 8px rgba(0,0,0,0.7)', zIndex: 1,
               }}
             />
             <div
               data-testid="finger-tape-label"
               style={{
-                position: 'absolute',
-                top: `${yForSemitone(tape.semi)}px`,
-                left: '-150px',
-                transform: 'translateY(-50%)',
-                color: '#e2e8f0',
-                fontSize: '22px',
-                letterSpacing: '1px',
-                fontFamily: '"Comic Sans MS", "Chalkboard SE", sans-serif',
-                whiteSpace: 'nowrap',
+                position: 'absolute', top: `${tape.center}px`, left: '-150px', transform: 'translateY(-50%)',
+                color: '#e2e8f0', fontSize: '22px', letterSpacing: '1px',
+                fontFamily: '"Comic Sans MS", "Chalkboard SE", sans-serif', whiteSpace: 'nowrap',
               }}
             >
               {tape.label}

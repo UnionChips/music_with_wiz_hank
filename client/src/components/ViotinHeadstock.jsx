@@ -58,7 +58,7 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                 position: 'relative',
                 width: 'min(240px, 78vw)',
                 aspectRatio: '240 / 260',
-                marginBottom: '8px',
+                marginBottom: 0,
                 flex: '0 0 auto',
             }}
         >
@@ -89,7 +89,7 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
 
                 {/* Flat black headstock, scaled up under the larger orb. */}
                 <path
-                    d="M78 132 C78 120 88 114 102 114 L138 114 C152 114 162 120 162 132 L174 236 C174 248 164 254 150 254 L90 254 C76 254 66 248 66 236 Z"
+                    d="M78 132 C78 120 88 114 102 114 L138 114 C152 114 162 120 162 132 L174 260 L66 260 L66 236 Z"
                     fill="url(#viotinHeadBody)"
                     stroke="#3f3f46"
                     strokeWidth="2.5"
