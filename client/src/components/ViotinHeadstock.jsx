@@ -30,12 +30,21 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
     const noteMatch = noteLabel.match(/^([A-G])([#b])?$/);
     const noteLetter = noteMatch ? noteMatch[1] : noteLabel;
     const noteAccidental = noteMatch ? noteMatch[2] || '' : '';
-    const orbInk = {
-        color: '#228B22',
-        WebkitTextStroke: '3px #e8ffe8',
-        paintOrder: 'stroke fill',
-        textShadow: '0 0 6px #e8ffe8, 0 0 14px rgba(232, 255, 232, 0.9), 0 1px 0 #e8ffe8',
-    };
+    const orbInk = hankTalking
+        ? {
+            color: '#eab308',
+            WebkitTextStroke: '3px #fef08a',
+            paintOrder: 'stroke fill',
+            textShadow: '0 0 6px #fef08a, 0 0 14px rgba(254, 240, 138, 0.9), 0 1px 0 #fef08a',
+            transition: `color ${fade}, -webkit-text-stroke ${fade}, text-shadow ${fade}`,
+        }
+        : {
+            color: '#228B22',
+            WebkitTextStroke: '3px #e8ffe8',
+            paintOrder: 'stroke fill',
+            textShadow: '0 0 6px #e8ffe8, 0 0 14px rgba(232, 255, 232, 0.9), 0 1px 0 #e8ffe8',
+            transition: `color ${fade}, -webkit-text-stroke ${fade}, text-shadow ${fade}`,
+        };
 
     const orbImage = {
         position: 'absolute',

@@ -65,12 +65,31 @@ test('Clair de Lune is the 1905 top line in Db, 9/8', () => {
     expect(song.sections.map((section) => section.bars)).toEqual([
         [1, 14],
         [27, 36],
-        [37, 41],
+        [37, 42],
+        [43, 50],
+        [51, 65],
+        [66, 72],
     ]);
     expect(song.notes.some((note) => note.bar > 14 && note.bar < 27)).toBe(
         false,
     );
-    expect(song.notes.some((note) => note.bar > 41)).toBe(false);
+    expect(Math.max(...song.notes.map((note) => note.bar))).toBe(72);
+    expect(
+        sounding.filter((note) => note.bar === 42).map((note) => note.pitch),
+    ).toEqual(['E5', 'D#5', 'C#5', 'B4', 'A4', 'G#4', 'F#4', 'E4']);
+    expect(
+        sounding.filter((note) => note.bar === 67).map((note) => note.pitch),
+    ).toEqual(['Cb5', 'Db5']);
+    expect(
+        sounding.filter((note) => note.bar === 72).map((note) => note.pitch),
+    ).toEqual(['Ab6']);
+    expect(song.notes.at(-1)).toMatchObject({ bar: 72, role: 'rest' });
+    expect(sounding.find((note) => note.pitch === 'Ab6')).toMatchObject({
+        string: '0',
+        finger: 1,
+        reach: 16,
+        beyond: true,
+    });
 
     const hank = song.tutorial.hankNotes;
     expect(hank.label).toMatch(/bars 35/);
@@ -104,7 +123,7 @@ test('Clair de Lune is the 1905 top line in Db, 9/8', () => {
     expect(song.lesson.steps.map((step) => step.title)).toEqual([
         '1. Opening, slowly',
         '2. Opening theme (bars 1–14)',
-        '3. Theme and Un poco mosso',
+        '3. Through the final bar (bars 1–14 and 27–72)',
     ]);
     expect(song.lesson.fullTempoLabel).toBe('Andante');
     expect(song.tutorial.sourceUrl).toMatch(/imslp\.org/);
@@ -113,7 +132,12 @@ test('Clair de Lune is the 1905 top line in Db, 9/8', () => {
     expect(midiOf('Cb6')).toBe(83);
     expect(midiOf('Cb5')).toBe(71);
     const cb6 = sounding.find((note) => note.pitch === 'Cb6');
-    expect(cb6).toMatchObject({ string: '0', finger: 4, position: 1, positionMark: '1' });
+    expect(cb6).toMatchObject({
+        string: '0',
+        finger: 4,
+        position: 1,
+        positionMark: '1',
+    });
     expect(cb6.higher).toMatchObject({
         string: '1',
         finger: 8,
@@ -127,6 +151,7 @@ test('Clair de Lune is the 1905 top line in Db, 9/8', () => {
         beyond: true,
         reach: 21,
     });
-    expect(sounding.find((note) => note.bar === 13 && note.pitch === 'Bb5').higher)
-        .toMatchObject({ position: 2, finger: 7.5, string: '1' });
+    expect(
+        sounding.find((note) => note.bar === 13 && note.pitch === 'Bb5').higher,
+    ).toMatchObject({ position: 2, finger: 7.5, string: '1' });
 });

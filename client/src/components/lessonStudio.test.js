@@ -243,9 +243,14 @@ test('the fretboard seek range skips the written rest time', async () => {
 
 test('the orb shows the live note in forest-green New Rocker and swaps smoke while Hank talks', async () => {
     await withLesson(REST_SONG, async () => {
-        const headstock = document.querySelector('[data-testid="viotin-headstock"]');
+        const headstock = document.querySelector(
+            '[data-testid="viotin-headstock"]',
+        );
         assert.equal(headstock.getAttribute('data-orb-smoke'), 'green');
-        assert.equal(document.querySelector('[data-testid="orb-note-name"]'), null);
+        assert.equal(
+            document.querySelector('[data-testid="orb-note-name"]'),
+            null,
+        );
 
         const seek = document.querySelector('[aria-label="Song position"]');
         const setSeek = Object.getOwnPropertyDescriptor(
@@ -262,30 +267,47 @@ test('the orb shows the live note in forest-green New Rocker and swaps smoke whi
         assert.equal(orbNote.textContent, 'Eb');
         assert.equal(orbNote.style.color, 'rgb(34, 139, 34)');
         assert.equal(
-            document.querySelector('[data-testid="orb-note-accidental"]').textContent,
+            document.querySelector('[data-testid="orb-note-accidental"]')
+                .textContent,
             'b',
         );
 
-        const liveDot = document.querySelector('[data-testid="live-finger-dot"]');
+        const liveDot = document.querySelector(
+            '[data-testid="live-finger-dot"]',
+        );
         assert.ok(liveDot);
         assert.equal(liveDot.style.backgroundColor, 'rgb(239, 68, 68)');
         assert.equal(liveDot.style.color, 'black');
         assert.equal(
-            document.querySelector('[data-testid="live-note-label"]').style.backgroundColor,
+            document.querySelector('[data-testid="live-note-label"]').style
+                .backgroundColor,
             'rgb(255, 248, 223)',
         );
 
-        const toggle = document.querySelector('[data-testid="hank-talking-toggle"]');
+        const toggle = document.querySelector(
+            '[data-testid="hank-talking-toggle"]',
+        );
         await act(async () => {
             toggle.click();
         });
         assert.equal(headstock.getAttribute('data-orb-smoke'), 'gold');
-        assert.equal(document.querySelector('[data-testid="orb-note-name"]').textContent, 'Eb');
+        assert.equal(
+            document.querySelector('[data-testid="orb-note-name"]').textContent,
+            'Eb',
+        );
+        assert.equal(
+            document.querySelector('[data-testid="orb-note-name"]').style.color,
+            'rgb(234, 179, 8)',
+        );
         assert.equal(liveDot.style.backgroundColor, 'rgb(239, 68, 68)');
 
         await act(async () => {
             toggle.click();
         });
         assert.equal(headstock.getAttribute('data-orb-smoke'), 'green');
+        assert.equal(
+            document.querySelector('[data-testid="orb-note-name"]').style.color,
+            'rgb(34, 139, 34)',
+        );
     });
 });
