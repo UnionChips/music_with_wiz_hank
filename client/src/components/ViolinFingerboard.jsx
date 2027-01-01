@@ -16,8 +16,10 @@ const HALF_STEP = OLD_CENTERS[0] - (OLD_TAPE_TOPS[0] + NUT_PX + TAPE_PX / 2) / 2
 // The 3rd tape then sits one half-step below the 2nd, the B–C gap on the G string.
 const TAPE_CENTERS = (() => {
   const first = OLD_CENTERS[0] - HALF_STEP;
-  const second = OLD_CENTERS[1] - HALF_STEP;
-  const third = second + HALF_STEP;
+  const secondBefore = OLD_CENTERS[1] - HALF_STEP;
+  // 2nd tape moves up by 15% of the gap to the 1st tape. The other tapes stay.
+  const second = secondBefore - 0.15 * (secondBefore - first);
+  const third = secondBefore + HALF_STEP;
   const eighth = BASE_BOARD - BOARD_PAD;
   const gap = (eighth - third) / 5;
   return [
