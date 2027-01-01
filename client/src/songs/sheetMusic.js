@@ -62,6 +62,7 @@ const SCORE_SOURCE = {
     'clair-de-lune': 'Lesson score from the 1905 edition — melody',
     'take-me-out': 'Lesson score of the public-domain chorus',
     'gnossienne-no-3-opening': 'Lesson score of the Mutopia melody',
+    'gnossienne-no-3-guitar': 'Lesson score — guitar first position',
     'take-five': 'Lesson score transcribed from the violin sheet',
     'my-girl': 'Lesson score transcribed from the supplied chart',
     passacaglia: 'Lesson score — first-position arrangement',

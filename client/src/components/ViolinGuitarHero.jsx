@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { DEFAULT_VOLUME_PERCENT, playViolinNote, resumeAudio, setMasterVolume, stopAllNotes } from '../audio/SoundEngine';
 import ViolinFingerboard from './ViolinFingerboard';
+import GuitarFretboard from './GuitarFretboard';
 import MusicScoreDisplay from './MusicScoreDisplay';
 import AskWizHank from './AskWizHank';
 import SongTutorialGuide from './SongTutorialGuide';
@@ -491,9 +492,14 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
       ctx.fillStyle = '#111115';
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-      // Viotin Strings
-      const stringYs = [120, 240, 360, 480];
-      const stringNames = ['E', 'A', 'D', 'G'];
+      const guitar = songData?.instrument === 'guitar';
+      const stringYs = guitar ? [70, 160, 250, 340, 430, 520] : [120, 240, 360, 480];
+      const stringNames = guitar ? ['E', 'B', 'G', 'D', 'A', 'E'] : ['E', 'A', 'D', 'G'];
+      const laneFor = (note) => {
+        const stringNumber = Number(note.string);
+        if (!guitar) return stringYs[stringNumber];
+        return stringYs[stringNumber - 1];
+      };
 
       stringYs.forEach((y, i) => {
         ctx.beginPath();
@@ -535,7 +541,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
         // Written rests are not drawn and are removed from this timeline.
         if (isRestNote(note)) return;
         const noteX = HIT_LINE_X + (note.startTime - elapsed) * speed;
-        const noteY = stringYs[note.string];
+        const noteY = laneFor(note);
         const tailWidth = (note.duration || 1000) * speed; 
 
         if (noteX > -tailWidth - 50 && noteX < CANVAS_W + 50) {
@@ -607,7 +613,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
 
     animFrameRef.current = requestAnimationFrame(render);
     return () => cancelAnimationFrame(animFrameRef.current);
-  }, [isPlaying, bpm, notesForTimeline, pausedTime, timelineDuration]);
+  }, [isPlaying, bpm, notesForTimeline, pausedTime, timelineDuration, songData?.instrument]);
 
   const styles = {
     container: { display: 'flex', flexDirection: 'column', gap: '20px', padding: '20px', backgroundColor: '#1e1e24', minHeight: '100vh', color: 'white', fontFamily: 'sans-serif' },
@@ -868,7 +874,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
               aria-label={`Note ${activeNote.pitch.replace(/[0-9]/g, '')}`}
               style={{
                 ...styles.noteSymbolPopup,
-                top: `${([120, 240, 360, 480][Number(activeNote.string)] / CANVAS_H) * 100}%`,
+                top: `${(((songData?.instrument === 'guitar' ? [70, 160, 250, 340, 430, 520][Number(activeNote.string) - 1] : [120, 240, 360, 480][Number(activeNote.string)]) || 120) / CANVAS_H) * 100}%`,
                 animation: reducedMotion ? 'none' : styles.noteSymbolPopup.animation,
               }}
             >
@@ -989,15 +995,24 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
             </div>
           </div>
           <div style={{ width: '100%', marginTop: '168px', display: 'flex', justifyContent: 'center', overflow: 'visible' }}>
-            <ViolinFingerboard
-              activeNote={activeNote}
-              nextNote={nextNote}
-              showActiveNote={showLiveFingerboardNote}
-              showNextNote={showNextFingerboardNote}
-              instrument={songData?.instrument || 'viotin'}
-              hankTalking={hankTalking}
-              showOtherStrings={showOtherStrings}
-            />
+            {songData?.instrument === 'guitar' ? (
+              <GuitarFretboard
+                activeNote={activeNote}
+                nextNote={nextNote}
+                showActiveNote={showLiveFingerboardNote}
+                showNextNote={showNextFingerboardNote}
+              />
+            ) : (
+              <ViolinFingerboard
+                activeNote={activeNote}
+                nextNote={nextNote}
+                showActiveNote={showLiveFingerboardNote}
+                showNextNote={showNextFingerboardNote}
+                instrument={songData?.instrument || 'viotin'}
+                hankTalking={hankTalking}
+                showOtherStrings={showOtherStrings}
+              />
+            )}
           </div>
           <SheetThumbnail song={songData} onClick={openSheet} />
         </div>

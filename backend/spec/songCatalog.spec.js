@@ -248,6 +248,61 @@ describe('public-domain song catalog entries', () => {
         ).toBe(221);
     });
 
+    test('Gnossienne No. 3 guitar stays in frets 0-4 and flags octave shifts', () => {
+        const violin = getSong('gnossienne-no-3-opening');
+        const guitar = getSong('gnossienne-no-3-guitar');
+        const { OPEN_MIDI, midiOf } = require('../src/services/gnossienneGuitar');
+
+        expect(guitar.instrument).toBe('guitar');
+        expect(violin.instrument).toBe('viotin');
+        expect(violin.notes[0]).toMatchObject({ pitch: 'A5', string: '0', finger: 3 });
+        expect(guitar.notes).toHaveLength(violin.notes.length);
+        expect(guitar.sections.map((section) => section.title)).toEqual(
+            violin.sections.map((section) => section.title),
+        );
+        expect(guitar.notes.map((note) => note.startTime)).toEqual(
+            violin.notes.map((note) => note.startTime),
+        );
+        expect(guitar.notes.at(-1)).toMatchObject({
+            writtenPitch: 'E5',
+            pitch: 'E4',
+            octaveShift: -1,
+            string: 1,
+            fret: 0,
+        });
+
+        for (const note of guitar.notes) {
+            expect(note.string).toBeGreaterThanOrEqual(1);
+            expect(note.string).toBeLessThanOrEqual(6);
+            expect(note.fret).toBeGreaterThanOrEqual(0);
+            expect(note.fret).toBeLessThanOrEqual(4);
+            expect(note.finger).toBe(note.fret);
+            expect(midiOf(note.pitch)).toBe(OPEN_MIDI[note.string] + note.fret);
+            if (note.octaveShift === 0) {
+                expect(note.pitch).toBe(note.writtenPitch);
+            } else {
+                expect(note.octaveShift).toBeLessThan(0);
+                expect(note.pitch).not.toBe(note.writtenPitch);
+            }
+        }
+
+        expect(guitar.notes[0]).toMatchObject({
+            writtenPitch: 'A5',
+            pitch: 'A3',
+            octaveShift: -2,
+        });
+        expect(
+            guitar.octaveShifts.every((shift) => shift.octaveShift !== 0),
+        ).toBe(true);
+        expect(guitar.octaveShifts).toHaveLength(
+            guitar.notes.filter((note) => note.octaveShift !== 0).length,
+        );
+        expect(findSong('Gnossienne No. 3 Guitar', 'guitar').id).toBe(guitar.id);
+        expect(listSongs('guitar').some((song) => song.id === guitar.id)).toBe(
+            true,
+        );
+    });
+
     test('catalog songs use the correct half-finger positions', () => {
         const song = getSong('passacaglia');
         const banner = getSong('star-spangled-banner');

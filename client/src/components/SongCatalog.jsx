@@ -7,7 +7,6 @@ import { fetchSongs } from '../songs/songApi';
 import { requestSong } from '../songs/songRequestApi';
 
 const ROBOITAR_PROTOTYPE_SRC = `${import.meta.env.BASE_URL}roboitar-prototype.jpg`;
-const ROBOITAR_COMING_SOON = "Song's will materialize, shortly";
 
 export default function SongCatalog({ onSelectSong }) {
     const [songs, setSongs] = useState([]);
@@ -61,32 +60,28 @@ export default function SongCatalog({ onSelectSong }) {
                 <Button variant={instrument === 'viotin' ? 'warning' : 'outline-light'} onClick={() => setInstrument('viotin')}>Viotin</Button>
                 <Button variant={instrument === 'guitar' ? 'success' : 'outline-light'} onClick={() => setInstrument('guitar')}>Roboitar</Button>
             </div>
-            {showingRoboitar ? (
+            {showingRoboitar && (
                 <div className="roboitar-coming-soon">
                     <img
                         className="roboitar-prototype-photo"
                         src={ROBOITAR_PROTOTYPE_SRC}
                         alt="Roboitar prototype"
                     />
-                    <p className="roboitar-coming-soon-sign">{ROBOITAR_COMING_SOON}</p>
                 </div>
-            ) : (
-                <>
-                    {loading && <p className="text-center text-light">Loading songs...</p>}
-                    {error && <p className="text-center text-danger">{error}</p>}
-                    {!loading && !error && <Row className="justify-content-center g-4">{songs.map((song) => (
-                        <Col key={song.id} md={7} lg={6}>
-                            <Card className="h-100 bg-dark text-light border-secondary"><Card.Body className="d-flex flex-column">
-                                <Card.Title>{song.title}</Card.Title>
-                                <Card.Subtitle className="mb-2 text-secondary">{song.composer} · {song.key}</Card.Subtitle>
-                                <Card.Text>{song.description}</Card.Text>
-                                <Card.Text className="small text-secondary">{song.noteCount} notes · {song.defaultTempo} BPM · {song.instrument}</Card.Text>
-                                <Button className="mt-auto" variant={song.instrument === 'guitar' ? 'success' : 'warning'} onClick={() => onSelectSong(song.id)}>Start Lesson</Button>
-                            </Card.Body></Card>
-                        </Col>
-                    ))}</Row>}
-                </>
             )}
+            {loading && <p className="text-center text-light">Loading songs...</p>}
+            {error && <p className="text-center text-danger">{error}</p>}
+            {!loading && !error && <Row className="justify-content-center g-4">{songs.map((song) => (
+                <Col key={song.id} md={7} lg={6}>
+                    <Card className="h-100 bg-dark text-light border-secondary"><Card.Body className="d-flex flex-column">
+                        <Card.Title>{song.title}</Card.Title>
+                        <Card.Subtitle className="mb-2 text-secondary">{song.composer} · {song.key}</Card.Subtitle>
+                        <Card.Text>{song.description}</Card.Text>
+                        <Card.Text className="small text-secondary">{song.noteCount} notes · {song.defaultTempo} BPM · {song.instrument}</Card.Text>
+                        <Button className="mt-auto" variant={song.instrument === 'guitar' ? 'success' : 'warning'} onClick={() => onSelectSong(song.id)}>Start Lesson</Button>
+                    </Card.Body></Card>
+                </Col>
+            ))}</Row>}
         </div>
     );
 }
