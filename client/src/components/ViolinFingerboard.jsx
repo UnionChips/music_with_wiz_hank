@@ -34,15 +34,20 @@ const TAPE_CENTERS = (() => {
   // 3) 5th and 6th move toward each other so that gap shrinks by 10%.
   const mid = (fifthPlaced + sixthPlaced) / 2;
   const half = ((sixthPlaced - fifthPlaced) * 0.9) / 2;
+  const fourthPlaced = thirdPlaced + gap;
+  // C–D is a whole step, same span as A–B, so the 3rd-4th gap matches the 1st-2nd gap.
+  const wholeStep = second - first;
+  const fourth = third + wholeStep;
+  const lift = fourthPlaced - fourth;
   return [
     first,
     second,
     third,
-    thirdPlaced + gap,
-    mid - half,
-    mid + half,
-    thirdPlaced + gap * 4,
-    eighth,
+    fourth,
+    mid - half - lift,
+    mid + half - lift,
+    thirdPlaced + gap * 4 - lift,
+    eighth - lift,
   ];
 })();
 const TAPE_LABELS = [

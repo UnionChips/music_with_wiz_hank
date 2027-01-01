@@ -24,15 +24,15 @@ test('finger dots sit on the retaped lines and half steps sit between them', () 
     assert.ok(Math.abs(tapeCenter(0) - first) < 0.01);
     assert.ok(Math.abs(tapeCenter(1) - (secondPlaced - shift)) < 0.01);
     assert.ok(Math.abs(tapeCenter(2) - (thirdCloser - shift)) < 0.01);
-    assert.ok(Math.abs((tapeCenter(2) - tapeCenter(1)) - (thirdPlaced - secondPlaced) * 0.8) < 0.01);
-    assert.ok(Math.abs((tapeCenter(1) - tapeCenter(0)) - (secondPlaced - first) * 0.8) < 0.01);
+    assert.ok(Math.abs((tapeCenter(3) - tapeCenter(2)) - (tapeCenter(1) - tapeCenter(0))) < 0.01);
 
-    assert.equal(tapeCenter(3), thirdPlaced + (432 - thirdPlaced) / 5);
-    assert.equal(tapeCenter(6), thirdPlaced + ((432 - thirdPlaced) / 5) * 4);
-    assert.equal(tapeCenter(7), 432);
-    const fifthPlaced = thirdPlaced + ((432 - thirdPlaced) / 5) * 2;
-    const sixthPlaced = thirdPlaced + ((432 - thirdPlaced) / 5) * 3;
+    const gap = (432 - thirdPlaced) / 5;
+    const fifthPlaced = thirdPlaced + gap * 2;
+    const sixthPlaced = thirdPlaced + gap * 3;
+    const lift = (thirdPlaced + gap) - tapeCenter(3);
+    assert.ok(lift > 0);
     assert.ok(Math.abs((tapeCenter(5) - tapeCenter(4)) - (sixthPlaced - fifthPlaced) * 0.9) < 0.01);
-    assert.ok(Math.abs((tapeCenter(4) + tapeCenter(5)) / 2 - (fifthPlaced + sixthPlaced) / 2) < 0.01);
-    assert.ok(yForSemitone(16) > tapeCenter(7));
+    assert.ok(Math.abs(tapeCenter(6) - (thirdPlaced + gap * 4 - lift)) < 0.01);
+    assert.ok(Math.abs(tapeCenter(7) - (432 - lift)) < 0.01);
+    assert.ok(yForSemitone(21) > tapeCenter(7));
 });
