@@ -79,18 +79,18 @@ test('client song charts use the finger for each written string', () => {
     assert.deepEqual(problems, []);
 });
 
-test('alternate string spots stay on lower strings through 9th position', () => {
+test('alternate string spots tag Position 1 or Position 2 with fingers 1-8', () => {
     const cb6 = alternateStringSpots({ pitch: 'Cb6', string: 0 });
     assert.deepEqual(
         cb6.map((spot) => [spot.string, spot.finger, spot.positionLabel, spot.semi]),
         [
-            [1, 2.5, '7th pos', 14],
-            [2, 4, '9th pos', 21],
+            [1, 8, 'Pos 2 · 8', 14],
+            [2, '', 'Pos 2 · beyond 8th line', 21],
         ],
     );
     assert.deepEqual(alternateStringSpots({ pitch: 'C#7', string: 0 }), []);
     const f5 = alternateStringSpots({ pitch: 'F5', string: 0 });
-    assert.ok(f5.some((spot) => spot.string === 1 && spot.positionLabel === '3rd pos'));
+    assert.ok(f5.some((spot) => spot.string === 1 && spot.positionLabel === 'Pos 2 · 4.5'));
     assert.ok(f5.every((spot) => spot.string > 0 && spot.semi <= 21));
     assert.deepEqual(alternateStringSpots({ pitch: 'G3', string: 3 }), []);
 });

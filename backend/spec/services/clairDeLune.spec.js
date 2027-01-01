@@ -113,18 +113,20 @@ test('Clair de Lune is the 1905 top line in Db, 9/8', () => {
     expect(midiOf('Cb6')).toBe(83);
     expect(midiOf('Cb5')).toBe(71);
     const cb6 = sounding.find((note) => note.pitch === 'Cb6');
-    expect(cb6).toMatchObject({ string: '0', finger: 4, position: 1 });
+    expect(cb6).toMatchObject({ string: '0', finger: 4, position: 1, positionMark: '1' });
     expect(cb6.higher).toMatchObject({
-        string: '0',
-        finger: 1,
-        position: 5,
-        positionMark: 'V',
+        string: '1',
+        finger: 8,
+        position: 2,
+        positionMark: '2',
+        reach: 14,
     });
     expect(sounding.find((note) => note.pitch === 'C#7').higher).toMatchObject({
-        position: 9,
-        finger: 4,
+        position: 2,
+        positionMark: '2',
+        beyond: true,
         reach: 21,
     });
     expect(sounding.find((note) => note.bar === 13 && note.pitch === 'Bb5').higher)
-        .toMatchObject({ position: 3, finger: 2 });
+        .toMatchObject({ position: 2, finger: 7.5, string: '1' });
 });

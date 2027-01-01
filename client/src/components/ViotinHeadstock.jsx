@@ -39,9 +39,9 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
 
     const orbImage = {
         position: 'absolute',
-        left: '27.5%',
+        left: '31.25%',
         top: '6.2%',
-        width: ORB_SIZE,
+        width: '37.5%',
         height: 'auto',
         aspectRatio: '1 / 1',
         borderRadius: '50%',
@@ -56,14 +56,14 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
             data-orb-smoke={hankTalking ? 'gold' : 'green'}
             style={{
                 position: 'relative',
-                width: 'min(240px, 78vw)',
-                aspectRatio: '240 / 260',
-                marginBottom: '8px',
+                width: 'min(288px, 86vw)',
+                aspectRatio: '288 / 260',
+                marginBottom: 0,
                 flex: '0 0 auto',
             }}
         >
             <svg
-                viewBox="0 0 240 260"
+                viewBox="0 0 288 260"
                 width="100%"
                 height="100%"
                 aria-hidden="true"
@@ -87,9 +87,11 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                     </filter>
                 </defs>
 
+                {/* Head, tuners, and claw are 20% wider. The orb stays the same size. */}
+                <g transform="translate(144 0) scale(1.2 1) translate(-120 0)">
                 {/* Flat black headstock, scaled up under the larger orb. */}
                 <path
-                    d="M78 132 C78 120 88 114 102 114 L138 114 C152 114 162 120 162 132 L174 236 C174 248 164 254 150 254 L90 254 C76 254 66 248 66 236 Z"
+                    d="M78 132 C78 120 88 114 102 114 L138 114 C152 114 162 120 162 132 L174 260 L66 260 L66 236 Z"
                     fill="url(#viotinHeadBody)"
                     stroke="#3f3f46"
                     strokeWidth="2.5"
@@ -150,10 +152,11 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                 <path d="M72 68 L58 42 L82 62 Z" fill="#3f3f46" />
                 <path d="M168 68 L182 42 L158 62 Z" fill="#3f3f46" />
                 <path d="M120 38 L120 12 L132 36 Z" fill="#52525b" />
+                </g>
 
                 {/* Halo crossfades from teal to gold while Hank is talking. */}
                 <circle
-                    cx="120"
+                    cx="144"
                     cy="70"
                     r="66"
                     fill="rgba(45, 212, 191, 0.28)"
@@ -162,7 +165,7 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                     style={{ transition: `opacity ${fade}` }}
                 />
                 <circle
-                    cx="120"
+                    cx="144"
                     cy="70"
                     r="66"
                     fill="rgba(234, 179, 8, 0.34)"
@@ -171,7 +174,7 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                     style={{ transition: `opacity ${fade}` }}
                 />
                 <circle
-                    cx="120"
+                    cx="144"
                     cy="70"
                     r="54"
                     fill={hankTalking ? '#3f2a08' : '#042f2e'}

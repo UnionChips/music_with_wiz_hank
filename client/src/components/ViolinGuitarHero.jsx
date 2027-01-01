@@ -7,7 +7,7 @@ import SongTutorialGuide from './SongTutorialGuide';
 import { SheetMusicModal, SheetThumbnail } from './SheetMusic';
 import { rangeForStep } from '../songs/lessonPractice';
 import { buildScaleNotes } from '../songs/scaleLoop';
-import { PITCH_MAP, applyPositionMode } from '../songs/violinFingering';
+import { PITCH_MAP, applyPositionMode, withFingerLine, withPositionShifts } from '../songs/violinFingering';
 import { prefersReducedMotion } from '../songs/smokeAssets';
 import { readHankTalkingQuery } from '../songs/hankTalking';
 import { blurPlaybackControl, spacebarTogglesPlayback } from '../songs/playbackKeys';
@@ -140,8 +140,10 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
 
   const hasHigherPositions = Boolean(songData?.notes?.some((note) => note.higher));
   const songNotes = useMemo(
-    () => collapseRestTime(normalizeNotes(songData?.notes || DEFAULT_SONG.notes))
-      .map((note) => applyPositionMode(note, positionMode)),
+    () => withPositionShifts(
+      collapseRestTime(normalizeNotes(songData?.notes || DEFAULT_SONG.notes))
+        .map((note) => withFingerLine(applyPositionMode(note, positionMode))),
+    ),
     [songData, positionMode],
   );
   const scaleNotes = useMemo(
@@ -564,7 +566,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
             ctx.fillStyle = note.shift ? '#fde68a' : '#e7e5e4';
             ctx.font = 'bold 12px sans-serif';
             ctx.fillText(
-              `${note.shift ? 'shift ' : ''}Pos ${note.positionMark}`,
+              `${note.shift ? 'shift ' : ''}Pos ${note.positionMark}${note.beyond ? ' · beyond 8th line' : ''}`,
               noteX,
               noteY - radius - 12,
             );
@@ -738,10 +740,9 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           aria-label="Positions"
           style={{ display: 'flex', gap: '8px', alignItems: 'center' }}
         >
-          <span style={{ color: '#e7e5e4', fontWeight: 700 }}>Positions:</span>
           {[
-            ['first', '1st'],
-            ['higher', 'Higher'],
+            ['first', 'Position 1'],
+            ['higher', 'Position 2'],
           ].map(([mode, label]) => (
             <button
               key={mode}
@@ -884,6 +885,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
                   <div style={styles.activePopup}>
                     LIVE · Finger: {activeNote.finger} | Pitch: {activeNote.pitch}
                     {activeNote.positionMark ? ` | Pos ${activeNote.positionMark}` : ''}
+                    {activeNote.beyond ? ' · beyond 8th line' : ''}
                     {activeNote.shift ? ' · shift' : ''}
                   </div>
                   <button
@@ -919,6 +921,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
                   <div style={styles.nextPopup}>
                     NEXT · Finger: {nextNote.finger} | Pitch: {nextNote.pitch}
                     {nextNote.positionMark ? ` | Pos ${nextNote.positionMark}` : ''}
+                    {nextNote.beyond ? ' · beyond 8th line' : ''}
                     {nextNote.shift ? ' · shift' : ''}
                   </div>
                   <button

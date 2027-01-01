@@ -43,6 +43,19 @@ test('every viotin song matches the finger for its string and pitch', () => {
             if (!note.pitch || note.pitch === 'rest' || note.role === 'rest') {
                 continue;
             }
+            if (note.higher) {
+                const semi = semitonesAboveOpen(note.higher.string, note.pitch);
+                if (note.higher.reach && note.higher.reach !== semi) {
+                    problems.push(
+                        `${id} #${note.id} higher ${note.pitch} reach ${note.higher.reach}, expected ${semi}`,
+                    );
+                }
+                if (note.higher.position !== 2 || note.higher.positionMark !== '2') {
+                    problems.push(
+                        `${id} #${note.id} higher ${note.pitch} is not Position 2`,
+                    );
+                }
+            }
             const reach = Number(note.reach);
             if (Number.isFinite(reach) && reach > 7) {
                 const aboveE = semitonesAboveOpen('0', note.pitch);
@@ -52,14 +65,6 @@ test('every viotin song matches the finger for its string and pitch', () => {
                     );
                 }
                 continue;
-            }
-            if (note.higher) {
-                const semi = semitonesAboveOpen(note.higher.string, note.pitch);
-                if (note.higher.reach && note.higher.reach !== semi) {
-                    problems.push(
-                        `${id} #${note.id} higher ${note.pitch} reach ${note.higher.reach}, expected ${semi}`,
-                    );
-                }
             }
             const expected = fingerOnString(note.string, note.pitch);
             if (expected == null) {
