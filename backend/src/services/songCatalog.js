@@ -3,6 +3,7 @@ const { someoneToWatchOverMe } = require('./someoneToWatchOverMe');
 const { clairDeLune } = require('./clairDeLune');
 const { sweetLorraine } = require('./sweetLorraine');
 const { itHadToBeYou } = require('./itHadToBeYou');
+const { buildGnossienneGuitar } = require('./gnossienneGuitar');
 
 const Q = 833;
 
@@ -181,6 +182,7 @@ const buildTimedMelody = (parts) => {
 };
 
 const GNOSSIENNE_NO_3 = buildTimedMelody(GNOSSIENNE_NO_3_PARTS);
+const GNOSSIENNE_NO_3_GUITAR = buildGnossienneGuitar(GNOSSIENNE_NO_3.notes);
 
 const buildMelody = (pattern, repeats = 1) => {
     const notes = [];
@@ -656,6 +658,29 @@ const SONGS = [
             license: 'CC BY-SA 4.0',
             licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
             changes: 'Complete melody adapted for solo violin, including six short grace-note pickups; piano accompaniment is omitted. Fingering and lesson guidance are added. This adaptation is shared under CC BY-SA 4.0.',
+        },
+    },
+    {
+        id: 'gnossienne-no-3-guitar', instrument: 'guitar', title: 'Gnossienne No. 3 — Guitar, First Position', shortTitle: 'Gnossienne No. 3 Guitar', composer: 'Erik Satie', key: 'A minor', defaultTempo: 72,
+        description: 'Complete 54-measure melody on guitar in standard tuning, frets 0–4 only. Notes above first position move down by octaves, and every octave shift is flagged on the note.',
+        timeSignature: '4/4', techniques: ['first position', 'frets 0-4', 'one finger per fret', 'standard tuning'],
+        sections: GNOSSIENNE_NO_3.sections,
+        notes: GNOSSIENNE_NO_3_GUITAR.notes,
+        octaveShifts: GNOSSIENNE_NO_3_GUITAR.octaveShifts,
+        tutorial: {
+            sectionTitle: 'Full piece, guitar first position',
+            level: 'Frets 0–4, one finger per fret',
+            steps: [
+                'Play the same melody as the Viotin lesson, from the first A to the last E. Keep every written rest silent, and play the six grace-note pickups just before their main notes.',
+                'Stay in first position. Open string is finger 0, and frets 1–4 use fingers 1–4. No note uses a fret above 4.',
+                'A note that does not fit frets 0–4 moves by octaves until it does. Each shifted note keeps its written pitch in writtenPitch and the octave move in octaveShift.',
+            ],
+            attribution: 'Erik Satie, Gnossienne No. 3; melody from the Viotin lesson transcribed from the Mutopia score of the 1913 Rouart, Lerolle & Cie. edition.',
+            sourceUrl: 'https://www.mutopiaproject.org/ftp/SatieE/Gnossienne/no_3/no_3.ly',
+            sourcePageUrl: 'https://www.mutopiaproject.org/cgibin/make-table.cgi?searchingfor=gnossienne+3&Instrument=&Style=&collection=',
+            license: 'CC BY-SA 4.0',
+            licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+            changes: 'Complete melody adapted for guitar in first position, frets 0–4. Octave shifts are used only when a note falls outside that range, and each shift is flagged. Piano accompaniment is omitted.',
         },
     },
     {
