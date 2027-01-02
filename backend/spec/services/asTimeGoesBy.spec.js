@@ -66,7 +66,7 @@ test('As Time Goes By refrain matches the 1931 MusicXML', () => {
 
     expect(of(1)).toEqual([['G4', 'You']]);
     expect(of(2)).toEqual([
-        ['A4', 'must'],
+        ['Ab4', 'must'],
         ['G4', 're-'],
         ['F4', 'mem-'],
         ['Eb4', 'ber'],
@@ -111,7 +111,7 @@ test('As Time Goes By refrain matches the 1931 MusicXML', () => {
         ['C5', 'hate;'],
     ]);
     expect(of(26)).toEqual([
-        ['A4', 'still'],
+        ['Ab4', 'still'],
         ['G4', 'the'],
         ['F4', 'same'],
         ['Eb4', 'old'],
@@ -164,6 +164,11 @@ test('As Time Goes By refrain matches the 1931 MusicXML', () => {
     expect(db).toMatchObject({ string: '1', finger: 2.5, lyric: 'er' });
     const eb4 = song.notes.find((note) => note.pitch === 'Eb4');
     expect(eb4).toMatchObject({ string: '2', finger: 0.5 });
+    const ab4 = song.notes.find((note) => note.pitch === 'Ab4');
+    expect(ab4).toMatchObject({ string: '2', finger: 3.5, lyric: 'must' });
+    expect(song.notes.some((note) => note.pitch === 'A4')).toBe(false);
+    expect(song.publicDomain).toMatch(/Jan 1, 2027/);
+    expect(song.publicDomain).toMatch(/Hupfeld/);
     const g5 = song.notes.find((note) => note.pitch === 'G5');
     expect(g5).toMatchObject({ string: '0', finger: 2 });
 

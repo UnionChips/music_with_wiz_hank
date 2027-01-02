@@ -14,6 +14,11 @@ export default function SongTutorialGuide({
             <Card.Body>
                 <Card.Title>{tutorial.sectionTitle}</Card.Title>
                 <Card.Subtitle className="mb-3 text-secondary">{tutorial.level}</Card.Subtitle>
+                {tutorial.publicDomain && (
+                    <p className="mb-3" data-testid="public-domain-line">
+                        {tutorial.publicDomain}
+                    </p>
+                )}
                 <ol className="mb-3">
                     {tutorial.steps.map((step) => <li key={step} className="mb-2">{step}</li>)}
                 </ol>

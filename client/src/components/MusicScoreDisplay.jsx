@@ -56,8 +56,10 @@ function staffLayout(notes) {
     maxY = Math.max(maxY, y);
   }
   const shift = minY < 18 ? 18 - minY : 0;
-  const lyricY = shift > 0 ? Math.max(142 + shift, maxY + shift + 36) : 142;
-  const height = shift > 0 ? Math.ceil(lyricY + 36) : STAFF_H;
+  // Keep the lyric line under the lowest note head, including notes that
+  // sit below the staff after a guitar octave drop.
+  const lyricY = Math.max(142 + shift, maxY + shift + 36);
+  const height = Math.max(STAFF_H, Math.ceil(lyricY + 36));
   return { shift, lyricY, height };
 }
 

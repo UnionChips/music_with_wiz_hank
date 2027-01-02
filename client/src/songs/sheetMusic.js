@@ -57,6 +57,8 @@ const MINOR_FIFTHS = {
 const SCORE_SOURCE = {
     'it-had-to-be-you': 'MusicXML lead sheet — Vln 1 melody and lyrics',
     'as-time-goes-by': 'MusicXML lead sheet — refrain melody and lyrics',
+    'as-time-goes-by-guitar':
+        'Lesson score — guitar first position, one octave down',
     'sweet-lorraine': 'MusicXML lead sheet — melody and lyrics',
     'someone-to-watch-over-me':
         'Lesson score transcribed from the Eb lead sheet',
@@ -662,7 +664,8 @@ export function buildSheet(song) {
                         index === 0 && event.first
                             ? cleanLyric(
                                   event.note.lyric,
-                                  song?.id === 'as-time-goes-by'
+                                  song?.id === 'as-time-goes-by' ||
+                                  song?.id === 'as-time-goes-by-guitar'
                                       ? event.note.pitch
                                       : '',
                               )
@@ -724,7 +727,8 @@ export function buildSheet(song) {
         // rhythms stay the written ones.
         let lyricPx = pxPerQuarter;
         const lyricNotes =
-            song?.id === 'as-time-goes-by'
+            song?.id === 'as-time-goes-by' ||
+            song?.id === 'as-time-goes-by-guitar'
                 ? placed.filter((note) => note.lyric)
                 : [];
         for (let index = 1; index < lyricNotes.length; index += 1) {
@@ -818,7 +822,10 @@ export function buildSheet(song) {
     // A downward beam can reach the lyric line. Drop the lyrics on this
     // refrain so the beam and the syllable stay separate. Other songs keep
     // the shared system height.
-    if (song?.id === 'as-time-goes-by') {
+    if (
+        song?.id === 'as-time-goes-by' ||
+        song?.id === 'as-time-goes-by-guitar'
+    ) {
         for (const item of systems) {
             const down = item.beams.filter((beam) => !beam.stemUp);
             if (!down.length) continue;
@@ -855,6 +862,8 @@ export function buildSheet(song) {
         height,
         systems,
         empty: false,
-        crossSystemTies: song?.id === 'as-time-goes-by',
+        crossSystemTies:
+            song?.id === 'as-time-goes-by' ||
+            song?.id === 'as-time-goes-by-guitar',
     };
 }
