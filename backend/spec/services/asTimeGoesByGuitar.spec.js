@@ -56,4 +56,23 @@ test('As Time Goes By guitar is the corrected refrain one octave down', () => {
         fret: 1,
     });
     expect(guitar.notes.some((note) => note.pitch === 'A3')).toBe(false);
+
+    const phrase = guitar.notes.filter(
+        (note) =>
+            (note.bar === 31 && note.lyric === 'As') ||
+            (note.bar === 32 && (note.lyric === 'time' || note.lyric === 'goes')) ||
+            (note.bar >= 33 && note.lyric === 'by.'),
+    );
+    expect(phrase.map((note) => [note.bar, note.lyric, note.pitch])).toEqual([
+        [31, 'As', 'Eb4'],
+        [32, 'time', 'Eb4'],
+        [32, 'goes', 'F4'],
+        [33, 'by.', 'Eb4'],
+        [34, 'by.', 'Eb4'],
+    ]);
+    for (const note of phrase) {
+        expect(note.fret).toBeGreaterThanOrEqual(0);
+        expect(note.fret).toBeLessThanOrEqual(4);
+        expect(note.octaveShift).toBe(-1);
+    }
 });

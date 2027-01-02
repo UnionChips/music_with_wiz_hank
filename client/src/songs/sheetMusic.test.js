@@ -164,6 +164,38 @@ test('As Time Goes By refrain keeps Eb spelling, rests, and both endings', () =>
         .flatMap((measure) => measure.notes)
         .find((note) => note.lyric === 'must');
     assert.equal(guitarMust.pitch, 'Ab3');
+    const finalPhrase = measures
+        .filter((measure) => measure.bar >= 31 && measure.bar <= 34)
+        .flatMap((measure) =>
+            measure.notes
+                .filter((note) => note.lyric)
+                .map((note) => [measure.bar, note.lyric, note.pitch]),
+        );
+    assert.deepEqual(finalPhrase, [
+        [31, 'lov-', 'Bb4'],
+        [31, 'ers,', 'Bb4'],
+        [31, 'As', 'Eb5'],
+        [32, 'time', 'Eb5'],
+        [32, 'goes', 'F5'],
+        [33, 'by.', 'Eb5'],
+        [33, 'You', 'G4'],
+        [34, 'by.', 'Eb5'],
+    ]);
+    const guitarPhrase = guitarSheet.systems
+        .flatMap((system) => system.measures)
+        .filter((measure) => measure.bar >= 31 && measure.bar <= 34)
+        .flatMap((measure) =>
+            measure.notes
+                .filter((note) => ['As', 'time', 'goes', 'by.'].includes(note.lyric))
+                .map((note) => [measure.bar, note.lyric, note.pitch]),
+        );
+    assert.deepEqual(guitarPhrase, [
+        [31, 'As', 'Eb4'],
+        [32, 'time', 'Eb4'],
+        [32, 'goes', 'F4'],
+        [33, 'by.', 'Eb4'],
+        [34, 'by.', 'Eb4'],
+    ]);
     const last = measures.at(-1);
     assert.equal(last.notes.length, 3);
     assert.deepEqual(
