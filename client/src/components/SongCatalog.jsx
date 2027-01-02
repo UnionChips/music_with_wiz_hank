@@ -77,6 +77,9 @@ export default function SongCatalog({ onSelectSong }) {
                         <Card.Title>{song.title}</Card.Title>
                         <Card.Subtitle className="mb-2 text-secondary">{song.composer} · {song.key}</Card.Subtitle>
                         <Card.Text>{song.description}</Card.Text>
+                        {song.publicDomain && (
+                            <Card.Text className="small" data-testid="public-domain-line">{song.publicDomain}</Card.Text>
+                        )}
                         <Card.Text className="small text-secondary">{song.noteCount} notes · {song.defaultTempo} BPM · {song.instrument}</Card.Text>
                         <Button className="mt-auto" variant={song.instrument === 'guitar' ? 'success' : 'warning'} onClick={() => onSelectSong(song.id)}>Start Lesson</Button>
                     </Card.Body></Card>

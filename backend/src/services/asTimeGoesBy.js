@@ -21,6 +21,8 @@
  *
  * Every note sits in first position on G3 D4 A4 E5. Lowest is Eb4,
  * highest is G5. Fingered with the shared first-position map.
+ * Unmarked A notes are Ab, from the three-flat key signature. Ab4 is
+ * finger 3.5 on the D string. The two printed B naturals stay B natural.
  */
 
 const fs = require('fs');
@@ -103,7 +105,9 @@ function buildAsTimeGoesBy() {
         key: 'Eb major',
         defaultTempo: 40,
         description:
-            'Refrain only, from the 1931 Harms sheet. E-flat major, 4/4, pickup through both endings. Melody and lyrics. The verse is omitted. No chord symbols.',
+            'Refrain only, from the 1931 Harms sheet. E-flat major, 4/4, pickup through both endings. Melody and lyrics. The verse is omitted. No chord symbols. Public Domain since Jan 1, 2027. Herman Hupfeld, 1931.',
+        publicDomain:
+            'Public Domain since Jan 1, 2027 · Herman Hupfeld, 1931',
         timeSignature: '4/4',
         techniques: [
             'first position',
@@ -159,7 +163,7 @@ function buildAsTimeGoesBy() {
                 {
                     id: 'hook',
                     title: '1. You must remember this',
-                    hint: 'Pickup: G eighth. Then A, G, F, Eb, and F held on this.',
+                    hint: 'Pickup: G eighth. Then Ab, G, F, Eb, and F held on this. Ab is finger 3.5 on D.',
                     startNote: opening.id,
                     endNote: openingEnd.id,
                     tempo: 28,
@@ -198,11 +202,14 @@ function buildAsTimeGoesBy() {
                 practiceTempo: 28,
                 why: 'Hardest passage on the refrain. Printed bars 17–20. Moonlight and Hearts full of passion each tie a C eighth into a C quarter, then land on songs or passion. The line "never out of date" steps C, Db, C, B natural, C: Db is finger 2.5 on A, and B natural is finger 1 on A. The line "jealousy and hate" steps C, D natural, C, B natural, C. The sixteenths are the fast notes. Practice this loop at 28 before the full refrain.',
             },
+            publicDomain:
+                'Public Domain since Jan 1, 2027 · Herman Hupfeld, 1931',
             attribution:
                 'Words and music by Herman Hupfeld. Refrain melody and lyrics from the 1931 Harms Inc. edition, plate S-417-5.',
             sourceUrl: 'https://archive.org/details/as-time-goes-by-1931',
             sourcePageUrl: 'https://archive.org/details/as-time-goes-by-1931',
-            license: 'Public domain in the United States (published 1931)',
+            license:
+                'Public Domain since Jan 1, 2027 (Herman Hupfeld, 1931)',
             licenseUrl: 'https://archive.org/details/as-time-goes-by-1931',
             changes:
                 'Refrain only. The verse is omitted. Melody and lyrics, E-flat major, 4/4, from the pickup through both endings. No chord symbols. Fingered with the shared first-position map. The sheet says Liltingly and prints no metronome mark. Quarter = 40 is the lesson tempo. Slow practice is 28. Bar 1 is the pickup. Bar 34 is the second ending and is 3.5 quarters, matching the pickup. Nothing is padded.',

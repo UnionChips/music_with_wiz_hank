@@ -136,6 +136,11 @@ test('As Time Goes By refrain keeps Eb spelling, rests, and both endings', () =>
     const measures = sheet.systems.flatMap((system) => system.measures);
     assert.equal(measures[0].notes[0].pitch, 'G4');
     assert.equal(measures[0].notes[0].lyric, 'You');
+    const must = measures
+        .flatMap((measure) => measure.notes)
+        .find((note) => note.lyric === 'must');
+    assert.equal(must.pitch, 'Ab4');
+    assert.equal(must.accidental, '');
     assert.equal(measures[0].notes[0].type, 'eighth');
     const lyrics = measures.flatMap((measure) =>
         measure.notes.map((note) => note.lyric),
@@ -150,6 +155,15 @@ test('As Time Goes By refrain keeps Eb spelling, rests, and both endings', () =>
     const heldEb = measures.find((measure) => measure.bar === 16);
     assert.equal(heldEb.notes[0].tieToNext, true);
     assert.equal(measures.find((measure) => measure.bar === 17).notes[0].pitch, 'Eb4');
+    const guitar = catalog.find((item) => item.id === 'as-time-goes-by-guitar');
+    assert.ok(guitar, 'the guitar refrain is in the bundled catalog');
+    const guitarSheet = buildSheet(guitar);
+    assert.equal(guitarSheet.fifths, -3);
+    const guitarMust = guitarSheet.systems
+        .flatMap((system) => system.measures)
+        .flatMap((measure) => measure.notes)
+        .find((note) => note.lyric === 'must');
+    assert.equal(guitarMust.pitch, 'Ab3');
     const last = measures.at(-1);
     assert.equal(last.notes.length, 3);
     assert.deepEqual(
