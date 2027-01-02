@@ -550,7 +550,7 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           const fingerLabel =
             note.finger !== undefined && note.finger !== null ? String(note.finger) : '';
           const wideLabel = fingerLabel.length > 1;
-          const radius = note.role === 'grace' ? (wideLabel ? 16 : 12) : wideLabel ? 22 : 20;
+          const radius = note.role === 'grace' ? (wideLabel ? 17.6 : 13.2) : wideLabel ? 24.2 : 22;
 
           // Yellow Note head. Half-finger labels (0.5, 2.5) need a slightly wider head.
           ctx.beginPath();
@@ -563,12 +563,12 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
 
           // Finger number popup inside the note
           ctx.fillStyle = '#000000';
-          ctx.font = wideLabel ? 'bold 12px sans-serif' : 'bold 16px sans-serif';
+          ctx.font = wideLabel ? 'bold 13.2px sans-serif' : 'bold 17.6px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(fingerLabel, noteX, noteY);
 
-          if (note.positionMark) {
+          if (note.positionMark && String(note.positionMark) !== '1') {
             ctx.fillStyle = note.shift ? '#fde68a' : '#e7e5e4';
             ctx.font = 'bold 12px sans-serif';
             ctx.fillText(

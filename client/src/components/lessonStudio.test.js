@@ -242,7 +242,7 @@ test('the fretboard seek range skips the written rest time', async () => {
     });
 });
 
-test('the orb shows the live note in forest-green New Rocker and swaps smoke while Hank talks', async () => {
+test('the orb shows the live note in gold New Rocker and swaps smoke while Hank talks', async () => {
     await withLesson(REST_SONG, async () => {
         const headstock = document.querySelector(
             '[data-testid="viotin-headstock"]',
@@ -318,7 +318,8 @@ test('the orb shows the current note spelling, including flats', async () => {
         readFileSync(new URL('../songs/staticCatalog.json', import.meta.url), 'utf8'),
     );
     const cases = [
-        ['as-time-goes-by', (note) => note.lyric === 'still' && note.bar === 26, 'A'],
+        ['as-time-goes-by', (note) => note.lyric === 'must' && note.bar === 2, 'Ab'],
+        ['as-time-goes-by', (note) => note.lyric === 'still' && note.bar === 26, 'Ab'],
         ['as-time-goes-by', (note) => note.lyric === 'the' && note.bar === 26, 'G'],
         ['as-time-goes-by', (note) => note.pitch === 'Eb4', 'Eb'],
         ['clair-de-lune', (note) => note.pitch === 'Db5', 'Db'],
@@ -348,5 +349,135 @@ test('the orb shows the current note spelling, including flats', async () => {
                 spelling,
             );
         });
+    }
+});
+
+async function seekTo(time) {
+    const seek = document.querySelector('[aria-label="Song position"]');
+    const setSeek = Object.getOwnPropertyDescriptor(
+        window.HTMLInputElement.prototype,
+        'value',
+    ).set;
+    await act(async () => {
+        setSeek.call(seek, String(Math.round(time)));
+        seek.dispatchEvent(new window.Event('input', { bubbles: true }));
+        seek.dispatchEvent(new window.Event('change', { bubbles: true }));
+    });
+}
+
+test('every Viotin lesson draws a gold letter on the green orb and a green letter on the gold orb', async () => {
+    const catalog = JSON.parse(
+        readFileSync(new URL('../songs/staticCatalog.json', import.meta.url), 'utf8'),
+    );
+    const lessons = catalog.filter((song) => song.instrument !== 'guitar');
+    assert.ok(lessons.length >= 13);
+    for (const song of lessons) {
+        const note = collapseRestTime(song.notes).find(
+            (item) => item.pitch && item.pitch !== 'rest',
+        );
+        assert.ok(note, song.id);
+        await withLesson(song, async () => {
+            await seekTo(note.startTime + Math.min(30, Math.max(1, (note.duration || 400) / 3)));
+            const headstock = document.querySelector('[data-testid="viotin-headstock"]');
+            const orb = document.querySelector('[data-testid="orb-note-name"]');
+            assert.equal(headstock.getAttribute('data-orb-smoke'), 'green', song.id);
+            assert.ok(orb?.textContent, song.id);
+            assert.equal(orb.style.color, 'rgb(234, 179, 8)', song.id);
+            assert.match(orb.style.webkitTextStroke || orb.style.WebkitTextStroke, /254,\s*240,\s*138|#fef08a/i, song.id);
+
+            const toggle = document.querySelector('[data-testid="hank-talking-toggle"]');
+            await act(async () => {
+                toggle.click();
+            });
+            const goldOrb = document.querySelector('[data-testid="orb-note-name"]');
+            assert.equal(
+                document.querySelector('[data-testid="viotin-headstock"]').getAttribute('data-orb-smoke'),
+                'gold',
+                song.id,
+            );
+            assert.equal(goldOrb.style.color, 'rgb(34, 139, 34)', song.id);
+            assert.match(
+                goldOrb.style.webkitTextStroke || goldOrb.style.WebkitTextStroke,
+                /232,\s*255,\s*232|#e8ffe8/i,
+                song.id,
+            );
+        });
+    }
+});
+
+test('runner dots drop Pos 1, keep Pos 2, and draw finger numbers 10 percent larger', async () => {
+    const catalog = JSON.parse(
+        readFileSync(new URL('../songs/staticCatalog.json', import.meta.url), 'utf8'),
+    );
+    const drawn = [];
+    const fonts = [];
+    const previous = window.HTMLCanvasElement.prototype.getContext;
+    window.HTMLCanvasElement.prototype.getContext = function getContext() {
+        const ctx = previous.call(this);
+        return {
+            ...ctx,
+            fillText(text) {
+                drawn.push(String(text));
+            },
+            set font(value) {
+                fonts.push(String(value));
+            },
+            get font() {
+                return fonts[fonts.length - 1] || '';
+            },
+        };
+    };
+    const previousRaf = globalThis.requestAnimationFrame;
+    const pending = [];
+    globalThis.requestAnimationFrame = (callback) => {
+        pending.push(callback);
+        return pending.length;
+    };
+    window.requestAnimationFrame = globalThis.requestAnimationFrame;
+    const flushFrames = async () => {
+        await act(async () => {
+            const batch = pending.splice(0);
+            batch.forEach((callback) => callback(0));
+        });
+    };
+    try {
+        const asTime = catalog.find((song) => song.id === 'as-time-goes-by');
+        drawn.length = 0;
+        fonts.length = 0;
+        await withLesson(asTime, async () => {
+            await flushFrames();
+            assert.ok(drawn.includes('0.5'), drawn.filter((text) => text.length < 4).join(', '));
+            assert.equal(drawn.some((text) => text === 'Pos 1' || text.startsWith('Pos 1')), false);
+            assert.ok(fonts.includes('bold 17.6px sans-serif'), fonts.join(', '));
+            assert.ok(fonts.includes('bold 13.2px sans-serif'), fonts.join(', '));
+            assert.match(
+                document.querySelector('[data-testid="fretboard-panel"]').textContent,
+                /Pos 1/,
+            );
+        });
+
+        drawn.length = 0;
+        const clair = catalog.find((song) => song.id === 'clair-de-lune');
+        await withLesson(clair, async () => {
+            const higher = [...document.querySelectorAll('button')].find(
+                (button) => button.textContent === 'Position 2',
+            );
+            assert.ok(higher);
+            await act(async () => {
+                higher.click();
+            });
+            await seekTo(31465);
+            drawn.length = 0;
+            await flushFrames();
+            assert.ok(
+                drawn.some((text) => text.includes('Pos 2')),
+                drawn.filter((text) => text.includes('Pos')).join(', '),
+            );
+            assert.equal(drawn.some((text) => text === 'Pos 1' || /^shift Pos 1/.test(text)), false);
+        });
+    } finally {
+        window.HTMLCanvasElement.prototype.getContext = previous;
+        globalThis.requestAnimationFrame = previousRaf;
+        window.requestAnimationFrame = previousRaf;
     }
 });
