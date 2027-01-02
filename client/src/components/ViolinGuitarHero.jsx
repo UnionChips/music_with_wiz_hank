@@ -1034,6 +1034,11 @@ export default function ViotinGuitarHero({ songData = DEFAULT_SONG, onBack }) {
           <div style={{ color: '#eab308', fontWeight: 'bold', marginBottom: '8px' }}>
             {songData?.title || songData?.sectionLabel || "Practice Mode"}
           </div>
+          {songData?.publicDomain && (
+            <div data-testid="public-domain-line" style={{ color: '#fde68a', fontSize: '13px', marginBottom: '8px' }}>
+              {songData.publicDomain}
+            </div>
+          )}
           <div style={{ fontSize: '24px', fontWeight: 'bold', letterSpacing: '1px' }}>
             {currentLyric}
           </div>
