@@ -124,3 +124,68 @@ test('opening lyrics of the MusicXML scores are on the sheet', () => {
     assert.equal(itHad.fifths, 1);
     assert.equal(sweet.fifths, 1);
 });
+
+test('As Time Goes By refrain keeps Eb spelling, rests, and both endings', () => {
+    const song = catalog.find((item) => item.id === 'as-time-goes-by');
+    assert.ok(song, 'As Time Goes By is in the bundled catalog');
+    const sheet = buildSheet(song);
+    assert.equal(sheet.fifths, -3);
+    assert.equal(sheet.clef, 'treble');
+    assert.equal(sheet.timeSignature, '4/4');
+    assert.match(sheet.source, /refrain/);
+    const measures = sheet.systems.flatMap((system) => system.measures);
+    assert.equal(measures[0].notes[0].pitch, 'G4');
+    assert.equal(measures[0].notes[0].lyric, 'You');
+    assert.equal(measures[0].notes[0].type, 'eighth');
+    const lyrics = measures.flatMap((measure) =>
+        measure.notes.map((note) => note.lyric),
+    );
+    assert.ok(lyrics.includes('must'));
+    assert.ok(lyrics.includes('die!'));
+    assert.ok(lyrics.includes('by.'));
+    assert.equal(lyrics.filter((lyric) => lyric === 'A').length, 2);
+    const held = measures.find((measure) => measure.bar === 8);
+    assert.equal(held.notes[0].tieToNext, true);
+    assert.equal(measures.find((measure) => measure.bar === 9).notes[0].pitch, 'G4');
+    const heldEb = measures.find((measure) => measure.bar === 16);
+    assert.equal(heldEb.notes[0].tieToNext, true);
+    assert.equal(measures.find((measure) => measure.bar === 17).notes[0].pitch, 'Eb4');
+    const last = measures.at(-1);
+    assert.equal(last.notes.length, 3);
+    assert.deepEqual(
+        last.notes.map((note) => [note.pitch, note.type, note.tieToNext]),
+        [
+            ['Eb5', 'half', true],
+            ['Eb5', 'quarter', false],
+            ['Eb5', 'eighth', false],
+        ],
+    );
+    const rests = measures.flatMap((measure) =>
+        measure.notes.filter((note) => note.rest),
+    );
+    assert.ok(rests.length >= 8, 'written rests stay on the refrain sheet');
+    for (const system of sheet.systems) {
+        for (const beam of system.beams) {
+            if (beam.stemUp) continue;
+            assert.ok(
+                beam.beamY + 12 <= system.lyricY,
+                `a downward beam at ${beam.beamY} meets the lyric line at ${system.lyricY}`,
+            );
+        }
+    }
+    for (const measure of measures) {
+        const sung = measure.notes.filter((note) => note.lyric);
+        for (let index = 1; index < sung.length; index += 1) {
+            const previous = sung[index - 1];
+            const current = sung[index];
+            const need =
+                Math.max(10, previous.lyric.length * 3.8 + 2) +
+                Math.max(10, current.lyric.length * 3.8 + 2) +
+                4;
+            assert.ok(
+                current.x - previous.x >= need,
+                `bar ${measure.bar} lyrics ${previous.lyric} / ${current.lyric} overlap`,
+            );
+        }
+    }
+});

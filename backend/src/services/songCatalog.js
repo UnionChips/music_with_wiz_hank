@@ -3,6 +3,7 @@ const { someoneToWatchOverMe } = require('./someoneToWatchOverMe');
 const { clairDeLune } = require('./clairDeLune');
 const { sweetLorraine } = require('./sweetLorraine');
 const { itHadToBeYou } = require('./itHadToBeYou');
+const { asTimeGoesBy } = require('./asTimeGoesBy');
 const { buildGnossienneGuitar } = require('./gnossienneGuitar');
 
 const Q = 833;
@@ -632,6 +633,7 @@ const SONGS = [
     clairDeLune,
     sweetLorraine,
     itHadToBeYou,
+    asTimeGoesBy,
     {
         id: 'passacaglia', instrument: 'viotin', title: 'Passacaglia (Handel) — Full Song', shortTitle: 'Passacaglia', composer: 'G. F. Handel', key: 'G minor', defaultTempo: 72,
         description: 'First-position tutorial with theme, variations, and reprise.', timeSignature: '3/4', techniques: ['first position', 'string crossing', 'arpeggios', 'scale runs'],

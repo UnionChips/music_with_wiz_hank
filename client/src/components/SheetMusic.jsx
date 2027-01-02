@@ -103,9 +103,24 @@ function ledgersFor(note, staffTop) {
 
 const STAFF_HEIGHT_PX = SPACE * 4;
 
-function StaffSystem({ system }) {
+function openTie(system) {
+  if (!system) return null;
+  const notes = system.measures.flatMap((measure) => measure.notes);
+  for (let index = notes.length - 1; index >= 0; index -= 1) {
+    const note = notes[index];
+    if (!note.tieToNext || note.rest || note.grace) continue;
+    const continued = notes
+      .slice(index + 1)
+      .some((item) => !item.grace && item.pitch === note.pitch);
+    if (!continued) return note;
+  }
+  return null;
+}
+
+function StaffSystem({ system, previousSystem = null, crossSystemTies = false }) {
   const { staffTop, middleY, lyricY } = system;
   const right = system.width;
+  const incoming = crossSystemTies ? openTie(previousSystem) : null;
   return (
     <g transform={`translate(0 ${system.y})`}>
       {[0, 1, 2, 3, 4].map((line) => (
@@ -244,8 +259,20 @@ function StaffSystem({ system }) {
       {system.measures.flatMap((measure) => measure.notes).map((note, index, all) => {
         if (!note.tieToNext) return null;
         const next = all.slice(index + 1).find((item) => !item.grace && item.pitch === note.pitch);
-        if (!next) return null;
         const y = note.y + (note.y > middleY ? 8 : -8);
+        if (!next) {
+          if (!crossSystemTies) return null;
+          const endX = Math.max(note.x + 18, right - 8);
+          return (
+            <path
+              key={`tie-out-${note.x}`}
+              d={`M ${note.x + 8} ${y} Q ${(note.x + endX) / 2} ${y + (note.y > middleY ? 10 : -10)} ${endX} ${y}`}
+              fill="none"
+              stroke="#1a1a1a"
+              strokeWidth="1.2"
+            />
+          );
+        }
         const nextY = next.y + (next.y > middleY ? 8 : -8);
         return (
           <path
@@ -257,6 +284,23 @@ function StaffSystem({ system }) {
           />
         );
       })}
+      {incoming &&
+        (() => {
+          const notes = system.measures.flatMap((measure) => measure.notes);
+          const next = notes.find((item) => !item.grace && !item.rest && item.pitch === incoming.pitch);
+          if (!next) return null;
+          const y = next.y + (next.y > middleY ? 8 : -8);
+          const startX = Math.max(10, next.x - 22);
+          return (
+            <path
+              key={`tie-in-${next.x}`}
+              d={`M ${startX} ${y} Q ${(startX + next.x) / 2} ${y + (next.y > middleY ? 10 : -10)} ${next.x - 8} ${y}`}
+              fill="none"
+              stroke="#1a1a1a"
+              strokeWidth="1.2"
+            />
+          );
+        })()}
     </g>
   );
 }
@@ -313,8 +357,13 @@ export function SheetSvg({ model, preview = false }) {
           No notes in this lesson yet.
         </text>
       ) : (
-        (preview ? [system] : model.systems).map((item) => (
-          <StaffSystem key={item.y} system={preview ? { ...item, y: 0 } : item} />
+        (preview ? [system] : model.systems).map((item, index) => (
+          <StaffSystem
+            key={item.y}
+            system={preview ? { ...item, y: 0 } : item}
+            previousSystem={preview ? null : model.systems[index - 1] || null}
+            crossSystemTies={model.crossSystemTies}
+          />
         ))
       )}
     </svg>
