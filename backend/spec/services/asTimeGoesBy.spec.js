@@ -79,7 +79,20 @@ test('As Time Goes By refrain matches the 1931 MusicXML', () => {
             .map((event) => event.quarters),
     ).toEqual([0.75, 0.25, 0.75, 0.25, 1.5, 0.5]);
 
+    expect(of(7)).toEqual([
+        ['Bb4', 'ply,'],
+        ['Bb4', 'As'],
+        ['G4', 'time'],
+        ['Ab4', 'goes'],
+    ]);
     expect(of(8)).toEqual([['G4', 'by.']]);
+    expect(of(15)).toEqual([
+        ['Bb4', 'brings,'],
+        ['Bb4', 'As'],
+        ['G4', 'time'],
+        ['Ab4', 'goes'],
+    ]);
+    expect(of(16)).toEqual([['Eb4', 'by.']]);
     expect(of(9)).toEqual([
         ['G4', ''],
         ['rest', ''],
@@ -95,7 +108,6 @@ test('As Time Goes By refrain matches the 1931 MusicXML', () => {
         'On',
     ]);
     expect(of(14)[0]).toEqual(['G5', 'mat-']);
-    expect(of(16)).toEqual([['Eb4', 'by.']]);
     expect(of(19)).toEqual([
         ['C5', 'nev-'],
         ['Db5', 'er'],
@@ -127,13 +139,38 @@ test('As Time Goes By refrain matches the 1931 MusicXML', () => {
     expect(of(31)).toEqual([
         ['Bb4', 'lov-'],
         ['Bb4', 'ers,'],
-        ['G4', 'As'],
+        ['Eb5', 'As'],
     ]);
     expect(
         score.events
             .filter((event) => event.bar === 31)
             .map((event) => event.quarters),
     ).toEqual([1, 2, 1]);
+    expect(of(32)).toEqual([
+        ['Eb5', 'time'],
+        ['F5', 'goes'],
+    ]);
+    expect(
+        score.events
+            .filter((event) => event.bar === 32)
+            .map((event) => event.quarters),
+    ).toEqual([2, 2]);
+    const finalAs = song.notes.find(
+        (note) => note.bar === 31 && note.lyric === 'As',
+    );
+    expect(finalAs).toMatchObject({
+        pitch: 'Eb5',
+        string: '1',
+        finger: 3.5,
+    });
+    const finalGoes = song.notes.find(
+        (note) => note.bar === 32 && note.lyric === 'goes',
+    );
+    expect(finalGoes).toMatchObject({
+        pitch: 'F5',
+        string: '0',
+        finger: 0.5,
+    });
     expect(of(33)).toEqual([
         ['Eb5', 'by.'],
         ['rest', ''],

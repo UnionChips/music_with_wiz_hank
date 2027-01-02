@@ -23,6 +23,13 @@
  * highest is G5. Fingered with the shared first-position map.
  * Unmarked A notes are Ab, from the three-flat key signature. Ab4 is
  * finger 3.5 on the D string. The two printed B naturals stay B natural.
+ *
+ * The final "As time goes by" follows Stum's correction, which is
+ * authoritative over the scan: As Eb5, time Eb5, goes F5, by Eb5.
+ * The written rhythms stay. Both endings keep "by" as Eb5.
+ * Only that last phrase changes. The earlier phrases after "apply"
+ * and after "brings" stay as written, and the first ending still
+ * returns to the pickup "You".
  */
 
 const fs = require('fs');
