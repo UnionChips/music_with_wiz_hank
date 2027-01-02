@@ -10,6 +10,14 @@ import {
 import { SMOKE_CROSSFADE_MS } from '../songs/hankTalking';
 
 const ORB_SIZE = '45%';
+// Board is 220px. The headstock drawing meets the nut across this span of the viewBox.
+const BOARD_WIDTH = 220;
+const VIEW_W = 288;
+const HEAD_SCALE_X = 1.2;
+const nutX = (x) => (x - 120) * HEAD_SCALE_X + 144;
+const NUT_SPAN = nutX(174) - nutX(66);
+const HEADSTOCK_WIDTH = BOARD_WIDTH * VIEW_W / NUT_SPAN;
+const FONT_SCALE = HEADSTOCK_WIDTH / VIEW_W;
 
 export default function ViotinHeadstock({ hankTalking = false, liveNoteName = '' }) {
     const [reduced, setReduced] = useState(() => prefersReducedMotion());
@@ -30,19 +38,20 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
     const noteMatch = noteLabel.match(/^([A-G])([#b])?$/);
     const noteLetter = noteMatch ? noteMatch[1] : noteLabel;
     const noteAccidental = noteMatch ? noteMatch[2] || '' : '';
+    // Letter color contrasts with the smoke: green on the gold orb, gold on the green orb.
     const orbInk = hankTalking
         ? {
-            color: '#eab308',
-            WebkitTextStroke: '3px #fef08a',
-            paintOrder: 'stroke fill',
-            textShadow: '0 0 6px #fef08a, 0 0 14px rgba(254, 240, 138, 0.9), 0 1px 0 #fef08a',
-            transition: `color ${fade}, -webkit-text-stroke ${fade}, text-shadow ${fade}`,
-        }
-        : {
             color: '#228B22',
             WebkitTextStroke: '3px #e8ffe8',
             paintOrder: 'stroke fill',
             textShadow: '0 0 6px #e8ffe8, 0 0 14px rgba(232, 255, 232, 0.9), 0 1px 0 #e8ffe8',
+            transition: `color ${fade}, -webkit-text-stroke ${fade}, text-shadow ${fade}`,
+        }
+        : {
+            color: '#eab308',
+            WebkitTextStroke: '3px #fef08a',
+            paintOrder: 'stroke fill',
+            textShadow: '0 0 6px #fef08a, 0 0 14px rgba(254, 240, 138, 0.9), 0 1px 0 #fef08a',
             transition: `color ${fade}, -webkit-text-stroke ${fade}, text-shadow ${fade}`,
         };
 
@@ -63,11 +72,12 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
         <div
             data-testid="viotin-headstock"
             data-orb-smoke={hankTalking ? 'gold' : 'green'}
+            data-nut-width={BOARD_WIDTH}
             style={{
                 position: 'relative',
-                width: 'min(288px, 86vw)',
+                width: `min(${HEADSTOCK_WIDTH}px, 86vw)`,
                 aspectRatio: '288 / 325',
-                marginBottom: 0,
+                marginBottom: '6px',
                 flex: '0 0 auto',
             }}
         >
@@ -242,7 +252,7 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                     <span
                         style={{
                             fontFamily: '"New Rocker", serif',
-                            fontSize: noteAccidental ? '48px' : '58px',
+                            fontSize: `${(noteAccidental ? 48 : 58) * FONT_SCALE}px`,
                             fontWeight: 400,
                         }}
                     >
@@ -253,7 +263,7 @@ export default function ViotinHeadstock({ hankTalking = false, liveNoteName = ''
                             data-testid="orb-note-accidental"
                             style={{
                                 fontFamily: '"New Rocker", serif',
-                                fontSize: '38px',
+                                fontSize: `${38 * FONT_SCALE}px`,
                                 fontWeight: 400,
                                 marginLeft: '1px',
                             }}

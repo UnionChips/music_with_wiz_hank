@@ -39,7 +39,7 @@ const TAPE_CENTERS = (() => {
   const wholeStep = second - first;
   const fourth = third + wholeStep;
   const lift = fourthPlaced - fourth;
-  return [
+  const placed = [
     first,
     second,
     third,
@@ -49,7 +49,14 @@ const TAPE_CENTERS = (() => {
     thirdPlaced + gap * 4 - lift,
     eighth - lift,
   ];
+  // 1st moves up by 10% of the nut-to-1st gap. 3rd moves 7% closer to the 2nd.
+  // 6th moves 4% closer to the 5th. The other lines stay put.
+  placed[0] -= (placed[0] - NUT_PX) * 0.10;
+  placed[2] -= (placed[2] - placed[1]) * 0.07;
+  placed[5] -= (placed[5] - placed[4]) * 0.04;
+  return placed;
 })();
+export const BOARD_WIDTH = 220;
 const TAPE_LABELS = [
   '1st finger',
   '2nd finger',
@@ -106,7 +113,7 @@ export default function ViotinFingerboard({
   hankTalking = false,
   showOtherStrings = false,
 }) {
-  const liveNoteName = showActiveNote && activeNote?.pitch
+  const liveNoteName = showActiveNote && activeNote?.pitch && activeNote.pitch !== 'rest'
     ? String(activeNote.pitch).replace(/[0-9]/g, '')
     : '';
   const stringData = [
@@ -223,7 +230,7 @@ export default function ViotinFingerboard({
 
       <div style={{
         position: 'relative',
-        width: '220px',
+        width: `${BOARD_WIDTH}px`,
         height: '46px',
         marginTop: '-10px',
         flex: '0 0 auto',
@@ -312,7 +319,7 @@ export default function ViotinFingerboard({
       </div>
 
       <div style={{
-        width: '220px',
+        width: `${BOARD_WIDTH}px`,
         height: `${BOARD_PX}px`,
         flex: '0 0 auto',
         zIndex: 1,
