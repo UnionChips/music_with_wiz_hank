@@ -5,6 +5,7 @@ import { createElement } from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import ViotinGuitarHero from './ViolinGuitarHero.jsx';
+import { readFileSync } from 'node:fs';
 import { collapseRestTime } from '../songs/runnerTimeline.js';
 
 const REST_SONG = {
@@ -265,7 +266,7 @@ test('the orb shows the live note in forest-green New Rocker and swaps smoke whi
 
         const orbNote = document.querySelector('[data-testid="orb-note-name"]');
         assert.equal(orbNote.textContent, 'Eb');
-        assert.equal(orbNote.style.color, 'rgb(34, 139, 34)');
+        assert.equal(orbNote.style.color, 'rgb(234, 179, 8)');
         assert.equal(
             document.querySelector('[data-testid="orb-note-accidental"]')
                 .textContent,
@@ -297,7 +298,7 @@ test('the orb shows the live note in forest-green New Rocker and swaps smoke whi
         );
         assert.equal(
             document.querySelector('[data-testid="orb-note-name"]').style.color,
-            'rgb(234, 179, 8)',
+            'rgb(34, 139, 34)',
         );
         assert.equal(liveDot.style.backgroundColor, 'rgb(239, 68, 68)');
 
@@ -307,7 +308,45 @@ test('the orb shows the live note in forest-green New Rocker and swaps smoke whi
         assert.equal(headstock.getAttribute('data-orb-smoke'), 'green');
         assert.equal(
             document.querySelector('[data-testid="orb-note-name"]').style.color,
-            'rgb(34, 139, 34)',
+            'rgb(234, 179, 8)',
         );
     });
+});
+
+test('the orb shows the current note spelling, including flats', async () => {
+    const catalog = JSON.parse(
+        readFileSync(new URL('../songs/staticCatalog.json', import.meta.url), 'utf8'),
+    );
+    const cases = [
+        ['as-time-goes-by', (note) => note.lyric === 'still' && note.bar === 26, 'A'],
+        ['as-time-goes-by', (note) => note.lyric === 'the' && note.bar === 26, 'G'],
+        ['as-time-goes-by', (note) => note.pitch === 'Eb4', 'Eb'],
+        ['clair-de-lune', (note) => note.pitch === 'Db5', 'Db'],
+        ['someone-to-watch-over-me', (note) => note.pitch === 'Eb5', 'Eb'],
+        ['sweet-lorraine', (note) => note.pitch === 'B4', 'B'],
+    ];
+    for (const [id, match, spelling] of cases) {
+        const song = catalog.find((item) => item.id === id);
+        const note = collapseRestTime(song.notes).find(match);
+        assert.ok(note, `${id} ${spelling}`);
+        await withLesson(song, async () => {
+            const seek = document.querySelector('[aria-label="Song position"]');
+            const setSeek = Object.getOwnPropertyDescriptor(
+                window.HTMLInputElement.prototype,
+                'value',
+            ).set;
+            const time = note.startTime + Math.min(30, Math.max(1, note.duration / 3));
+            await act(async () => {
+                setSeek.call(seek, String(Math.round(time)));
+                seek.dispatchEvent(new window.Event('input', { bubbles: true }));
+                seek.dispatchEvent(new window.Event('change', { bubbles: true }));
+            });
+            const orb = document.querySelector('[data-testid="orb-note-name"]');
+            assert.equal(orb.textContent, spelling, `${id} ${note.pitch}`);
+            assert.equal(
+                document.querySelector('[data-testid="live-note-label"]').textContent,
+                spelling,
+            );
+        });
+    }
 });
